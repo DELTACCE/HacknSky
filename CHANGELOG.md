@@ -1,5 +1,14 @@
 # Changelog
 
+## HACKnSKY registration + organiser console
+- Content updated to the 24 Nov master document: 22–23 Jan 2027, RiverEdge Resort and Sky Storm, teams of two, 20 teams / 10 finalists, ₹50,000 pool, new schedule and FAQ.
+- New registration hub (`/register/`): Christ College students create a team and share a code, partners join with it, teams can check their status; other colleges go to Unstop.
+- Supabase backend (`backend/supabase/schema.sql`): private schema, public API only through validated, rate-limited functions, one-team-per-student constraints, audit log, optional admin 2-step verification.
+- Organiser console (`/admin/`): stats, search/filter, team detail, status and notes, CSV export (formula-injection safe), registration switch and dates, activity log.
+- Security headers: CSP on `/admin` and `/register`, `no-store`/`noindex` on `/admin`, HSTS, frame denial.
+- Fixes: ICS escaping of `;`.
+- Removed the Google Apps Script receiver.
+
 ## Loader rehearsal + full-quality phones
 - The loader now builds every caption texture, decodes every image (lazy ones included), compiles every shader and uploads every buffer, including off-screen and hidden objects.
 - It then replays the whole page scroll, top to bottom, through the live update/draw code behind the loading screen, so the first real scroll is as smooth as the second.

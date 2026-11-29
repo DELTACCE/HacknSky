@@ -629,24 +629,24 @@ export async function startWorld(profile, introDone, mobile) {
   const place = (P, st, d, land, port, tilt = T0) => ({ stage: st, d, tilt, ...(P ? { nx: -0.88, ny: 0.7, anchor: "top", maxW: 0.88, ...port } : { nx: -0.88, ny: 0.1, anchor: "center", maxW: 0.42, ...land }) });
   const getSpecs = (P) => ({
     hero: { ...place(P, 0, 15, { ny: 0.08, size: 0.14, maxW: 0.5 }, { size: 0.07 }), lines: [
-      { ...eyebrow, t: "ATHIRAPPILLY, KERALA", rel: 0.24, gap: 0.06, delay: 0 },
-      { ...head, t: "HacknSky", rel: 1, lh: 1.0, gap: 0.1, delay: 0.15 },
-      { ...eyebrow, t: "LESS ORDINARY. MORE ALTITUDE.", rel: 0.18, unit: "char", ls: 0.2, delay: 0.75 }] },
+      { ...eyebrow, t: "ATHIRAPILLY · CHALAKUDY", rel: 0.24, gap: 0.06, delay: 0 },
+      { ...head, t: "HACKnSKY", rel: 1, lh: 1.0, gap: 0.1, delay: 0.15 },
+      { ...eyebrow, t: "INNOVATION BEYOND BOUNDARIES", rel: 0.18, unit: "char", ls: 0.2, delay: 0.75 }] },
     dest: { ...place(P, 1.0, 11, { size: 0.085, maxW: 0.4 }, { size: 0.055 }), lines: [
-      { ...label, t: "01 — THE FALLS", rel: 0.26, gap: 0.1, delay: 0 },
+      { ...label, t: "01 — DAY ONE", rel: 0.26, gap: 0.1, delay: 0 },
       { ...head, t: "Where the forest", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "breaks open.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.5 },
-      { ...body, t: "About 24 m of Chalakudy River.", rel: 0.3, lh: 1.3, delay: 0.95 }] },
+      { ...body, t: "RiverEdge Resort, Athirapilly.", rel: 0.3, lh: 1.3, delay: 0.95 }] },
     "cable-a": { stage: 2.0, follow: true, nx: -0.88, ny: P ? 0.7 : -0.9, anchor: P ? "top" : "bottom", size: P ? 0.055 : 0.074, maxW: P ? 0.88 : 0.42, tilt: [0.03, 0.2, -0.03], lines: [
       { ...label, t: "02 — THE CABLE CAR", rel: 0.26, gap: 0.12, delay: 0 },
       { ...head, t: "The view you’re", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "building for.", rel: 1, lh: 1.0, delay: 0.5 }] },
     "cable-b": { stage: 2.0, follow: true, nx: -0.88, ny: P ? 0.7 : -0.9, anchor: P ? "top" : "bottom", size: P ? 0.055 : 0.074, maxW: P ? 0.88 : 0.42, tilt: [0.03, 0.2, -0.03], lines: [
       { ...label, t: "02 — ALONG THE LINE", rel: 0.26, gap: 0.14, delay: 0 },
-      { ...head, t: "Finals pitched", rel: 1, lh: 1.0, delay: 0.14 }, { ...head, t: "at sunset.", rel: 1, lh: 1.0, gap: 0.16, delay: 0.5 },
-      { ...label, t: "RIDE PROPOSED  ·  SUBJECT TO CONFIRMATION", rel: 0.15, ls: 0.1, delay: 0.95 }] },
+      { ...head, t: "Finals pitched", rel: 1, lh: 1.0, delay: 0.14 }, { ...head, t: "at Sky Storm.", rel: 1, lh: 1.0, gap: 0.16, delay: 0.5 },
+      { ...label, t: "TOP 10 TEAMS  ·  WEATHER PERMITTING", rel: 0.15, ls: 0.1, delay: 0.95 }] },
     exp: { ...place(P, 3, 12, { nx: 0.12, size: 0.075, maxW: 0.38 }, { size: 0.055 }, T1), lines: [
       { ...label, t: "03 — BASE CAMP", rel: 0.26, gap: 0.1, delay: 0 },
-      { ...head, t: "Build by day.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "Campfire by night.", rel: 1, lh: 1.0, gap: 0.16, delay: 0.5 },
-      { ...label, t: "2 DAYS  ·  TEAMS OF 4 PROPOSED", rel: 0.17, ls: 0.14, delay: 1.0 }] },
+      { ...head, t: "Build all night.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "Rise at dawn.", rel: 1, lh: 1.0, gap: 0.16, delay: 0.5 },
+      { ...label, t: "2 DAYS  ·  TEAMS OF 2", rel: 0.17, ls: 0.14, delay: 1.0 }] },
     trk: { ...place(P, 4, 12, { ny: -0.88, anchor: "bottom", size: 0.06, maxW: 0.4 }, { ny: 0.8, size: 0.045 }), lines: [
       { ...label, t: "04 — CHOOSE YOUR ALTITUDE", rel: 0.26, gap: 0.1, delay: 0 },
       { ...head, t: "Four totems.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "One squad.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.4 },
@@ -655,21 +655,21 @@ export async function startWorld(profile, introDone, mobile) {
       { ...head, t: t.k.toUpperCase(), rel: 1, lh: 1.0, c0: "#ffffff", c1: t.col, delay: 0.3 + i * 0.18 },
       { ...label, t: "TAP TO OPEN", rel: 0.24, ls: 0.12, lh: 1.5, delay: 0.6 + i * 0.18 }] }])),
     play: { ...place(P, 5, 12, { size: 0.075 }, { size: 0.055 }), lines: [
-      { ...label, t: "05 — THE PLAYGROUND", rel: 0.26, gap: 0.1, delay: 0 },
-      { ...head, t: "Reset your head", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "between commits.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.5 },
-      { ...body, t: "Wave pool. Twin slides. Lazy river.", rel: 0.3, lh: 1.3, delay: 0.95 }] },
+      { ...label, t: "05 — THE SPRINT", rel: 0.26, gap: 0.1, delay: 0 },
+      { ...head, t: "Two checkpoints.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "One long night.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.5 },
+      { ...body, t: "Mentors. Food. Beds. Momentum.", rel: 0.3, lh: 1.3, delay: 0.95 }] },
     route: { ...place(P, 6, 12, { size: 0.08 }, { size: 0.055 }), lines: [
       { ...label, t: "06 — THE ROUTE", rel: 0.26, gap: 0.1, delay: 0 },
       { ...head, t: "Four stops.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "One valley.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.4 },
-      { ...body, t: "Campus  ·  Open call  ·  The sprint  ·  The finale", rel: 0.28, lh: 1.3, delay: 0.85 }] },
+      { ...body, t: "Register  ·  Qualify  ·  The sprint  ·  The finale", rel: 0.28, lh: 1.3, delay: 0.85 }] },
     awards: { ...place(P, 7, 14, { size: 0.08 }, { size: 0.055 }), lines: [
       { ...label, t: "07 — THE SUMMIT DECK", rel: 0.26, gap: 0.1, delay: 0 },
-      { ...head, t: "Five finalists.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "One sunset stage.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.5 },
-      { ...body, t: "Awards are still being planned.", rel: 0.3, lh: 1.3, delay: 0.95 }] },
+      { ...head, t: "Ten finalists.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "One summit stage.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.5 },
+      { ...body, t: "₹50,000 prize pool.", rel: 0.3, lh: 1.3, delay: 0.95 }] },
     reg: { ...place(P, 8, 16, { size: 0.09, maxW: 0.46 }, { size: 0.05, nx: -0.76, ny: 0.6, maxW: 0.74 }, P ? [0, 0, 0] : T0), lines: [
       { ...label, t: "08 — YOUR CABIN", rel: 0.26, gap: 0.1, delay: 0 },
       { ...head, t: "Ready to", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "ascend?", rel: 1, lh: 1.0, gap: 0.14, delay: 0.4 },
-      { ...body, t: "Check registration availability.", rel: 0.3, lh: 1.3, delay: 0.85 }] },
+      { ...body, t: "Create a team. Share the code.", rel: 0.3, lh: 1.3, delay: 0.85 }] },
   });
   const caps = {}; // beat id -> "out" | "in" | "gone"
   const OCCLUDE = true, ENTER = 0.8, EXIT = 0.42, QGEO = new THREE.PlaneGeometry(1, 1);

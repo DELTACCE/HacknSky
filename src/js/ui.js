@@ -19,7 +19,7 @@ const CH = [
   { id: "cable-car", name: "Cable car", obj: "Ride the Sky Storm line", sheet: "cable", d: 0, lin: true },
   { id: "experience", name: "Base camp", obj: "Reach base camp", sheet: "day" },
   { id: "hackathon", name: "Tracks", obj: "Choose your altitude", sheet: "tracks" },
-  { id: "playground", name: "Playground", obj: "Cool off at the lagoon", sheet: "play" },
+  { id: "playground", name: "Sprint", obj: "Survive the night", sheet: "play" },
   { id: "route", name: "Route", obj: "Cross the bridge", sheet: "route" },
   { id: "competition", name: "Summit deck", obj: "Climb to the summit deck", sheet: "awards" },
   { id: "register", name: "Register", obj: "Claim your cabin", sheet: "register" },
@@ -70,7 +70,7 @@ function openSheet(key) {
   sbody.replaceChildren(t.content.cloneNode(true));
   const grid = $("#trk-grid", sbody);
   if (grid) grid.innerHTML = TRACKS.map((tr, i) => `<button class="trk" data-track="${i}" aria-pressed="false"><span class="k"><i style="background:${tr.col}"></i>Track 0${i + 1}</span><h3>${tr.k}</h3><p>${tr.tag}</p><p style="margin-top:.5rem;opacity:.65">${tr.ask}</p></button>`).join("");
-  const mount = $("#reg-mount", sbody); if (mount) mountRegistration(mount, { squad: Game.squad, showGuide: false });
+  const mount = $("#reg-mount", sbody); if (mount) mountRegistration(mount, { squad: Game.squad, compact: true });
   renderSquad(); track("sheet_open", { key }); sheet.classList.add("open"); ROOT.style.overflow = "hidden"; Game.sheetOpen = true; setInert(true);
   $(".panel").scrollTop = 0; $("#sx").focus();
 }
@@ -94,10 +94,12 @@ renderSquad();
 
 // ---- countdown --------------------------------------------------------------
 const pad = (n) => String(n).padStart(2, "0");
-const deadline = Date.parse(CONFIG.registration.deadline);
-if (CONFIG.registration.status === "open" && Number.isFinite(deadline)) {
-  const tick = () => { const hours = Math.ceil((deadline - Date.now()) / 3600000); $("#date-note").textContent = hours <= 0 ? "Application deadline passed" : `Application deadline: ${Math.floor(hours / 24)}d ${hours % 24}h remaining`; };
+// Live registration deadline from the database (falls back to the date note in index.html if unreachable).
+import("./api.js").then(({ getSettings }) => getSettings()).then((st) => {
+  if (st.state !== "open" || !st.closes_at) return;
+  const deadline = Date.parse(st.closes_at), note = $("#date-note");
+  const tick = () => { const hours = Math.ceil((deadline - Date.now()) / 3600000); note.textContent = hours <= 0 ? "Christ College registration closed" : `Christ College registration closes in ${Math.floor(hours / 24)}d ${hours % 24}h`; };
   tick(); setInterval(tick, 60000);
-}
+}).catch(() => {});
 
 export { CONFIG, $, $$, ROOT, CH, TRACKS, Game, bootT0, loadout, show, boot, showError, failWorld, enter, setSquad, pad, track };

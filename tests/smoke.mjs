@@ -2,7 +2,7 @@
 import { chromium } from "playwright";
 import { preview } from "vite";
 import assert from "node:assert/strict";
-const pages = ["", "?plain", "guide/", "schedule/", "prizes/", "rules/", "faq/", "venue/", "team/", "sponsors/", "contact/", "register/", "privacy/", "terms/", "code-of-conduct/", "past/"];
+const pages = ["", "?plain", "guide/", "schedule/", "prizes/", "rules/", "faq/", "venue/", "team/", "sponsors/", "contact/", "register/", "admin/", "privacy/", "terms/", "code-of-conduct/", "past/"];
 const server = await preview({ preview: { host: "127.0.0.1", port: 0, strictPort: true } });
 const base = `http://127.0.0.1:${server.httpServer.address().port}`;
 let b;
@@ -33,7 +33,8 @@ try {
       assert(!requests.some((url) => /\/assets\/(?:world|three|intro)-/.test(url)), "Plain mode loaded a 3D bundle");
     }
     if (p === "register/") {
-      await pg.getByText("Registration opens soon.", { exact: true }).waitFor();
+      // No backend is configured in the test build, so the hub must show the "opens soon" state and no live form.
+      await pg.locator(".pill-soon").waitFor();
       assert.equal(await pg.locator("form input").count(), 0);
     }
     const h1 = p.startsWith("?") || p === "" ? true : await pg.locator("h1").count();

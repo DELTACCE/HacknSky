@@ -10,7 +10,9 @@
     "pages": "node scripts/build-pages.mjs",
     "links": "node scripts/check-links.mjs",
     "test": "npm run build && node tests/smoke.mjs",
-    "fonts": "node scripts/get-fonts.mjs"
+    "fonts": "node scripts/get-fonts.mjs",
+    "test:e2e": "node tests/e2e/run.cjs",
+    "test:sql": "bash backend/supabase/tests/run.sh"
   },
   "license": "UNLICENSED",
   "type": "module",

@@ -69,7 +69,7 @@ Legend: [x] present, [~] partial, [ ] missing
 - [ ] Community channel link (Discord/WhatsApp), newsletter/updates, calendar (.ics) download, share buttons
 
 ## 4. Biggest wins for this specific site, in order
-1. Connect registration (set `CONFIG.registerUrl` or `formEndpoint`) and decide what happens after sign-up.
+1. Connect registration: create the Supabase project, run `backend/supabase/schema.sql`, set `supabaseUrl` / `supabaseAnonKey` in `src/js/config.js`.
 2. Add schedule, rules, prizes, FAQ, venue/travel, contact: the pages people actually look for.
 3. Ship the lite/default experience for phones; keep the 3D valley as the "full experience".
 4. Replace the placeholder domain, add analytics, self-host fonts/three.js.
@@ -78,5 +78,5 @@ Legend: [x] present, [~] partial, [ ] missing
 
 ## Status update
 Done: info pages (schedule, prizes, rules, FAQ, venue, team, sponsors, contact, past), register page and form, privacy/terms/code of conduct drafts, calendar and share, optional analytics and perf events, a11y basics (skip link, focus trap, inert, live regions), smoke test, link check, CI, Lighthouse budgets, Apps Script receiver, font self-host script.
-Not verified here: 3D rendering and real-phone speed (no WebGL or phones in the build sandbox), the Apps Script backend, Lighthouse scores, CI run.
+Not verified here: 3D rendering and real-phone speed (no WebGL or phones in the build sandbox), the live Supabase project (SQL and browser flows are tested against a local Postgres), Lighthouse scores, CI run.
 Not done on purpose: translations (i18n), real content for people, sponsors and prizes (see CONTENT-TODO.md).

@@ -1,12 +1,17 @@
-# What the organisers must supply
-Everything below is a placeholder in `data/event.json` / `js/config.js`. Edit, then run `node scripts/build-pages.mjs`.
-- [ ] Final dates, venue, travel and stay details
-- [ ] Registration fee, deadline, `registration.status` (soon/open/waitlist/closed)
-- [ ] Prize amounts and special awards
-- [ ] Judges, mentors, faculty, organisers (names, roles)
-- [ ] Sponsors and logos
-- [ ] Contact email / social links (`contactEmail`, `contact`)
-- [ ] Real domain: `siteUrl` in config.js and event.json, then rebuild (sitemap, canonical, OG)
-- [ ] Review privacy, terms, code of conduct and rules with the institution (drafts only)
-- [ ] Deploy `backend/google-apps-script.gs` and set `formEndpoint`; set `analyticsEndpoint` if wanted
-- [ ] Run `npm run fonts` so fonts are self-hosted, then link `css/fonts.css` and drop the Google Fonts links
+# Still to be confirmed by the organisers
+Do not invent these. Where unknown, the site says "to be announced".
+- [ ] The four theme/track names. The site still shows the old Sky / Canopy / River / Summit labels (`TRACKS` in `src/js/config.js`; one edit updates the 3D totems and the registration form).
+- [ ] Refundable deposit: amount, payment method, deadline, refund terms.
+- [ ] Unstop event URL → `externalUrl` in `src/js/config.js` (the "Other colleges" tab shows "coming soon" until set). Confirm whether Luma/Devfolio are also used.
+- [ ] Internal qualifier (9 Jan): name, venue, rules.
+- [ ] Problem-statement release time and channel (20 Jan).
+- [ ] Detailed guidelines, submission format, permitted prior work, judging criteria, prize split.
+- [ ] Checkpoint times, exact start time, reporting and accommodation instructions.
+- [ ] Contact details: email/phone were taken from the sponsorship brochure; verify.
+- [ ] RiverEdge Resort logo (a text mark stands in; add the official file under `public/assets/`).
+- [ ] Faculty / judges / mentors / speakers for the Team page.
+- [ ] Real domain: update `siteUrl` (config.js, event.json), sitemap, robots, Supabase URL configuration.
+- [ ] Email sending (confirmation, shortlisting): see "Emails" in `backend/supabase/README.md`.
+- [ ] Institutional review of privacy, terms and code of conduct (drafts).
+- [ ] Decision: roll number is currently required and GitHub is required (LinkedIn optional).
+- [ ] The 3D "sprint" chapter reuses the old lagoon visuals; commission a new scene if wanted.
