@@ -60,9 +60,18 @@ function viewLogin(msg) {
     if (factor) return viewMfa(factor.id);
     afterAuth();
   } } },
-    h("div", {}, h("label", { for: "email", text: "Email" }), email), h("div", {}, h("label", { for: "pw", text: "Password" }), pw), err, btn);
+    h("div", {}, h("label", { for: "email", text: "Email" }), email), h("div", {}, h("label", { for: "pw", text: "Password" }), pw), err, btn,
+    h("p", { class: "hint", text: "or" }), h("button", { class: "btn ghost", type: "button", text: "Continue with Google", on: { click: () => auth.signInWithGoogle(location.origin + "/admin/") } }));
   mount(h("div", { class: "login" }, h("div", { class: "login-card" }, brand(), h("h1", { text: "Organiser console" }), h("p", { text: "Authorised organisers only. Activity is logged." }), form)));
   email.focus();
+}
+function oauthReturn() {
+  const q = new URLSearchParams(location.hash.replace(/^#/, ""));
+  if (!q.get("access_token") && !q.get("error")) return false;
+  history.replaceState(null, "", location.pathname + location.search);
+  if (q.get("error")) { viewLogin(q.get("error_description") || "Google sign-in failed. Please try again."); return true; }
+  save({ access_token: q.get("access_token"), refresh_token: q.get("refresh_token"), expires_in: Number(q.get("expires_in")) || 3600 });
+  afterAuth(); return true;
 }
 function viewMfa(factorId, enrolling) {
   const code = h("input", { type: "text", id: "otp", inputMode: "numeric", autocomplete: "one-time-code", maxLength: 6, pattern: "[0-9]{6}", required: true }), err = h("p", { class: "err", role: "alert" });
@@ -243,5 +252,5 @@ function regState(s) { const now = Date.now(); return now < Date.parse(s.opens_a
 
 // ---- boot ----------------------------------------------------------------------------------
 if (!configured()) mount(h("div", { class: "login" }, h("div", { class: "login-card" }, brand(), h("h1", { text: "Not connected" }), h("p", { text: "Set supabaseUrl and supabaseAnonKey in src/js/config.js, rebuild, and redeploy." }))));
-else { load(); if (session) afterAuth(); else viewLogin(); }
+else if (!oauthReturn()) { load(); if (session) afterAuth(); else viewLogin(); }
 void CONFIG;

@@ -10,8 +10,8 @@ export const CONFIG = {
 
   // Supabase project (Project Settings → API). The anon key is PUBLIC by design: access is
   // controlled by the database rules in backend/supabase/schema.sql. NEVER put the service_role key here.
-  supabaseUrl: "",        // e.g. "https://abcdefgh.supabase.co"
-  supabaseAnonKey: "",    // the long "anon" / "publishable" key
+  supabaseUrl: import.meta.env?.VITE_SUPABASE_URL || "https://pvpuvrimtpzbzobexhun.supabase.co",
+  supabaseAnonKey: import.meta.env?.VITE_SUPABASE_ANON_KEY || "sb_publishable_AShSwfzZZAWKFGebF96aYw_VwU0P_Oh",
 
   // Other colleges apply on Unstop. Paste the event page URL here once it exists.
   externalUrl: "",

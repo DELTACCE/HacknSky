@@ -49,6 +49,10 @@ export const auth = {
     if (!r.ok || !r.data?.access_token) return { error: r.status === 400 || r.status === 401 ? "invalid_credentials" : r.status === 429 ? "rate_limited" : "server" };
     return r.data;
   },
+  signInWithGoogle(redirectTo) {
+    const u = endpoint("/auth/v1/authorize") + "?provider=google&flow_type=implicit&redirect_to=" + encodeURIComponent(redirectTo);
+    location.assign(u);
+  },
   async refresh(refresh_token) {
     const r = await request("/auth/v1/token?grant_type=refresh_token", { body: { refresh_token } });
     return r.ok && r.data?.access_token ? r.data : { error: "expired" };

@@ -64,7 +64,10 @@ function stat(res, p) {
     if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html");
     if (fs.existsSync(f) && fs.statSync(f).isFile()) {
       let data = fs.readFileSync(f);
-      if (p === "/js/config.js") data = Buffer.from(String(data).replace('supabaseUrl: ""', `supabaseUrl: "http://127.0.0.1:${PORT}"`).replace('supabaseAnonKey: ""', `supabaseAnonKey: "${ANON}"`).replace('externalUrl: ""', 'externalUrl: "https://unstop.example/hacknsky"'));
+      if (p === "/js/config.js") data = Buffer.from(String(data)
+        .replace(/supabaseUrl: .*?,/, `supabaseUrl: "http://127.0.0.1:${PORT}",`)
+        .replace(/supabaseAnonKey: .*?,/, `supabaseAnonKey: "${ANON}",`)
+        .replace(/externalUrl: .*?,/, 'externalUrl: "https://unstop.example/hacknsky",'));
       res.writeHead(200, { "Content-Type": MIME[path.extname(f)] || "application/octet-stream" }); return res.end(data);
     }
   }

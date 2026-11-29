@@ -11,8 +11,8 @@ Students never create accounts. They create or join a team with a **team code**.
 Dashboard → **SQL Editor** → New query → paste all of [`schema.sql`](schema.sql) → **Run**. It is safe to re-run.
 
 ## 3. Add organisers
-1. **Authentication → Users → Add user** (email, strong password, tick *Auto Confirm User*).
-2. SQL Editor:
+1. **Authentication → Users → Add user** (email, strong password, tick *Auto Confirm User*), or enable **Google** and sign in once at `/admin/` with the organiser’s Google account.
+2. SQL Editor (or `psql "$DATABASE_URL" -v email='you@example.com' -f bootstrap-admin.sql`):
    ```sql
    insert into hns.admins (user_id, email, role)
    select id, email, 'owner' from auth.users where email = 'you@example.com'
@@ -22,7 +22,7 @@ Dashboard → **SQL Editor** → New query → paste all of [`schema.sql`](schem
 3. Sign in at `/admin/`, open **Security** and turn on two-step verification. When every organiser has it, tick **Require two-step verification** in **Settings**.
 
 ## 4. Connect the website
-Edit `src/js/config.js`: set `supabaseUrl`, `supabaseAnonKey` and (when it exists) `externalUrl` (the Unstop link). Commit, deploy.
+This repo is already pointed at the shared ART//CODE project. To use a different one, set `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` in `.env` (or change the fallbacks in `src/js/config.js`), then rebuild. `ADMIN_EMAILS` in `.env` lists who may be promoted with `bootstrap-admin.sql`.
 In Vercel nothing else is needed. If you later use a custom Supabase domain, update the `connect-src` in `vercel.json` / `public/_headers`.
 
 ## What is exposed to the internet, and why it is safe
