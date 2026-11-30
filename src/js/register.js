@@ -1,4 +1,4 @@
-// The registration hub on /register/: create a team, join with a code, check status, or go to Unstop.
+// The registration wizard on /register/: choose a route, then step through team → you → review. Create a team, join with a code, check status, or go to Unstop.
 // All user-provided text is inserted with textContent / escaped, never as raw HTML.
 import { CONFIG, TRACKS } from "./config.js";
 import { getSettings, createTeam, joinTeam, teamStatus } from "./api.js";
@@ -48,6 +48,7 @@ const STATUS = {
 const STEPS = ["submitted", "under_review", "shortlisted", "selected", "deposit_pending", "confirmed"];
 const STEP_OF = { deposit_verified: "deposit_pending" };
 
+
 // ---- markup helpers ------------------------------------------------------------
 const field = (name, label, o = {}) => { const id = o.f + "-" + name; return `<div class="f${o.wide ? " wide" : ""}"><label for="${id}">${label}${o.req === false ? ' <span class="opt">optional</span>' : ""}</label>
   <input id="${id}" name="${name}" type="${o.type || "text"}" ${o.ac ? `autocomplete="${o.ac}"` : 'autocomplete="off"'} ${o.mode ? `inputmode="${o.mode}"` : ""} ${o.ph ? `placeholder="${esc(o.ph)}"` : ""} ${o.max ? `maxlength="${o.max}"` : ""} ${o.req === false ? "" : "required"} aria-describedby="${id}-e${o.hint ? " " + id + "-h" : ""}" ${o.extra || ""}>
@@ -63,113 +64,7 @@ const memberFields = (f) => { const p = "m_"; return `
   ${field(p + "linkedin", "LinkedIn", { f, req: false, ph: "profile link", max: 200 })}`; };
 const consent = (f) => `<div class="f wide"><label class="chk"><input type="checkbox" name="consent" id="${f}-consent" required aria-describedby="${f}-consent-e"> <span>I agree to the <a href="../privacy/" target="_blank" rel="noopener">privacy notice</a>, <a href="../terms/" target="_blank" rel="noopener">terms</a> and <a href="../code-of-conduct/" target="_blank" rel="noopener">code of conduct</a>, and the details I entered are true.</span></label><p class="err" id="${f}-consent-e" data-for="consent" role="alert"></p></div>`;
 const honeypot = `<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>`;
-
-const createForm = () => `<form class="hform" id="f-create" novalidate>
-  <div class="step-h"><span class="seat-badge">Cabin</span><div><h3>Your team</h3><p>One person creates the team. Your partner joins afterwards with a code.</p></div></div>
-  <div class="grid2">
-    ${field("team_name", "Team name", { f: "c", max: 40, hint: "2–40 characters. Must be unique." })}
-    ${field("project_title", "Project idea title", { f: "c", max: 100 })}
-    <fieldset class="f wide trackset"><legend>Track</legend><div class="chips" role="radiogroup" aria-describedby="c-track-e">${TRACKS.map((t) => `<label class="chip" style="--c:${t.col}"><input type="radio" name="track" value="${esc(t.k)}"><span><i></i><b>${esc(t.k)}</b><small>${esc(t.tag)}</small></span></label>`).join("")}</div><p class="err" id="c-track-e" data-for="track" role="alert"></p></fieldset>
-    <div class="f wide"><label for="c-abstract">Idea abstract</label><textarea id="c-abstract" name="abstract" rows="7" required aria-describedby="c-abstract-h c-abstract-e" maxlength="2500"></textarea>
-      <p class="hint" id="c-abstract-h"><span id="abs-count">0</span> / 2500 characters (at least 200). Cover the problem, your solution, expected impact and your technical approach. The final problem statement is released on 20 January; this idea is only for shortlisting.</p><p class="err" id="c-abstract-e" data-for="abstract" role="alert"></p></div>
-  </div>
-  <div class="step-h"><span class="seat-badge">Seat 1</span><div><h3>You</h3><p>Engineering student at Christ College of Engineering, Irinjalakuda.</p></div></div>
-  <div class="grid2">${memberFields("c")}</div>
-  ${honeypot}
-  <div class="grid2">${consent("c")}</div>
-  <p class="fine">Registration is free. Shortlisted teams will later be asked for a small refundable deposit: <b>do not pay anyone now</b>. Registration does not guarantee selection.</p>
-  <div class="actions"><button class="btn btn-lg" type="submit">Create team and get code <span aria-hidden="true">→</span></button></div>
-  <div class="form-msg" role="status" aria-live="polite"></div></form>`;
-
-const joinForm = () => `<form class="hform" id="f-join" novalidate>
-  <div class="step-h"><span class="seat-badge">Code</span><div><h3>Your partner’s team code</h3><p>Ask your partner for the code they got after creating the team. It looks like <code>HNS-7K3QXA</code>.</p></div></div>
-  <div class="grid2">${field("code", "Team code", { f: "j", max: 12, ph: "HNS-XXXXXX", extra: 'style="text-transform:uppercase;letter-spacing:.12em;font-family:ui-monospace,monospace"' })}</div>
-  <div class="step-h"><span class="seat-badge">Seat 2</span><div><h3>You</h3><p>Engineering student at the same college as your partner (Christ College of Engineering).</p></div></div>
-  <div class="grid2">${memberFields("j")}</div>
-  ${honeypot}
-  <div class="grid2">${consent("j")}</div>
-  <div class="actions"><button class="btn btn-lg" type="submit">Join team <span aria-hidden="true">→</span></button></div>
-  <div class="form-msg" role="status" aria-live="polite"></div></form>`;
-
-const statusForm = () => `<form class="hform" id="f-status" novalidate>
-  <div class="step-h"><span class="seat-badge">Lookup</span><div><h3>Check your team’s status</h3><p>Enter your team code and the email of either team member.</p></div></div>
-  <div class="grid2">${field("code", "Team code", { f: "s", max: 12, ph: "HNS-XXXXXX", extra: 'style="text-transform:uppercase;letter-spacing:.12em;font-family:ui-monospace,monospace"' })}${field("email", "Email", { f: "s", type: "email", mode: "email", ac: "email", max: 254 })}</div>
-  <div class="actions"><button class="btn btn-lg" type="submit">Check status</button></div>
-  <div class="form-msg" role="status" aria-live="polite"></div><div id="status-out"></div></form>`;
-
 const notice = (title, text) => `<div class="notice"><h3>${esc(title)}</h3><p>${text}</p></div>`;
-
-// ---- the boarding pass -------------------------------------------------------------
-const CABLE = '<svg viewBox="0 0 120 40" aria-hidden="true"><path d="M2 6 118 30" stroke="currentColor" stroke-width="1.5" fill="none"/><g transform="translate(52 14)"><path d="M10 0v8" stroke="currentColor" stroke-width="1.5"/><rect x="0" y="8" width="20" height="13" rx="3" fill="currentColor"/><rect x="3" y="11" width="6" height="5" rx="1" fill="#0b3b30"/><rect x="11" y="11" width="6" height="5" rx="1" fill="#0b3b30"/></g></svg>';
-function pass({ team, code, seats, heading }) {
-  return `<article class="pass" aria-label="Boarding pass for team ${esc(team)}">
-    <div class="pass-main"><p class="eyebrow">${esc(heading || "Boarding pass")} · HACKnSKY · DATARA ’27</p>
-      <h3 class="pass-team">${esc(team)}</h3>
-      <div class="route"><span><b>RIVEREDGE</b><small>Athirapilly · 22 Jan</small></span>${CABLE}<span><b>SKY STORM</b><small>Chalakudy · 23 Jan</small></span></div></div>
-    <div class="pass-stub"><p class="eyebrow">Cabin code</p><p class="code" id="pass-code">${esc(code)}</p>
-      <ul class="seats">${seats.map((s, i) => `<li class="${s ? "on" : ""}"><span>Seat ${i + 1}</span><b>${s ? esc(s) : "Waiting…"}</b></li>`).join("")}</ul></div></article>`;
-}
-
-// ---- main ---------------------------------------------------------------------------
-export async function mountHub(root) {
-  root.removeAttribute("data-full");
-  root.classList.add("hub");
-  root.innerHTML = `<div class="hub-status" id="hub-status" aria-live="polite"><span class="pill pill-wait">Checking registration…</span></div>
-    <div class="tabs" role="tablist" aria-label="Registration options">${TABS.map(([id, t, s]) => `<button class="tab" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="false" tabindex="-1" data-tab="${id}"><b>${t}</b><small>${s}</small></button>`).join("")}</div>
-    ${TABS.map(([id]) => `<section class="panel-x" role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}" hidden></section>`).join("")}`;
-  const $ = (s, r = root) => r.querySelector(s);
-  const settings = await getSettings();
-  const state = settings.state;
-
-  // status pill + announcement
-  const hs = $("#hub-status");
-  const pill = state === "open" ? `<span class="pill pill-open">Registrations open</span>${settings.closes_at ? `<span class="pill-note">Christ College registration closes ${esc(fmt(settings.closes_at))}</span>` : ""}`
-    : state === "soon" ? `<span class="pill pill-soon">Opens ${esc(settings.opens_at ? fmt(settings.opens_at) : CONFIG.registration.opensLabel)}</span>`
-    : state === "closed" ? `<span class="pill pill-closed">Christ College registration closed</span>`
-    : state === "offline" ? `<span class="pill pill-closed">Status unavailable</span><span class="pill-note">We could not reach the registration service. Refresh in a moment.</span>`
-    : `<span class="pill pill-soon">Opens ${esc(CONFIG.registration.opensLabel)}</span>`;
-  hs.innerHTML = pill + (settings.announcement ? `<p class="announce">${esc(settings.announcement)}</p>` : "");
-
-  const soonMsg = notice("Registrations open " + (settings.opens_at ? fmt(settings.opens_at) : CONFIG.registration.opensLabel), `The team form unlocks on launch day. In the meantime read the <a href="../guide/">participant guide</a> and <a href="../faq/">FAQ</a>, and find your partner: teams are exactly two engineering students from the same college.`);
-  const closedMsg = notice("Christ College registration is closed", `The internal registration window has ended. If your partner already created a team you may still be able to join it from the <a href="#join" data-go="join">Join a team</a> tab. Questions? Write to <a href="mailto:${esc(CONFIG.contactEmail)}">${esc(CONFIG.contactEmail)}</a>.`);
-  const offlineMsg = notice("We could not reach the registration service", `Please refresh the page. If this keeps happening, email <a href="mailto:${esc(CONFIG.contactEmail)}">${esc(CONFIG.contactEmail)}</a>.`);
-  const gate = (form, joining) => state === "open" ? form : state === "closed" ? (joining ? form : closedMsg) : state === "offline" ? offlineMsg : soonMsg;
-
-  $("#panel-create").innerHTML = `<h2>Create your team</h2>` + gate(createForm());
-  $("#panel-join").innerHTML = `<h2>Join your partner’s team</h2>` + gate(joinForm(), true);
-  $("#panel-external").innerHTML = `<h2>Students from other colleges</h2><div class="notice"><h3>Apply through Unstop</h3><p>External teams (two students from the same college) apply on Unstop. Fifteen teams are selected through application screening. Registration closes 10 January 2027.</p>
-    ${CONFIG.externalUrl ? `<p><a class="btn btn-lg" href="${esc(CONFIG.externalUrl)}" target="_blank" rel="noopener">Apply on Unstop <span aria-hidden="true">↗</span></a></p>` : `<p><span class="btn btn-lg is-disabled" aria-disabled="true">Unstop link coming soon</span></p><p class="fine">The link is published when external registrations open on 14 December 2026.</p>`}</div>
-    <p class="fine">Christ College of Engineering students: use the “Create a team” tab instead; you do not need Unstop.</p>`;
-  $("#panel-status").innerHTML = `<h2>Check your status</h2>` + (state === "unconfigured" || state === "soon" ? notice("Nothing to check yet", "Status lookup works once registrations open.") : statusForm());
-
-  // ---- tabs (hash-synced, arrow-key navigable)
-  const tabs = [...root.querySelectorAll(".tab")], panels = [...root.querySelectorAll(".panel-x")];
-  function select(id, focus = false, push = true) {
-    if (!TABS.some(([t]) => t === id)) id = "create";
-    tabs.forEach((t) => { const on = t.dataset.tab === id; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
-    panels.forEach((p) => { p.hidden = p.id !== "panel-" + id; });
-    if (push && location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
-  }
-  tabs.forEach((t, i) => {
-    t.addEventListener("click", () => select(t.dataset.tab));
-    t.addEventListener("keydown", (e) => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); select(tabs[(i + k + tabs.length) % tabs.length].dataset.tab, true); } if (e.key === "Home") { e.preventDefault(); select(tabs[0].dataset.tab, true); } if (e.key === "End") { e.preventDefault(); select(tabs.at(-1).dataset.tab, true); } });
-  });
-  root.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); select(g.dataset.go); } });
-  addEventListener("hashchange", () => select(location.hash.slice(1), false, false));
-  const q = new URLSearchParams(location.search);
-  select(location.hash.slice(1) || (q.get("code") ? "join" : "create"), false, !!location.hash);
-
-  // prefill from links: ?code=HNS-XXXXXX and ?track=Sky
-  const fc = $("#f-join [name=code]"); if (fc && q.get("code")) fc.value = normCode(q.get("code")).slice(0, 12);
-  const sc = $("#f-status [name=code]"); if (sc && q.get("code")) sc.value = normCode(q.get("code")).slice(0, 12);
-  const tr = $('#f-create input[name="track"][value="' + CSS.escape(q.get("track") || "") + '"]'); if (tr) tr.checked = true;
-
-  const createF = $("#f-create"), joinF = $("#f-join"), statusF = $("#f-status");
-  if (createF) bindMemberForm(createF, "create", $("#panel-create"));
-  if (joinF) bindMemberForm(joinF, "join", $("#panel-join"));
-  if (statusF) bindStatus(statusF);
-  const ab = $("#c-abstract"); if (ab) ab.addEventListener("input", () => { $("#abs-count").textContent = ab.value.length; });
-}
 
 // ---- forms ----------------------------------------------------------------------------
 const clean = (v) => String(v ?? "").replace(/\s+/g, " ").trim();
@@ -200,62 +95,6 @@ function showErrors(form, errs) {
 }
 const setMsg = (form, text, bad = true) => { const m = form.querySelector(".form-msg"); m.className = "form-msg" + (text ? (bad ? " bad" : " ok") : ""); m.textContent = text || ""; };
 
-function bindMemberForm(form, kind, panel) {
-  const t0 = Date.now(); let started = false, busy = false;
-  form.addEventListener("focusin", () => { if (!started) { started = true; ev(kind === "create" ? "register_start" : "join_start"); } });
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault(); if (busy) return;
-    const errs = {}, f = form.elements, m = readMember(form);
-    if (kind === "create") {
-      const tn = clean(f.team_name.value), pt = clean(f.project_title.value), tk = form.querySelector('input[name="track"]:checked')?.value, ab = f.abstract.value.trim();
-      if (tn.length < 2 || tn.length > 40) errs.team_name = "Team name must be 2–40 characters.";
-      if (pt.length < 3) errs.project_title = "Give your idea a title (at least 3 characters).";
-      if (!tk) errs.track = "Choose a track.";
-      if (ab.length < LIMITS.abstract[0]) errs.abstract = `Your abstract is ${ab.length} characters; please write at least ${LIMITS.abstract[0]}.`;
-      if (ab.length > LIMITS.abstract[1]) errs.abstract = `Your abstract is too long (max ${LIMITS.abstract[1]} characters).`;
-    } else {
-      const code = normCode(f.code.value);
-      if (!RX.code.test(code)) errs.code = "Enter the team code, like HNS-7K3QXA.";
-    }
-    validateMember(m, errs);
-    if (!f.consent.checked) errs.consent = "Please tick the box to continue.";
-    showErrors(form, errs);
-    if (Object.keys(errs).length) { setMsg(form, "Please fix the highlighted fields."); return; }
-    if (f.website.value) { setMsg(form, "Thanks!", false); return; } // honeypot: pretend it worked
-    busy = true; const btn = form.querySelector("button[type=submit]"); btn.disabled = true; setMsg(form, "Sending…", false);
-    await sleep(Math.max(0, 2500 - (Date.now() - t0))); // too-fast submissions are bots; no visible error for humans
-    const payload = { consent: true, member: m };
-    let res;
-    if (kind === "create") Object.assign(payload, { team_name: clean(f.team_name.value), project_title: clean(f.project_title.value), track: form.querySelector('input[name="track"]:checked').value, abstract: f.abstract.value.trim() });
-    else payload.code = normCode(f.code.value);
-    res = kind === "create" ? await createTeam(payload) : await joinTeam(payload);
-    busy = false; btn.disabled = false;
-    if (res.ok) { ev(kind === "create" ? "register_ok" : "join_ok"); return kind === "create" ? doneCreate(panel, res, m) : doneJoin(panel, res, m); }
-    ev("register_fail", { kind, error: res.error });
-    const fe = {};
-    if (res.error === "invalid" && res.field) { const name = ["team_name", "project_title", "track", "abstract", "consent", "code"].includes(res.field) ? res.field : "m_" + res.field; fe[name] = `Please check your ${FIELD_LABEL[res.field] || "entry"}.`; showErrors(form, fe); }
-    if (res.error === "team_name_taken") showErrors(form, { team_name: MESSAGES.team_name_taken });
-    if (res.error === "invalid_code") showErrors(form, { code: MESSAGES.invalid_code });
-    setMsg(form, MESSAGES[res.error] || (res.error === "invalid" ? "Some fields were not accepted. Please check them." : MESSAGES.server));
-  });
-}
-
-function doneCreate(panel, res, m) {
-  const joinUrl = `${CONFIG.siteUrl}register/?code=${encodeURIComponent(res.code)}#join`;
-  const wa = "https://wa.me/?text=" + encodeURIComponent(`Join my HACKnSKY team "${res.team_name}"! Open ${joinUrl} (team code ${res.code}) and fill in your details. Teams are exactly two students.`);
-  panel.innerHTML = `<div class="done"><p class="eyebrow ok">Team created</p><h2>Your cabin is ready, ${esc(m.full_name.split(" ")[0])}.</h2>
-    ${pass({ team: res.team_name, code: res.code, seats: [m.full_name, null] })}
-    <div class="callout"><h3>One more step: send this code to your partner</h3><p>Your team is not complete until your partner joins with the code above and enters their own details. <b>Save this code (take a screenshot):</b> you need it to check your status. We cannot email it yet.</p>
-      <div class="actions"><button class="btn" data-act="copy">Copy code</button><button class="btn btn-ghost" data-act="link">Copy join link</button><a class="btn btn-ghost" href="${esc(wa)}" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn btn-ghost" data-act="ics">Add dates to calendar</button></div><p class="fine" id="copy-note" role="status"></p></div></div>`;
-  wireDone(panel, res.code, joinUrl); panel.querySelector("h2")?.setAttribute("tabindex", "-1"); panel.querySelector("h2")?.focus(); panel.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-function doneJoin(panel, res, m) {
-  panel.innerHTML = `<div class="done"><p class="eyebrow ok">You are in</p><h2>Welcome aboard, ${esc(m.full_name.split(" ")[0])}.</h2>
-    ${pass({ team: res.team_name, code: res.code, seats: [res.lead || "Team lead", m.full_name], heading: "Boarding pass" })}
-    <div class="callout"><h3>Your team is complete</h3><p>You and ${esc(res.lead || "your partner")} are both registered. Use the team code and either of your emails on the “Check status” tab to follow your application. We will contact you by email about next steps.</p>
-      <div class="actions"><button class="btn" data-act="ics">Add dates to calendar</button><a class="btn btn-ghost" href="../schedule/">See the schedule</a><a class="btn btn-ghost" href="../faq/">Read the FAQ</a></div></div></div>`;
-  wireDone(panel, res.code); panel.querySelector("h2")?.setAttribute("tabindex", "-1"); panel.querySelector("h2")?.focus(); panel.scrollIntoView({ behavior: "smooth", block: "start" });
-}
 function wireDone(panel, code, joinUrl) {
   const note = panel.querySelector("#copy-note"), say = (t) => { if (note) note.textContent = t; };
   const copy = async (text, ok) => { try { await navigator.clipboard.writeText(text); say(ok); } catch { say("Copy failed. Select the code on the pass and copy it manually."); } };
@@ -264,22 +103,255 @@ function wireDone(panel, code, joinUrl) {
   panel.querySelector('[data-act="ics"]')?.addEventListener("click", () => { downloadIcs(); ev("add_to_calendar"); });
 }
 
-function bindStatus(form) {
-  let busy = false;
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault(); if (busy) return;
-    const code = normCode(form.elements.code.value), email = clean(form.elements.email.value).toLowerCase(), errs = {};
-    if (!RX.code.test(code)) errs.code = "Enter the team code, like HNS-7K3QXA.";
-    if (!RX.email.test(email)) errs.email = "Enter a valid email address.";
-    showErrors(form, errs); if (Object.keys(errs).length) return;
-    busy = true; const btn = form.querySelector("button[type=submit]"); btn.disabled = true; setMsg(form, "Checking…", false);
-    const res = await teamStatus(code, email); busy = false; btn.disabled = false;
-    const out = form.querySelector("#status-out"); out.replaceChildren();
-    if (!res.ok) { setMsg(form, res.error === "not_found" ? "We could not match that code and email. Check both, and use the email you registered with." : MESSAGES[res.error] || MESSAGES.server); return; }
-    setMsg(form, "");
-    const [label, text] = STATUS[res.status] || [res.status, ""], cur = STEPS.indexOf(STEP_OF[res.status] || res.status);
-    out.innerHTML = `<div class="status-card"><p class="eyebrow">Team</p><h3>${esc(res.team_name)}</h3><p class="proj">${esc(res.project_title)} · ${esc(res.track)} track · ${res.seats_filled} of 2 seats filled</p>
-      <p class="status-label"><span class="pill ${["not_selected", "withdrawn"].includes(res.status) ? "pill-closed" : res.status === "incomplete" ? "pill-soon" : "pill-open"}">${esc(label)}</span></p><p>${esc(text)}</p>
-      ${cur >= 0 ? `<ol class="stepper">${STEPS.map((s, i) => `<li class="${i < cur ? "done" : i === cur ? "now" : ""}"${i === cur ? ' aria-current="step"' : ""}>${esc(STATUS[s][0])}</li>`).join("")}</ol>` : ""}</div>`;
+// ---- forms (one <form> per route; each is split into steps that are shown one at a time) ------------------------------
+const CODE_IN = 'class="code-in"';
+const nav = (back = true) => `<div class="row">${back ? '<button class="btn ghost" type="button" data-back>← Back</button>' : "<span></span>"}<button class="btn" type="button" data-next>Continue →</button></div>`;
+const STEPS_BY = { create: ["Route", "Team", "You", "Review"], join: ["Route", "Code", "You", "Review"] };
+
+const createForm = () => `<form class="hform" id="f-create" novalidate data-kind="create">
+  <section class="stp" data-step="0"><h2>Your team</h2><p class="lead">One person creates the team. Your partner joins afterwards with a code.</p>
+    <div class="grid2">
+      ${field("team_name", "Team name", { f: "c", max: 40, hint: "2–40 characters. Must be unique." })}
+      ${field("project_title", "Project idea title", { f: "c", max: 100 })}
+      <fieldset class="f wide trackset"><legend>Track</legend><div class="chips" role="radiogroup" aria-describedby="c-track-e">${TRACKS.map((t) => `<label class="chip" style="--c:${t.col}"><input type="radio" name="track" value="${esc(t.k)}"><span><b>${esc(t.k)}</b><small>${esc(t.tag)}</small></span></label>`).join("")}</div><p class="err" id="c-track-e" data-for="track" role="alert"></p></fieldset>
+      <div class="f wide"><label for="c-abstract">Idea abstract</label><textarea id="c-abstract" name="abstract" rows="7" required aria-describedby="c-abstract-h c-abstract-e" maxlength="2500"></textarea>
+        <p class="hint" id="c-abstract-h"><span id="abs-count">0</span> / 2500 characters (at least 200). Cover the problem, your solution, expected impact and your technical approach. The final problem statement is released on 20 January; this idea is only for shortlisting.</p><p class="err" id="c-abstract-e" data-for="abstract" role="alert"></p></div>
+    </div>${nav()}</section>
+  <section class="stp" data-step="1" hidden><h2>You <span class="seatno">seat 1</span></h2><p class="lead">Engineering student at Christ College of Engineering, Irinjalakuda.</p><div class="grid2">${memberFields("c")}</div>${nav()}</section>
+  <section class="stp" data-step="2" hidden><h2>Check and confirm</h2><p class="lead">Last look before you board.</p><dl class="review" data-review></dl>
+    <div class="grid2">${consent("c")}</div>${honeypot}
+    <p class="note">Registration is free. Shortlisted teams will later be asked for a small refundable deposit: <b>do not pay anyone now</b>. Registration does not guarantee selection.</p>
+    <div class="row"><button class="btn ghost" type="button" data-back>← Back</button><button class="btn" type="submit">Create team and get code <span aria-hidden="true">→</span></button></div>
+    <div class="form-msg" role="status" aria-live="polite"></div></section></form>`;
+
+const joinForm = () => `<form class="hform" id="f-join" novalidate data-kind="join">
+  <section class="stp" data-step="0"><h2>Your partner’s team code</h2><p class="lead">Ask your partner for the code they got after creating the team. It looks like <code>HNS-7K3QXA</code>.</p>
+    <div class="grid2">${field("code", "Team code", { f: "j", max: 12, ph: "HNS-XXXXXX", extra: CODE_IN })}</div>${nav()}</section>
+  <section class="stp" data-step="1" hidden><h2>You <span class="seatno">seat 2</span></h2><p class="lead">Engineering student at the same college as your partner (Christ College of Engineering).</p><div class="grid2">${memberFields("j")}</div>${nav()}</section>
+  <section class="stp" data-step="2" hidden><h2>Check and confirm</h2><p class="lead">Last look before you board.</p><dl class="review" data-review></dl>
+    <div class="grid2">${consent("j")}</div>${honeypot}
+    <div class="row"><button class="btn ghost" type="button" data-back>← Back</button><button class="btn" type="submit">Join team <span aria-hidden="true">→</span></button></div>
+    <div class="form-msg" role="status" aria-live="polite"></div></section></form>`;
+
+const statusForm = () => `<form class="hform" id="f-status" novalidate>
+  <h2>Check your team’s status</h2><p class="lead">Enter your team code and the email of either team member.</p>
+  <div class="grid2">${field("code", "Team code", { f: "s", max: 12, ph: "HNS-XXXXXX", extra: CODE_IN })}${field("email", "Email", { f: "s", type: "email", mode: "email", ac: "email", max: 254 })}</div>
+  <div class="row"><button class="btn ghost" type="button" data-back>← Back</button><button class="btn" type="submit">Check status</button></div>
+  <div class="form-msg" role="status" aria-live="polite"></div><div id="status-out"></div></form>`;
+
+const ICON = {
+  create: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M4 12 44 28"/><path d="M24 18v7"/><rect x="14" y="25" width="20" height="14" rx="3" fill="currentColor" stroke="none"/></svg>',
+  join: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="17" cy="18" r="6"/><circle cx="33" cy="18" r="6"/><path d="M5 38c1-8 6-11 12-11s11 3 12 11M27 28c2-1 4-1 6-1 6 0 10 3 11 11"/></svg>',
+  external: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M10 38 38 10M18 10h20v20"/></svg>',
+  status: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="21" cy="21" r="10"/><path d="m29 29 11 11"/></svg>',
+};
+const PATHS = [["create", "Create a team", "Christ College · you get a code for your partner"], ["join", "Join with a code", "Your partner already created the team"], ["external", "Another college?", "Apply through Unstop instead"], ["status", "Check status", "Already registered? Follow your application"]];
+
+// ---- the boarding pass (live preview + final pass) ---------------------------------------------------------------------
+const passMarkup = () => `<div class="pass" id="pass" role="group" aria-label="Boarding pass preview"><div class="ticket">
+  <div class="band"><img src="/assets/hacknsky-symbol.webp" alt="" width="32" height="32"><span>Boarding pass</span><span>DATARA ’27</span></div>
+  <div class="pmain"><span class="trk" id="pass-track"></span><h3 id="pass-team" class="ph">Your team name</h3>
+    <div class="route"><div><b>RIVEREDGE</b><small>Athirapilly · 22 Jan</small></div><div class="line"><img src="/assets/brand/gondola.webp" alt="" width="46" height="62"></div><div class="r"><b>SKY STORM</b><small>Chalakudy · 23 Jan</small></div></div></div>
+  <div class="stub"><p class="eb">Cabin code</p><p class="codeb" id="pass-code">HNS-······</p>
+    <div class="seats"><div class="seat" id="seat-1"><small>Seat 1</small><span>—</span></div><div class="seat" id="seat-2"><small>Seat 2</small><span>Waiting…</span></div></div></div></div>
+  <i class="ring l"></i><i class="ring r"></i><span class="stamp" id="stamp" aria-hidden="true"></span></div>`;
+const PASS_BLANK = { team: "", track: null, code: "", seats: ["", ""], stamp: null, hint: "" };
+// A pass is only "BOARDED" when BOTH seats are filled. One seat filled = "SEAT 1 BOOKED" (the team is still waiting for the partner).
+function setPass(root, o = {}) {
+  const v = { ...PASS_BLANK, ...o }, p = root.querySelector("#pass"), h = root.querySelector("#pass-team");
+  h.textContent = v.team || (o.placeholder || "Your team name"); h.classList.toggle("ph", !v.team);
+  const tk = root.querySelector("#pass-track"), tr = TRACKS.find((t) => t.k === v.track); tk.textContent = tr ? tr.k : ""; tk.classList.toggle("on", !!tr); if (tr) tk.style.setProperty("--c", tr.col);
+  root.querySelector("#pass-code").textContent = v.code || "HNS-······";
+  v.seats.forEach((s, i) => { const el = root.querySelector("#seat-" + (i + 1)); el.classList.toggle("on", !!s && s !== "·"); el.querySelector("span").textContent = s && s !== "·" ? s : (i === 1 || v.seatHint === i ? (v.waiting || "Waiting…") : "—"); });
+  const st = root.querySelector("#stamp"); p.classList.remove("boarded", "reserved");
+  if (v.stamp === "boarded") { p.classList.add("boarded"); st.textContent = "BOARDED"; } else if (v.stamp === "reserved") { p.classList.add("reserved"); st.textContent = "SEAT 1 BOOKED"; } else st.textContent = "";
+  p.setAttribute("aria-label", v.stamp === "boarded" ? "Boarding pass: team complete, both seats filled" : v.stamp === "reserved" ? "Boarding pass: one seat booked, waiting for your partner" : "Boarding pass preview");
+}
+
+// ---- main ----------------------------------------------------------------------------------------------------------------
+export async function mountHub(root) {
+  root.removeAttribute("data-full"); root.classList.add("hub");
+  const hs = document.getElementById("hub-status") || root.insertAdjacentElement("beforebegin", Object.assign(document.createElement("div"), { id: "hub-status", className: "hub-status" }));
+  hs.innerHTML = '<span class="pill pill-wait">Checking registration…</span>';
+  root.innerHTML = `<div class="grid"><div class="lcol"><ol class="steps" id="steps" aria-label="Progress" hidden></ol>
+    <div class="panel" id="panel">
+      <section id="p-route"><h2>How are you joining?</h2><p class="lead">Teams are exactly two engineering students from the same college.</p>
+        <div class="paths">${PATHS.map(([id, t, s]) => `<button class="path" type="button" data-path="${id}">${ICON[id]}<span class="pt"><b>${t}</b><span>${s}</span></span><i aria-hidden="true">${id === "external" ? "↗" : "→"}</i></button>`).join("")}</div></section>
+      <section id="p-create" hidden></section><section id="p-join" hidden></section><section id="p-external" hidden></section><section id="p-status" hidden></section><section id="p-done" hidden></section>
+    </div></div>
+    <aside class="passcol" aria-label="Your boarding pass">${passMarkup()}<p class="sidenote" id="pass-note">Your pass fills in as you type. After you submit you get a code to send to your partner.</p></aside></div>`;
+  const $ = (s, r = root) => r.querySelector(s);
+  const settings = await getSettings(), state = settings.state;
+
+  const pill = state === "open" ? `<span class="pill pill-open">Registrations open</span>${settings.closes_at ? `<span class="pill-note">Christ College registration closes ${esc(fmt(settings.closes_at))}</span>` : ""}`
+    : state === "soon" ? `<span class="pill pill-soon">Opens ${esc(settings.opens_at ? fmt(settings.opens_at) : CONFIG.registration.opensLabel)}</span>`
+    : state === "closed" ? `<span class="pill pill-closed">Christ College registration closed</span>`
+    : state === "offline" ? `<span class="pill pill-closed">Status unavailable</span><span class="pill-note">We could not reach the registration service. Refresh in a moment.</span>`
+    : `<span class="pill pill-soon">Opens ${esc(CONFIG.registration.opensLabel)}</span>`;
+  hs.innerHTML = pill + (settings.announcement ? `<p class="announce">${esc(settings.announcement)}</p>` : "");
+
+  const soonMsg = notice("Registrations open " + (settings.opens_at ? fmt(settings.opens_at) : CONFIG.registration.opensLabel), `The team form unlocks on launch day. In the meantime read the <a href="../guide/">participant guide</a> and <a href="../faq/">FAQ</a>, and find your partner: teams are exactly two engineering students from the same college.`);
+  const closedMsg = notice("Christ College registration is closed", `The internal registration window has ended. If your partner already created a team you may still be able to join it with their code from <a href="#join" data-go="join">Join with a code</a>. Questions? Write to <a href="mailto:${esc(CONFIG.contactEmail)}">${esc(CONFIG.contactEmail)}</a>.`);
+  const offlineMsg = notice("We could not reach the registration service", `Please refresh the page. If this keeps happening, email <a href="mailto:${esc(CONFIG.contactEmail)}">${esc(CONFIG.contactEmail)}</a>.`);
+  const gated = (joining) => !(state === "open" || (state === "closed" && joining));
+  const gateMsg = () => state === "closed" ? closedMsg : state === "offline" ? offlineMsg : soonMsg;
+  const back = '<div class="row"><button class="btn ghost" type="button" data-back>← Back</button><span></span></div>';
+
+  $("#p-create").innerHTML = gated(false) ? `<h2>Create your team</h2>${gateMsg()}${back}` : createForm();
+  $("#p-join").innerHTML = gated(true) ? `<h2>Join your partner’s team</h2>${gateMsg()}${back}` : joinForm();
+  $("#p-external").innerHTML = `<h2>Students from other colleges</h2><div class="notice"><h3>Apply through Unstop</h3><p>External teams (two students from the same college) apply on Unstop. Fifteen teams are selected through application screening. Registration closes 10 January 2027.</p>
+    ${CONFIG.externalUrl ? `<p><a class="btn" href="${esc(CONFIG.externalUrl)}" target="_blank" rel="noopener">Apply on Unstop <span aria-hidden="true">↗</span></a></p>` : `<p><span class="btn is-disabled" aria-disabled="true">Unstop link coming soon</span></p><p class="fine">The link is published when external registrations open on 14 December 2026.</p>`}</div>
+    <p class="fine">Christ College of Engineering students: use “Create a team” instead; you do not need Unstop.</p>${back}`;
+  $("#p-status").innerHTML = state === "unconfigured" || state === "soon" ? `<h2>Check your status</h2>${notice("Nothing to check yet", "Status lookup works once registrations open.")}${back}` : statusForm();
+
+  const S = { path: null, step: 0 }, forms = { create: $("#f-create"), join: $("#f-join") }, stepsEl = $("#steps");
+  const sections = { route: $("#p-route"), create: $("#p-create"), join: $("#p-join"), external: $("#p-external"), status: $("#p-status"), done: $("#p-done") };
+  const hasWizard = (p) => !!forms[p];
+
+  function renderSteps() {
+    const labels = STEPS_BY[S.path]; stepsEl.hidden = !(labels && hasWizard(S.path));
+    if (!labels) return; stepsEl.innerHTML = labels.map((l, i) => `<li class="${i < S.step + 1 ? "done" : i === S.step + 1 ? "now" : ""}"${i === S.step + 1 ? ' aria-current="step"' : ""}>${l}</li>`).join("");
+  }
+  function showStep(n, focus = true) {
+    const f = forms[S.path]; if (!f) return; S.step = n;
+    f.querySelectorAll(".stp").forEach((s) => (s.hidden = +s.dataset.step !== n)); renderSteps();
+    if (n === 2) fillReview(f);
+    if (focus) { const h = f.querySelector(`.stp[data-step="${n}"] h2`); h?.setAttribute("tabindex", "-1"); h?.focus({ preventScroll: true }); root.scrollIntoView({ block: "start", behavior: "smooth" }); }
+    updatePass();
+  }
+  function select(path, push = true, focus = false) {
+    if (path && !sections[path] || path === "done") path = null;
+    S.path = path; S.step = 0;
+    for (const [k, el] of Object.entries(sections)) el.hidden = k !== (path || "route");
+    if (hasWizard(path)) showStep(0, false); else { renderSteps(); updatePass(); }
+    if (push) { const h = path ? "#" + path : ""; if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h); }
+    if (focus) { const h = sections[path || "route"].querySelector("h2"); h?.setAttribute("tabindex", "-1"); h?.focus({ preventScroll: true }); }
+  }
+  function fillReview(f) {
+    const kind = f.dataset.kind, m = readMember(f), dl = f.querySelector("[data-review]"), rows = [];
+    if (kind === "create") rows.push(["Team", `${clean(f.team_name.value)} · ${f.querySelector('input[name="track"]:checked')?.value || ""}`], ["Project", clean(f.project_title.value)]); else rows.push(["Joining", normCode(f.code.value)]);
+    rows.push(["You", `${m.full_name} · ${m.email}`], ["Phone · Roll", `${m.phone} · ${m.roll_no.toUpperCase()}`], ["Department", `${m.department} · year ${m.year}`], ["GitHub", m.github]);
+    dl.replaceChildren(...rows.map(([k, v]) => { const d = document.createElement("div"), a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v; d.append(a, b); return d; }));
+  }
+  function updatePass() {
+    const f = forms[S.path]; if (!f) { setPass(root, {}); return; }
+    const m = readMember(f);
+    if (S.path === "create") setPass(root, { team: clean(f.team_name.value), track: f.querySelector('input[name="track"]:checked')?.value, seats: [m.full_name, ""] });
+    else { const code = normCode(f.code.value); setPass(root, { placeholder: "Joining a team…", code: code.length > 4 ? code : "", seats: [RX.code.test(code) ? "Your partner" : "", m.full_name], waiting: "—" }); }
+  }
+  // which fields belong to which step (for per-step validation)
+  const stepOf = (kind, name) => name === "consent" ? 2 : name.startsWith("m_") ? 1 : 0;
+  function collectErrors(f) {
+    const kind = f.dataset.kind, errs = {}, e = f.elements, m = readMember(f);
+    if (kind === "create") {
+      const tn = clean(e.team_name.value), pt = clean(e.project_title.value), tk = f.querySelector('input[name="track"]:checked')?.value, ab = e.abstract.value.trim();
+      if (tn.length < 2 || tn.length > 40) errs.team_name = "Team name must be 2–40 characters.";
+      if (pt.length < 3) errs.project_title = "Give your idea a title (at least 3 characters).";
+      if (!tk) errs.track = "Choose a track.";
+      if (ab.length < LIMITS.abstract[0]) errs.abstract = `Your abstract is ${ab.length} characters; please write at least ${LIMITS.abstract[0]}.`;
+      if (ab.length > LIMITS.abstract[1]) errs.abstract = `Your abstract is too long (max ${LIMITS.abstract[1]} characters).`;
+    } else if (!RX.code.test(normCode(e.code.value))) errs.code = "Enter the team code, like HNS-7K3QXA.";
+    validateMember(m, errs);
+    if (!e.consent.checked) errs.consent = "Please tick the box to continue.";
+    return errs;
+  }
+  const only = (errs, kind, step) => Object.fromEntries(Object.entries(errs).filter(([k]) => stepOf(kind, k) === step));
+
+  // ---- events
+  root.addEventListener("click", (e) => {
+    const pth = e.target.closest("[data-path]"); if (pth) { select(pth.dataset.path, true, true); const f = forms[pth.dataset.path]; if (f) showStep(0, true); return; }
+    const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); select(g.dataset.go, true, true); return; }
+    if (e.target.closest("[data-back]")) { const f = forms[S.path]; if (f && S.step > 0) showStep(S.step - 1); else select(null, true, true); return; }
+    const nx = e.target.closest("[data-next]");
+    if (nx) { const f = forms[S.path]; const errs = only(collectErrors(f), f.dataset.kind, S.step); showErrors(f, errs); if (!Object.keys(errs).length) showStep(S.step + 1); }
   });
+  root.addEventListener("input", (e) => { if (e.target.closest("#f-create,#f-join")) updatePass(); if (e.target.id === "c-abstract") $("#abs-count").textContent = e.target.value.length; });
+  root.addEventListener("change", (e) => { if (e.target.closest("#f-create,#f-join")) updatePass(); });
+  addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h !== (S.path || "")) select(h || null, false); });
+
+  // prefill from links: ?code=HNS-XXXXXX and ?track=Sky
+  const q = new URLSearchParams(location.search);
+  const fc = $("#f-join [name=code]"); if (fc && q.get("code")) fc.value = normCode(q.get("code")).slice(0, 12);
+  const sc = $("#f-status [name=code]"); if (sc && q.get("code")) sc.value = normCode(q.get("code")).slice(0, 12);
+  const tr = $('#f-create input[name="track"][value="' + CSS.escape(q.get("track") || "") + '"]'); if (tr) tr.checked = true;
+  const h0 = location.hash.slice(1); select(h0 || (q.get("code") ? "join" : null), !!h0 && false);
+  if (!h0 && q.get("code")) history.replaceState(null, "", location.pathname + location.search + "#join");
+
+  if (forms.create) bindMemberForm(forms.create, "create");
+  if (forms.join) bindMemberForm(forms.join, "join");
+  const sf = $("#f-status"); if (sf) bindStatus(sf);
+
+  // ---- submit
+  function bindMemberForm(form, kind) {
+    const t0 = Date.now(); let started = false, busy = false;
+    form.addEventListener("focusin", () => { if (!started) { started = true; ev(kind === "create" ? "register_start" : "join_start"); } });
+    form.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName !== "TEXTAREA" && S.step < 2) { e.preventDefault(); form.querySelector(`.stp[data-step="${S.step}"] [data-next]`)?.click(); } });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); if (busy) return;
+      if (S.step < 2) { form.querySelector(`.stp[data-step="${S.step}"] [data-next]`)?.click(); return; }
+      const f = form.elements, errs = collectErrors(form), m = readMember(form);
+      showErrors(form, errs);
+      if (Object.keys(errs).length) { const first = Math.min(...Object.keys(errs).map((k) => stepOf(kind, k))); if (first < 2) { showStep(first, false); showErrors(form, only(errs, kind, first)); } setMsg(form, "Please fix the highlighted fields."); return; }
+      if (f.website.value) { setMsg(form, "Thanks!", false); return; } // honeypot: pretend it worked
+      busy = true; const btn = form.querySelector("button[type=submit]"); btn.disabled = true; setMsg(form, "Sending…", false);
+      await sleep(Math.max(0, 2500 - (Date.now() - t0))); // too-fast submissions are bots; no visible error for humans
+      const payload = { consent: true, member: m };
+      if (kind === "create") Object.assign(payload, { team_name: clean(f.team_name.value), project_title: clean(f.project_title.value), track: form.querySelector('input[name="track"]:checked').value, abstract: f.abstract.value.trim() });
+      else payload.code = normCode(f.code.value);
+      const res = kind === "create" ? await createTeam(payload) : await joinTeam(payload);
+      busy = false; btn.disabled = false;
+      if (res.ok) { ev(kind === "create" ? "register_ok" : "join_ok"); return kind === "create" ? doneCreate(res, m) : doneJoin(res, m); }
+      ev("register_fail", { kind, error: res.error });
+      const fe = {};
+      if (res.error === "invalid" && res.field) { const name = ["team_name", "project_title", "track", "abstract", "consent", "code"].includes(res.field) ? res.field : "m_" + res.field; fe[name] = `Please check your ${FIELD_LABEL[res.field] || "entry"}.`; }
+      if (res.error === "team_name_taken") fe.team_name = MESSAGES.team_name_taken;
+      if (res.error === "invalid_code") fe.code = MESSAGES.invalid_code;
+      if (Object.keys(fe).length) { const step = Math.min(...Object.keys(fe).map((k) => stepOf(kind, k))); showStep(step, false); showErrors(form, fe); }
+      setMsg(form, MESSAGES[res.error] || (res.error === "invalid" ? "Some fields were not accepted. Please check them." : MESSAGES.server));
+      if (!Object.keys(fe).length) { form.querySelector(".form-msg").scrollIntoView({ block: "center", behavior: "smooth" }); }
+    });
+  }
+  function showDone(html, passState) {
+    for (const el of Object.values(sections)) el.hidden = true; sections.done.hidden = false; sections.done.innerHTML = html; stepsEl.hidden = true;
+    setPass(root, passState); const h = sections.done.querySelector("h2"); h?.setAttribute("tabindex", "-1"); h?.focus({ preventScroll: true }); root.scrollIntoView({ behavior: "smooth", block: "start" });
+    root.querySelector("#pass-note").textContent = passState.stamp === "boarded" ? "Both seats are filled. See you at RiverEdge Resort on 22 January." : "Your partner needs to join with the code before the team is complete.";
+  }
+  function doneCreate(res, m) {
+    const joinUrl = `${CONFIG.siteUrl}register/?code=${encodeURIComponent(res.code)}#join`;
+    const wa = "https://wa.me/?text=" + encodeURIComponent(`Join my HACKnSKY team "${res.team_name}"! Open ${joinUrl} (team code ${res.code}) and fill in your details. Teams are exactly two students.`);
+    showDone(`<p class="eyebrow ok">Team created · 1 of 2 seats booked</p><h2>Your cabin is ready, ${esc(m.full_name.split(" ")[0])}.</h2>
+      <div class="callout"><h3>One more step: send this code to your partner</h3><p>Your team is not complete (and not boarded) until your partner joins with the code on your pass and enters their own details. <b>Save this code (take a screenshot):</b> you need it to check your status. We cannot email it yet.</p>
+      <div class="actions"><button class="btn" type="button" data-act="copy">Copy code</button><button class="btn ghost" type="button" data-act="link">Copy join link</button><a class="btn ghost" href="${esc(wa)}" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost" type="button" data-act="ics">Add dates to calendar</button></div><p class="fine" id="copy-note" role="status"></p></div>`,
+      { team: res.team_name, track: forms.create.querySelector('input[name="track"]:checked')?.value, code: res.code, seats: [m.full_name, ""], stamp: "reserved" });
+    wireDone(sections.done, res.code, joinUrl);
+  }
+  function doneJoin(res, m) {
+    showDone(`<p class="eyebrow ok">You are in · 2 of 2 seats filled</p><h2>Welcome aboard, ${esc(m.full_name.split(" ")[0])}.</h2>
+      <div class="callout"><h3>Your team is complete</h3><p>You and ${esc(res.lead || "your partner")} are both registered. Use the team code and either of your emails on “Check status” to follow your application. We will contact you by email about next steps.</p>
+      <div class="actions"><button class="btn" type="button" data-act="ics">Add dates to calendar</button><a class="btn ghost" href="../schedule/">See the schedule</a><a class="btn ghost" href="../faq/">Read the FAQ</a></div></div>`,
+      { team: res.team_name, code: res.code, seats: [res.lead || "Team lead", m.full_name], stamp: "boarded" });
+    wireDone(sections.done, res.code);
+  }
+
+  // ---- status lookup
+  function bindStatus(form) {
+    let busy = false;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); if (busy) return;
+      const code = normCode(form.elements.code.value), email = clean(form.elements.email.value).toLowerCase(), errs = {};
+      if (!RX.code.test(code)) errs.code = "Enter the team code, like HNS-7K3QXA.";
+      if (!RX.email.test(email)) errs.email = "Enter a valid email address.";
+      showErrors(form, errs); if (Object.keys(errs).length) return;
+      busy = true; const btn = form.querySelector("button[type=submit]"); btn.disabled = true; setMsg(form, "Checking…", false);
+      const res = await teamStatus(code, email); busy = false; btn.disabled = false;
+      const out = form.querySelector("#status-out"); out.replaceChildren();
+      if (!res.ok) { setPass(root, {}); setMsg(form, res.error === "not_found" ? "We could not match that code and email. Check both, and use the email you registered with." : MESSAGES[res.error] || MESSAGES.server); return; }
+      setMsg(form, "");
+      const [label, text] = STATUS[res.status] || [res.status, ""], cur = STEPS.indexOf(STEP_OF[res.status] || res.status), both = res.seats_filled >= 2;
+      out.innerHTML = `<div class="status-card"><p class="eyebrow">Team</p><h3>${esc(res.team_name)}</h3><p class="proj">${esc(res.project_title)} · ${esc(res.track)} track · ${res.seats_filled} of 2 seats filled</p>
+        <p class="status-label"><span class="pill ${["not_selected", "withdrawn"].includes(res.status) ? "pill-closed" : res.status === "incomplete" ? "pill-soon" : "pill-open"}">${esc(label)}</span></p><p>${esc(text)}</p>
+        ${cur >= 0 ? `<ol class="stepper">${STEPS.map((s, i) => `<li class="${i < cur ? "done" : i === cur ? "now" : ""}"${i === cur ? ' aria-current="step"' : ""}>${esc(STATUS[s][0])}</li>`).join("")}</ol>` : ""}</div>`;
+      setPass(root, { team: res.team_name, track: res.track, code, seats: [res.seats_filled >= 1 ? "Seat filled" : "", both ? "Seat filled" : ""], stamp: ["withdrawn", "not_selected"].includes(res.status) ? null : both ? "boarded" : "reserved" });
+    });
+  }
 }
