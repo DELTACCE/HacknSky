@@ -18,14 +18,16 @@ ROOT.dataset.graphics = plain ? "plain" : profile;
 const restart = (url) => { if (url.href === location.href) location.reload(); else location.assign(url.href); };
 
 const gfx = $("#gfx");
-gfx.textContent = "Graphics: " + mode[0].toUpperCase() + mode.slice(1);
-gfx.disabled = plain;
-gfx.onclick = () => {
-  const url = new URL(location.href), next = modes[(modes.indexOf(mode) + 1) % modes.length];
-  store.set("hns-gfx", next);
-  if (store.get("hns-gfx") === next) url.searchParams.delete("gfx"); else url.searchParams.set("gfx", next);
-  restart(url);
-};
+if (gfx) {
+  gfx.textContent = "Graphics: " + mode[0].toUpperCase() + mode.slice(1);
+  gfx.disabled = plain;
+  gfx.onclick = () => {
+    const url = new URL(location.href), next = modes[(modes.indexOf(mode) + 1) % modes.length];
+    store.set("hns-gfx", next);
+    if (store.get("hns-gfx") === next) url.searchParams.delete("gfx"); else url.searchParams.set("gfx", next);
+    restart(url);
+  };
+}
 
 const pb = $("#plainbtn");
 if (pb) {

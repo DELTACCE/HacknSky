@@ -1,0 +1,33 @@
+/* Shared look for the toon pages (/schedule/, /register/): golden-hour sky, ink outlines, hard shadows. Matches the 3D landing page. */
+:root{--ink:#1b1712;--em:#0b3b30;--em2:#0f4a3c;--em3:#082a22;--lime:#c6f04e;--lime2:#9ed12f;--cream:#fbf5e7;--paper:#f4efe0;--red:#c4442a;--sand:#e6d5b4;--mut:#b9d0c3;--bad:#ffb4a8;--ok:#8be39d;--warn:#ffd166;--hard:5px 5px 0 var(--ink);--r:16px;--ease:cubic-bezier(.2,.8,.2,1)}
+body.toon *{box-sizing:border-box}html{color-scheme:dark}
+body.toon{margin:0;background:#9db7c9;color:var(--cream);font:16px/1.5 Outfit,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.toon button,body.toon input,body.toon select,body.toon textarea{font:inherit;color:inherit}body.toon a{color:var(--lime)}
+ .toon :focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px var(--ink)}
+.toon .mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.04em}
+.toon .outl{color:var(--cream);-webkit-text-stroke:9px #0b2b24;paint-order:stroke fill;filter:drop-shadow(0 5px 0 var(--ink));letter-spacing:-.03em}
+/* toon buttons */
+body.toon main{max-width:none;margin:0;padding:0;text-align:left}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.toon h1,body.toon h2,body.toon h3{letter-spacing:-.02em}
+body.toon .skip{position:absolute;left:-999px;top:8px;background:var(--cream);color:var(--ink);padding:.5rem 1rem;border-radius:8px;z-index:100}body.toon .skip:focus{left:8px}
+body.toon .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;cursor:pointer;font-weight:800;color:var(--ink);background:var(--lime);padding:.65rem 1.35rem;min-height:2.9rem;border:3px solid var(--ink);border-radius:999px;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s;text-decoration:none;white-space:nowrap}
+body.toon .btn:hover{transform:translate(-1px,-2px);box-shadow:5px 6px 0 var(--ink)}.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+body.toon .btn:disabled,.btn[aria-disabled=true]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:4px 4px 0 var(--ink)}
+body.toon .btn.ghost{background:var(--cream)}.btn.sm{min-height:2.3rem;padding:.35rem .95rem;font-size:.88rem;box-shadow:3px 3px 0 var(--ink)}
+/* header */
+body.toon header.tbar{flex-wrap:nowrap;position:fixed;z-index:60;top:0;left:0;right:0;display:flex;align-items:center;gap:.8rem;padding:.65rem clamp(.8rem,3vw,2rem);background:none;border:0;pointer-events:none}
+body.toon header.tbar>*{pointer-events:auto}
+body.toon:not(.ride) header.tbar,body.toon.listmode header.tbar{background:linear-gradient(rgba(111,169,212,.96) 55%,rgba(111,169,212,0));padding-bottom:1.4rem}
+.tbar .brand{display:block;line-height:0;flex:none;background:var(--cream);border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);padding:.2rem .6rem}.tbar .brand img{height:2.3rem;width:auto}
+.tbar .datechip{display:none;font-weight:700;font-size:.78rem;color:var(--cream);background:var(--em);border:3px solid var(--ink);border-radius:999px;padding:.2rem .8rem;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}@media(min-width:1100px){.tbar .datechip{display:block}}
+.tbar nav{margin-left:auto;display:flex;gap:.15rem;align-items:center;background:var(--em);border:3px solid var(--ink);padding:.2rem;border-radius:999px;box-shadow:var(--hard);flex-wrap:nowrap;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:none}.tbar nav::-webkit-scrollbar{display:none}
+.tbar nav a{padding:.4rem .95rem;border-radius:999px;color:var(--mut);font-weight:700;white-space:nowrap;text-decoration:none;border:0;transition:.15s}
+.tbar nav a:hover{color:var(--cream);background:var(--em2)}
+.tbar nav a[aria-current=page]{background:var(--lime);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.tbar nav a.btn{min-height:0;box-shadow:none;border:0;margin-left:.15rem;padding:.4rem 1rem;background:var(--lime);color:var(--ink);transform:none}.tbar nav a.btn:hover{filter:brightness(1.07);background:var(--lime)}
+@media(max-width:700px){.tbar .brand img{height:1.9rem}.tbar nav a{padding:.35rem .7rem;font-size:.92rem}}
+body.toon .event-footer{border-top:4px solid var(--ink);position:relative}
+
+body.toon [hidden]{display:none!important}
+.tbar nav{flex:0 1 auto}
