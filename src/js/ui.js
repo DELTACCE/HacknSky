@@ -78,18 +78,14 @@ function closeSheet() {
   if (!Game.sheetOpen) return; sheet.classList.remove("open"); ROOT.style.overflow = ""; Game.sheetOpen = false; setInert(false);
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
-const drawer = $("#drawer"), menu = $("#menu"), hdr = $("#hdr");
-const setDrawer = (o) => { drawer.classList.toggle("open", o); hdr.classList.toggle("solid", o); menu.setAttribute("aria-expanded", String(o)); ROOT.style.overflow = o ? "hidden" : ""; };
-menu.onclick = () => setDrawer(!drawer.classList.contains("open"));
 document.addEventListener("click", (e) => {
   const s = e.target.closest("[data-sheet]");
-  if (s) { e.preventDefault(); if (drawer.classList.contains("open")) setDrawer(false); openSheet(s.dataset.sheet); return; }
+  if (s) { e.preventDefault(); openSheet(s.dataset.sheet); return; }
   const t = e.target.closest("[data-track]"); if (t) { setSquad(+t.dataset.track); return; }
   const r = e.target.closest("#rail button"); if (r) { const el = document.getElementById(CH[+r.dataset.ch].id); scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: "auto" }); return; }
   if (e.target === sheet || e.target.closest("#sx")) closeSheet();
-  if (e.target.closest("#drawer a, #drawer button")) setDrawer(false);
 });
-addEventListener("keydown", (e) => { if (e.key === "Escape") { closeSheet(); if (drawer.classList.contains("open")) setDrawer(false); } });
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 renderSquad();
 
 // ---- countdown --------------------------------------------------------------

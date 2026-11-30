@@ -14,62 +14,76 @@ const fillMember = async (page, form, m) => { for (const [k, v] of Object.entrie
   try {
     // ---------------------------------------------------------------- public: create
     console.log("Public registration");
+    const next = (pg, form) => pg.click(`${form} .stp:not([hidden]) [data-next]`), back = (pg, form) => pg.click(`${form} .stp:not([hidden]) [data-back]`);
+    const TEAM = { name: "Skyline Squad", title: "RiverWatch", abs: ABS };
+    // fills the 3 create steps (team → you → review) and submits
+    const createTeam = async (pg, team, m, track, { fillTeam = true } = {}) => {
+      if (fillTeam) { await pg.fill('#f-create [name="team_name"]', team.name); await pg.fill('#f-create [name="project_title"]', team.title); await pg.locator(`#f-create input[name="track"][value="${track}"]`).check({ force: true }); await pg.fill("#c-abstract", team.abs); await next(pg, "#f-create"); }
+      await fillMember(pg, "#f-create", m); await next(pg, "#f-create"); await pg.check("#c-consent"); await pg.click("#f-create button[type=submit]");
+    };
     let c = await ctx(), p = await c.newPage(); const errors = []; p.on("pageerror", (e) => errors.push(e.message));
     await p.goto(BASE + "/register/"); await p.waitForSelector(".pill-open");
     check("open pill shown", (await p.textContent("#hub-status")).includes("Registrations open"));
-    check("four tabs", (await p.locator(".tab").count()) === 4);
-    await p.screenshot({ path: SHOTS + "/01-register-create.png", fullPage: true });
-    // validation: submit empty
-    await p.click("#f-create button[type=submit]");
-    check("empty submit shows errors", (await p.locator("#f-create .err:not(:empty)").count()) >= 6);
+    check("four route cards", (await p.locator(".path").count()) === 4);
+    check("pass preview starts blank, no stamp", (await p.locator("#pass.boarded, #pass.reserved").count()) === 0);
+    await p.screenshot({ path: SHOTS + "/01-register-route.png", fullPage: true });
+    await p.click('[data-path="create"]'); await p.waitForSelector("#f-create .stp[data-step='0']:not([hidden])");
+    // validation: continue with an empty team step
+    await next(p, "#f-create");
+    check("empty team step shows errors", (await p.locator("#f-create .err:not(:empty)").count()) >= 4);
     check("focus moved to first invalid field", await p.evaluate(() => document.activeElement?.getAttribute("aria-invalid") === "true"));
-    await p.fill('#f-create [name="team_name"]', "Skyline Squad"); await p.fill('#f-create [name="project_title"]', "RiverWatch");
-    await p.locator('#f-create input[name="track"][value="River"]').check({ force: true }); await p.fill("#c-abstract", ABS);
-    await fillMember(p, "#f-create", { ...A, github: "not a url !!" });
+    await p.fill('#f-create [name="team_name"]', "Skyline Squad"); await p.locator('#f-create input[name="track"][value="River"]').check({ force: true });
+    check("live pass shows team name + track", (await p.textContent("#pass-team")).includes("Skyline Squad") && (await p.textContent("#pass-track")).includes("River"));
+    await p.fill('#f-create [name="project_title"]', "RiverWatch"); await p.fill("#c-abstract", ABS); await next(p, "#f-create");
+    await fillMember(p, "#f-create", { ...A, github: "not a url !!" }); await next(p, "#f-create");
+    check("bad GitHub rejected client-side (step stays)", (await p.textContent('#f-create .err[data-for="m_github"]')).length > 0 && await p.isVisible('#f-create [name="m_github"]'));
+    await fillMember(p, "#f-create", A); await next(p, "#f-create");
+    check("review step lists what you typed", (await p.textContent("#f-create [data-review]")).includes("Skyline Squad") && (await p.textContent("#f-create [data-review]")).includes("asha@cce.test"));
+    await p.click("#f-create button[type=submit]");
+    check("submit without consent blocked", (await p.textContent('#f-create .err[data-for="consent"]')).length > 0);
     await p.check("#c-consent"); await p.click("#f-create button[type=submit]");
-    check("bad GitHub rejected client-side", (await p.textContent('#f-create .err[data-for="m_github"]')).length > 0);
-    await fillMember(p, "#f-create", A); await p.click("#f-create button[type=submit]");
-    await p.waitForSelector(".pass", { timeout: 10000 });
+    await p.waitForSelector("#pass.reserved", { timeout: 10000 });
     const code = (await p.textContent("#pass-code")).trim();
     check("team created, code format", /^HNS-[A-HJKMNP-Z2-9]{6}$/.test(code), code);
-    check("seat 1 filled, seat 2 waiting", (await p.textContent(".seats")).includes("Asha Nair") && (await p.textContent(".seats")).includes("Waiting"));
+    check("seat 1 filled, seat 2 waiting", (await p.textContent("#pass .seats")).includes("Asha Nair") && (await p.textContent("#pass .seats")).includes("Waiting"));
+    check("one seat filled is NOT stamped BOARDED", (await p.locator("#pass.boarded").count()) === 0 && (await p.textContent("#stamp")).includes("SEAT 1 BOOKED"));
     await p.screenshot({ path: SHOTS + "/02-pass-created.png", fullPage: true });
     const wa = await p.getAttribute('a[href^="https://wa.me"]', "href"); check("WhatsApp link carries join url+code", decodeURIComponent(wa).includes(code) && decodeURIComponent(wa).includes("#join"));
     // ---------------------------------------------------------------- duplicates
     const p2 = await (await ctx()).newPage(); await p2.goto(BASE + "/register/#create"); await p2.waitForSelector(".pill-open");
-    await p2.fill('#f-create [name="team_name"]', "skyline squad"); await p2.fill('#f-create [name="project_title"]', "Other"); await p2.locator('#f-create input[name="track"][value="Sky"]').check({ force: true }); await p2.fill("#c-abstract", ABS);
-    await fillMember(p2, "#f-create", { ...A, email: "other@cce.test", roll_no: "CCE900" }); await p2.check("#c-consent"); await p2.click("#f-create button[type=submit]");
-    await p2.waitForSelector('#f-create .err[data-for="team_name"]:not(:empty)', { timeout: 8000 }); check("duplicate team name (case-insensitive) blocked", true);
-    await p2.fill('#f-create [name="team_name"]', "Fresh Name"); await p2.fill('#f-create [name="m_email"]', "ASHA@cce.test"); await p2.click("#f-create button[type=submit]");
+    await createTeam(p2, { name: "skyline squad", title: "Other", abs: ABS }, { ...A, email: "other@cce.test", roll_no: "CCE900" }, "Sky");
+    await p2.waitForSelector('#f-create .err[data-for="team_name"]:not(:empty)', { timeout: 8000 }); check("duplicate team name (case-insensitive) blocked, jumps back to team step", await p2.isVisible('#f-create [name="team_name"]'));
+    await p2.fill('#f-create [name="team_name"]', "Fresh Name"); await next(p2, "#f-create"); await p2.fill('#f-create [name="m_email"]', "ASHA@cce.test"); await next(p2, "#f-create"); await p2.check("#c-consent"); await p2.click("#f-create button[type=submit]");
     await p2.waitForFunction(() => document.querySelector("#f-create .form-msg")?.textContent.includes("already part of a team"), null, { timeout: 8000 }); check("same student cannot create a 2nd team (email)", true);
     // ---------------------------------------------------------------- join
     console.log("Join");
+    const joinTeam = async (pg, m, { fillCode = null } = {}) => { if (fillCode) await pg.fill('#f-join [name="code"]', fillCode); await next(pg, "#f-join"); await fillMember(pg, "#f-join", m); await next(pg, "#f-join"); await pg.check("#j-consent"); await pg.click("#f-join button[type=submit]"); };
     const c3 = await ctx(), p3 = await c3.newPage(); await p3.goto(`${BASE}/register/?code=${code}`); await p3.waitForSelector(".pill-open");
-    check("?code= opens Join tab with code prefilled", (await p3.inputValue('#f-join [name="code"]')) === code && (await p3.getAttribute("#tab-join", "aria-selected")) === "true");
-    await fillMember(p3, "#f-join", { ...R, email: "asha@cce.test" }); await p3.check("#j-consent"); await p3.click("#f-join button[type=submit]");
+    check("?code= opens the Join route with code prefilled", (await p3.inputValue('#f-join [name="code"]')) === code && await p3.isVisible("#f-join") && (await p3.textContent("#pass-code")).includes(code));
+    await joinTeam(p3, { ...R, email: "asha@cce.test" });
     await p3.waitForFunction(() => document.querySelector("#f-join .form-msg")?.textContent.includes("already part of a team"), null, { timeout: 8000 }); check("partner cannot reuse lead's email", true);
-    await fillMember(p3, "#f-join", R); await p3.click("#f-join button[type=submit]");
-    await p3.waitForSelector("#panel-join .pass", { timeout: 10000 });
-    check("join success shows both seats", (await p3.textContent("#panel-join .seats")).includes("Asha") && (await p3.textContent("#panel-join .seats")).includes("Ravi Kumar"));
+    await back(p3, "#f-join"); await fillMember(p3, "#f-join", R); await next(p3, "#f-join"); await p3.click("#f-join button[type=submit]");
+    await p3.waitForSelector("#pass.boarded", { timeout: 10000 });
+    check("join success shows both seats and BOARDED", (await p3.textContent("#pass .seats")).includes("Asha") && (await p3.textContent("#pass .seats")).includes("Ravi Kumar") && (await p3.textContent("#stamp")).includes("BOARDED"));
     await p3.screenshot({ path: SHOTS + "/03-pass-joined.png", fullPage: true });
     const c4 = await ctx(), p4 = await c4.newPage(); await p4.goto(`${BASE}/register/?code=${code}`); await p4.waitForSelector(".pill-open");
-    await fillMember(p4, "#f-join", { ...R, full_name: "Third Person", email: "third@cce.test", roll_no: "CCE003" }); await p4.check("#j-consent"); await p4.click("#f-join button[type=submit]");
+    await joinTeam(p4, { ...R, full_name: "Third Person", email: "third@cce.test", roll_no: "CCE003" });
     await p4.waitForFunction(() => document.querySelector("#f-join .form-msg")?.textContent.includes("already has two"), null, { timeout: 8000 }); check("third member rejected (team full)", true);
-    await p4.fill('#f-join [name="code"]', "HNS-AAAAAA"); await fillMember(p4, "#f-join", { ...R, email: "t2@cce.test", roll_no: "CCE004" }); await p4.click("#f-join button[type=submit]");
-    await p4.waitForSelector('#f-join .err[data-for="code"]:not(:empty)', { timeout: 8000 }); check("unknown code reported", true);
+    await back(p4, "#f-join"); await back(p4, "#f-join"); await p4.fill('#f-join [name="code"]', "HNS-AAAAAA"); await next(p4, "#f-join"); await next(p4, "#f-join"); await p4.click("#f-join button[type=submit]");
+    await p4.waitForSelector('#f-join .err[data-for="code"]:not(:empty)', { timeout: 8000 }); check("unknown code reported on the code step", await p4.isVisible('#f-join [name="code"]'));
     // ---------------------------------------------------------------- status
     console.log("Status");
-    await p.click("#tab-status"); await p.fill('#f-status [name="code"]', code.toLowerCase()); await p.fill('#f-status [name="email"]', "RAVI@cce.test"); await p.click("#f-status button[type=submit]");
+    await p.goto(BASE + "/register/#status"); await p.waitForSelector("#f-status"); await p.fill('#f-status [name="code"]', code.toLowerCase()); await p.fill('#f-status [name="email"]', "RAVI@cce.test"); await p.click("#f-status button[type=submit]");
     await p.waitForSelector(".status-card"); check("status lookup works with either member's email", (await p.textContent(".status-card")).includes("Submitted") && (await p.textContent(".status-card")).includes("2 of 2"));
+    check("status shows the pass as BOARDED when both seats are filled", (await p.locator("#pass.boarded").count()) === 1);
     await p.fill('#f-status [name="email"]', "nobody@cce.test"); await p.click("#f-status button[type=submit]");
     await p.waitForFunction(() => document.querySelector("#f-status .form-msg")?.textContent.includes("could not match"), null, { timeout: 8000 }); check("wrong email gives generic not-found", true);
-    // external tab
-    await p.click("#tab-external"); check("Unstop button links out", (await p.getAttribute('#panel-external a.btn', "href")) === "https://unstop.example/hacknsky");
+    // external route
+    await p.goto(BASE + "/register/#external"); await p.waitForSelector("#p-external:not([hidden])"); check("Unstop button links out", (await p.getAttribute('#p-external a.btn', "href")) === "https://unstop.example/hacknsky");
     // XSS probe: hostile team name
     const px = await (await ctx()).newPage(); await px.goto(BASE + "/register/#create"); await px.waitForSelector(".pill-open");
-    await px.fill('#f-create [name="team_name"]', '<img src=x onerror="window.__xss=1">'); await px.fill('#f-create [name="project_title"]', "<script>window.__xss=2</script>"); await px.locator('#f-create input[name="track"][value="Sky"]').check({ force: true });
-    await px.fill("#c-abstract", ABS); await fillMember(px, "#f-create", { ...A, full_name: "=HYPERLINK(\"http://evil\")", email: "x1@cce.test", roll_no: "CCE777" }); await px.check("#c-consent"); await px.click("#f-create button[type=submit]");
-    await px.waitForSelector(".pass", { timeout: 10000 }); check("hostile team name did not execute on pass", (await px.evaluate(() => window.__xss)) === undefined);
+    await createTeam(px, { name: '<img src=x onerror="window.__xss=1">', title: "<script>window.__xss=2</script>", abs: ABS }, { ...A, full_name: "=HYPERLINK(\"http://evil\")", email: "x1@cce.test", roll_no: "CCE777" }, "Sky");
+    await px.waitForSelector("#pass.reserved", { timeout: 10000 }); check("hostile team name did not execute on pass", (await px.evaluate(() => window.__xss)) === undefined);
 
     // ---------------------------------------------------------------- admin
     console.log("Admin");
@@ -91,7 +105,7 @@ const fillMember = async (page, form, m) => { for (const [k, v] of Object.entrie
     check("drawer lists both members + abstract", (await a.locator(".member").count()) === 2 && (await a.textContent(".abstract")).includes("flood early-warning"));
     await a.selectOption("#d-status", "shortlisted"); await a.fill("#d-note", "Strong idea; ask about LoRa range"); await a.click("text=Save changes"); await a.waitForSelector(".drawer", { state: "detached" });
     check("status change persisted in list", (await a.textContent("tbody")).includes("Shortlisted"));
-    await p.click("#tab-status"); await p.click("#f-status button[type=submit]"); await p.fill('#f-status [name="email"]', "asha@cce.test"); await p.click("#f-status button[type=submit]");
+    await p.goto(BASE + "/register/#status"); await p.waitForSelector("#f-status"); await p.fill('#f-status [name="code"]', code); await p.fill('#f-status [name="email"]', "asha@cce.test"); await p.click("#f-status button[type=submit]");
     await p.waitForFunction(() => document.querySelector(".status-card .pill")?.textContent.includes("Shortlisted"), null, { timeout: 8000 }); check("student sees updated status, not admin note", !(await p.textContent(".status-card")).includes("LoRa range"));
     await a.fill("#q", ""); await a.waitForTimeout(150);
     const [dl] = await Promise.all([a.waitForEvent("download"), a.click("text=/Export CSV/")]); const csv = fs.readFileSync(await dl.path(), "utf8");
@@ -101,7 +115,7 @@ const fillMember = async (page, form, m) => { for (const [k, v] of Object.entrie
     await a.click('button[role=tab]:has-text("Activity")'); await a.waitForSelector("tbody tr"); check("audit log recorded the change", (await a.textContent("tbody")).includes("set_status"));
     // settings: pause registration
     await a.click('button[role=tab]:has-text("Settings")'); await a.uncheck("#s-open"); await a.fill("#s-ann", "Paused for maintenance"); await a.click("text=Save settings"); await a.waitForSelector(".toast");
-    await p.reload(); await p.waitForSelector(".pill"); check("pausing registration closes the public create form", (await p.textContent("#panel-create")).includes("closed") && (await p.textContent("#hub-status")).includes("Paused for maintenance"));
+    await p.goto(BASE + "/register/?fresh=1#create"); await p.waitForSelector(".pill:not(.pill-wait)"); check("pausing registration closes the public create form", (await p.textContent("#p-create")).includes("closed") && (await p.textContent("#hub-status")).includes("Paused for maintenance"));
     await p.screenshot({ path: SHOTS + "/07-register-closed.png" });
     await a.check("#s-open"); await a.fill("#s-ann", ""); await a.click("text=Save settings"); await a.waitForSelector(".toast");
     // MFA enrolment + login challenge
@@ -124,7 +138,7 @@ const fillMember = async (page, form, m) => { for (const [k, v] of Object.entrie
     await a.locator(".tn", { hasText: "<img" }).click(); a.once("dialog", (d) => d.accept()); await a.click("text=Delete team"); await a.waitForSelector(".drawer", { state: "detached" });
     check("owner can delete a team", (await a.locator("tbody tr").count()) === before - 1);
     // mobile
-    const mc = await browser.newContext({ viewport: { width: 375, height: 800 }, deviceScaleFactor: 2, isMobile: true }), mp = await mc.newPage(); await mp.goto(BASE + "/register/"); await mp.waitForSelector(".pill");
+    const mc = await browser.newContext({ viewport: { width: 375, height: 800 }, deviceScaleFactor: 2, isMobile: true }), mp = await mc.newPage(); await mp.goto(BASE + "/register/"); await mp.waitForSelector(".pill:not(.pill-wait)");
     await mp.screenshot({ path: SHOTS + "/09-register-mobile.png", fullPage: true });
     check("no horizontal scroll on phone", await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     check("no JS errors", errors.length === 0 && aerr.length === 0, errors.concat(aerr).join("|"));

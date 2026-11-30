@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased: toon redesign of /schedule and /register
+
+- /schedule is now an interactive 3D cable-car ride (procedural toon scene, driven by `data/event.json`; list view + no-JS fallback kept).
+- /register is a 2D wizard with a live boarding pass. BOARDED is stamped only when both seats are filled; a lone creator sees an amber "SEAT 1 BOOKED".
+- New: `src/js/toonscene.js`, `schedule3d.js`, `regbg.js`, `src/css/toon.css`, `schedule3d.css`; `register.css` rewritten. Registration logic, IDs and security unchanged.
+
 ## HACKnSKY registration + organiser console
 - Content updated to the 24 Nov master document: 22–23 Jan 2027, RiverEdge Resort and Sky Storm, teams of two, 20 teams / 10 finalists, ₹50,000 pool, new schedule and FAQ.
 - New registration hub (`/register/`): Christ College students create a team and share a code, partners join with it, teams can check their status; other colleges go to Unstop.

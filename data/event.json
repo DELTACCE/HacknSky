@@ -17,32 +17,32 @@
 
   "schedule": [
     { "day": "Day 1 · Friday 22 January 2027 · RiverEdge Resort, Athirapilly", "items": [
-      { "time": "3:00 PM (planned)", "what": "Arrival, registration, workspace setup and commencement" },
-      { "time": "During the night", "what": "Checkpoint 1: progress and development review (time to be announced)" },
-      { "time": "During the night", "what": "Checkpoint 2: progress assessment before finalist selection (time to be announced)" },
-      { "time": "Evening and overnight", "what": "Mentorship, collaboration, prototype development and preparation for the morning status review" } ] },
+      { "time": "3:00 PM (planned)", "title": "Arrival & kickoff", "what": "Arrival, registration, workspace setup and commencement" },
+      { "time": "During the night", "title": "Checkpoint 1", "what": "Checkpoint 1: progress and development review (time to be announced)", "tba": true },
+      { "time": "During the night", "title": "Checkpoint 2", "what": "Checkpoint 2: progress assessment before finalist selection (time to be announced)", "tba": true },
+      { "time": "Evening and overnight", "title": "Build, mentor, repeat", "what": "Mentorship, collaboration, prototype development and preparation for the morning status review" } ] },
     { "day": "Day 2 · Saturday 23 January 2027 · Sky Storm, Chalakudy", "items": [
-      { "time": "7:00 AM", "what": "Top ten teams announced at RiverEdge Resort. Other teams may leave the resort." },
-      { "time": "After selection", "what": "Organised transfer for the ten finalist teams to Sky Storm" },
-      { "time": "10:00–10:45 AM", "what": "Cable-car phase for the ten finalist teams" },
-      { "time": "10:00–11:00 AM", "what": "Final project submission and presentation preparation" },
-      { "time": "11:00–11:10 AM", "what": "Final setup and jury briefing" },
-      { "time": "11:10 AM–12:30 PM", "what": "Final presentations by all ten teams" },
-      { "time": "12:30–12:45 PM", "what": "Jury deliberation" },
-      { "time": "12:45 PM", "what": "Winner announcement and closing" } ] }
+      { "time": "7:00 AM", "title": "Top ten announced", "what": "Top ten teams announced at RiverEdge Resort. Other teams may leave the resort." },
+      { "time": "After selection", "title": "Transfer to Sky Storm", "what": "Organised transfer for the ten finalist teams to Sky Storm" },
+      { "time": "10:00–10:45 AM", "title": "Cable-car phase", "what": "Cable-car phase for the ten finalist teams" },
+      { "time": "10:00–11:00 AM", "title": "Final submission", "what": "Final project submission and presentation preparation" },
+      { "time": "11:00–11:10 AM", "title": "Setup & jury briefing", "what": "Final setup and jury briefing" },
+      { "time": "11:10 AM–12:30 PM", "title": "Final presentations", "what": "Final presentations by all ten teams" },
+      { "time": "12:30–12:45 PM", "title": "Jury deliberation", "what": "Jury deliberation" },
+      { "time": "12:45 PM", "title": "Winners & closing", "what": "Winner announcement and closing" } ] }
   ],
   "milestones": [
     { "when": "14 Dec 2026", "title": "Launch", "text": "DATARA ’27 launches and HACKnSKY registrations open." },
     { "when": "2 Jan 2027", "title": "Internal registration closes", "text": "Christ College teams register on this website." },
     { "when": "6 Jan 2027", "title": "Ten internal teams announced", "text": "Ten Christ College teams are shortlisted for the internal qualifier." },
-    { "when": "9 Jan 2027", "title": "Internal qualifying hackathon", "text": "Name and venue to be announced. Five teams advance." },
+    { "when": "9 Jan 2027", "title": "Internal qualifying hackathon", "text": "Name and venue to be announced. Five teams advance.", "tba": true },
     { "when": "10 Jan 2027", "title": "External registration closes", "text": "Teams from other colleges apply through Unstop." },
     { "when": "14 Jan 2027", "title": "DATARA ’27 curtain raiser", "text": "" },
     { "when": "15 Jan 2027", "title": "Fifteen external teams announced", "text": "Selected through application screening." },
     { "when": "16 Jan 2027", "title": "Five internal finalists announced", "text": "Announced during Department Day." },
-    { "when": "20 Jan 2027", "title": "Problem statement released", "text": "Release time and channel to be announced." },
-    { "when": "22 Jan 2027", "title": "Main hackathon begins", "text": "At RiverEdge Resort, Athirapilly." },
-    { "when": "23 Jan 2027", "title": "Final phase at Sky Storm", "text": "Cable-car phase, final presentations, results and closing." }
+    { "when": "20 Jan 2027", "title": "Problem statement released", "text": "Release time and channel to be announced.", "tba": true },
+    { "when": "22 Jan 2027", "title": "Main hackathon begins", "text": "At RiverEdge Resort, Athirapilly.", "ride": false },
+    { "when": "23 Jan 2027", "title": "Final phase at Sky Storm", "text": "Cable-car phase, final presentations, results and closing.", "ride": false }
   ],
   "prizes": [
     { "title": "₹50,000 prize pool", "text": "The total prize pool. The split between awards has not been published." },

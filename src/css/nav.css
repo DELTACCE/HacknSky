@@ -1,0 +1,62 @@
+/* One shared site navbar for every page: home, info pages, schedule and register. */
+:root { --sn-bg: rgba(7, 28, 24, .9); --sn-line: rgba(251, 245, 231, .18); --sn-fg: #fbf5e7; --sn-lime: #c6f04e; --sn-ink: #04201a; }
+
+header.site-nav {
+  display: block; position: fixed; inset: 0 0 auto; z-index: 80; color: var(--sn-fg);
+  padding: calc(.55rem + env(safe-area-inset-top)) clamp(.6rem, 2vw, 1.4rem) .55rem;
+  border: 0; font-family: Outfit, system-ui, sans-serif;
+}
+header.site-nav::before { display: none; }
+header.site-nav.solid { background: none; }
+header.site-nav .sn-in {
+  display: flex; align-items: center; gap: .55rem; max-width: 1400px; margin: 0 auto;
+  padding: .38rem .42rem .38rem .5rem; border-radius: 999px;
+  background: var(--sn-bg); border: 1.5px solid var(--sn-line);
+  box-shadow: 0 8px 30px rgba(2, 12, 10, .28); backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+header.site-nav .sn-brand {
+  display: flex; flex: none; align-items: center; line-height: 0; text-decoration: none;
+  background: #fbf5e7; border-radius: 999px; padding: .18rem .55rem;
+}
+header.site-nav .sn-brand img { height: 1.95rem; width: auto; }
+header.site-nav .sn-date {
+  font-size: .66rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--sn-fg); opacity: .66; white-space: nowrap; padding-left: .2rem;
+}
+header.site-nav .sn-links {
+  display: flex; align-items: center; justify-content: flex-start; gap: .12rem; height: auto;
+  margin: 0 0 0 auto; padding: 0; max-width: none;
+  list-style: none; border: 0; box-shadow: none; background: none;
+}
+header.site-nav .sn-links a {
+  display: block; padding: .47rem .9rem; border-radius: 999px; border: 0;
+  color: rgba(251, 245, 231, .72); font-size: .88rem; font-weight: 600;
+  text-decoration: none; white-space: nowrap; text-shadow: none;
+  transition: background .15s, color .15s;
+}
+header.site-nav .sn-links a:hover { color: var(--sn-fg); background: rgba(251, 245, 231, .1); }
+header.site-nav .sn-links a.on,
+header.site-nav .sn-links a[aria-current="page"] { background: var(--sn-lime); color: var(--sn-ink); }
+header.site-nav .sn-actions { display: flex; align-items: center; gap: .35rem; margin-left: .3rem; }
+header.site-nav .sn-cta {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 2.35rem;
+  padding: .45rem 1.1rem; border: 0; border-radius: 999px; background: var(--sn-lime);
+  color: var(--sn-ink); font: 800 .88rem/1 Outfit, system-ui, sans-serif;
+  text-decoration: none; box-shadow: none; transform: none; cursor: pointer;
+}
+header.site-nav .sn-cta:hover { filter: brightness(1.06); }
+
+@media (max-width: 900px) {
+  header.site-nav .sn-date { display: none; }
+}
+
+@media (max-width: 760px) {
+  header.site-nav .sn-in { gap: .3rem; }
+  header.site-nav .sn-brand img { height: 1.6rem; }
+  header.site-nav .sn-links a { padding: .42rem .55rem; font-size: .82rem; }
+  header.site-nav .sn-cta { padding: .44rem .75rem; font-size: .8rem; }
+}
+
+/* Static info pages no longer have a sticky header in flow: keep content clear of the fixed bar. */
+body:not(.toon) main#main { padding-top: 5.4rem; }
