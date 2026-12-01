@@ -2,7 +2,7 @@
 import { chromium } from "playwright";
 import { preview } from "vite";
 import assert from "node:assert/strict";
-const pages = ["", "?plain", "guide/", "schedule/", "prizes/", "rules/", "faq/", "venue/", "team/", "sponsors/", "contact/", "register/", "admin/", "privacy/", "terms/", "code-of-conduct/", "past/"];
+const pages = ["", "?plain", "schedule/", "prizes/", "rules/", "faq/", "venue/", "sponsors/", "contact/", "register/", "admin/", "privacy/", "terms/", "code-of-conduct/"];
 const server = await preview({ preview: { host: "127.0.0.1", port: 0, strictPort: true } });
 const base = `http://127.0.0.1:${server.httpServer.address().port}`;
 let b;

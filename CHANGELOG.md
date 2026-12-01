@@ -1,5 +1,11 @@
 # Changelog
 
+## Copy and structure cleanup
+- Plain copy throughout: slogans, game-style headings and "to be announced" hedging removed from the home page, 3D captions, schedule, register and info pages.
+- Schedule cut from 24 stops to 13 (10 events plus 3 section signs). Cards no longer carry status tags; one line says changes are announced to registered teams.
+- Removed the overlapping Participant guide, Team and Past editions pages. FAQ, Rules and Contact carry what is needed; FAQ cut to 10 questions.
+- Shared navbar on all pages (Schedule, FAQ, Register); footer links trimmed.
+
 ## Unreleased: toon redesign of /schedule and /register
 
 - /schedule is now an interactive 3D cable-car ride (procedural toon scene, driven by `data/event.json`; list view + no-JS fallback kept).
