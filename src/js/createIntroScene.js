@@ -38,7 +38,7 @@ const BVS =
 const WFS = `uniform sampler2D map;uniform float uT,uOp;varying vec2 vUv,vW;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
-void main(){float m=texture2D(map,vUv).a;if(m<.02)discard;float s=n(vec2(vUv.x*70.,vUv.y*10.-uT*2.4))*.65+n(vec2(vUv.x*150.,vUv.y*24.-uT*4.))*.35;float k=smoothstep(.45,.85,s);
+void main(){float m=texture2D(map,vUv).a;if(m<.02)discard;float s=n(vec2(vUv.x*70.,vUv.y*10.+uT*2.4))*.65+n(vec2(vUv.x*150.,vUv.y*24.+uT*4.))*.35;float k=smoothstep(.45,.85,s);
 gl_FragColor=vec4(mix(vec3(.35,.78,.64),vec3(1.),k),m*uOp*(.25+.55*k));}`;
 
 /** Owns one intro canvas, including all listeners, GPU resources and animation frames. */
