@@ -14,15 +14,15 @@ const ROOT = document.documentElement;
 
 // one entry per scroll chapter (order = camera keyframe index)
 const CH = [
-  { id: "top", name: "Arrive", obj: "Arrive in the valley", sheet: null, d: 0.1 },
-  { id: "destination", name: "The falls", obj: "Find the falls", sheet: "dest" },
-  { id: "cable-car", name: "Cable car", obj: "Ride the Sky Storm line", sheet: "cable", d: 0, lin: true },
-  { id: "experience", name: "Base camp", obj: "Reach base camp", sheet: "day" },
-  { id: "hackathon", name: "Tracks", obj: "Choose your altitude", sheet: "tracks" },
-  { id: "playground", name: "Sprint", obj: "Survive the night", sheet: "play" },
-  { id: "route", name: "Route", obj: "Cross the bridge", sheet: "route" },
-  { id: "competition", name: "Summit deck", obj: "Climb to the summit deck", sheet: "awards" },
-  { id: "register", name: "Register", obj: "Claim your cabin", sheet: "register" },
+  { id: "top", name: "Arrive", obj: "Welcome", sheet: null, d: 0.1 },
+  { id: "destination", name: "The falls", obj: "Day 1: RiverEdge", sheet: "dest" },
+  { id: "cable-car", name: "Cable car", obj: "Day 2: Sky Storm", sheet: "cable", d: 0, lin: true },
+  { id: "experience", name: "Base camp", obj: "Format", sheet: "day" },
+  { id: "hackathon", name: "Tracks", obj: "Tracks", sheet: "tracks" },
+  { id: "playground", name: "Sprint", obj: "The build", sheet: "play" },
+  { id: "route", name: "Route", obj: "Timeline", sheet: "route" },
+  { id: "competition", name: "Summit deck", obj: "Prizes", sheet: "awards" },
+  { id: "register", name: "Register", obj: "Register", sheet: "register" },
 ];
 const Game = { started: false, sheetOpen: false, squad: -1, onSquad: [], onStart: null };
 try { const v = localStorage.getItem("hns-track"); if (v !== null && TRACKS[+v]) Game.squad = +v; } catch (e) { /* storage unavailable */ }
@@ -48,7 +48,7 @@ skip.onclick = () => { const url = new URL(location.href); url.searchParams.set(
 // ---- squad (chosen track) -------------------------------------------------
 function renderSquad() {
   $$("[data-track]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.track === Game.squad)));
-  $("#sqt").textContent = "Squad: " + (Game.squad >= 0 ? TRACKS[Game.squad].k : "undecided");
+  $("#sqt").textContent = "Track: " + (Game.squad >= 0 ? TRACKS[Game.squad].k : "none");
   const f = $("#f-track"); if (f) f.value = Game.squad >= 0 ? String(Game.squad) : "";
 }
 function setSquad(i) {

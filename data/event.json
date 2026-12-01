@@ -1,101 +1,66 @@
 {
   "name": "HACKnSKY",
-  "tagline": "Innovation beyond boundaries.",
-  "signoff": "Build. Rise. Reach beyond.",
   "organiser": "DELTA, the Data Oriented Thinkers’ Association",
   "fest": "DATARA ’27",
   "institution": "Department of Computer Science and Engineering (Data Science), Christ College of Engineering (Autonomous), Irinjalakuda, Thrissur",
   "siteUrl": "https://hacknsky.vercel.app/",
   "dates": { "label": "22–23 January 2027", "short": "22–23 Jan 2027", "start": "2027-01-22", "end": "2027-01-23" },
   "venues": [
-    { "name": "RiverEdge Resort, Athirapilly", "role": "Official Venue Partner", "day": "Day 1", "text": "The primary venue for the overnight hackathon, team development, mentorship, progress checkpoints and finalist selection." },
-    { "name": "Sky Storm, Chalakudy", "role": "Official Adventure Partner", "day": "Day 2", "text": "The venue for the signature cable-car final phase, final submissions, presentation preparation, jury evaluation and winner announcement." }
+    { "name": "RiverEdge Resort, Athirapilly", "role": "Venue Partner", "day": "Day 1", "text": "Arrival, the overnight build, mentoring, two checkpoints and finalist selection." },
+    { "name": "Sky Storm, Chalakudy", "role": "Adventure Partner", "day": "Day 2", "text": "Cable-car phase, final submission, presentations, jury evaluation and results." }
   ],
   "contact": { "name": "Tharun Krishna C U", "role": "Chairperson, DELTA CCE", "email": "delta@cce.edu.in", "phone": "+91 97785 85423", "website": "https://deltacce.vercel.app" },
-  "registration": { "opens": "14 December 2026", "internalCloses": "2 January 2027", "externalCloses": "10 January 2027", "fee": "Free. Shortlisted teams pay a small refundable confirmation deposit (amount to be announced)." },
+  "registration": { "opens": "14 December 2026", "internalCloses": "2 January 2027", "externalCloses": "10 January 2027" },
   "format": { "teamSize": 2, "teams": 20, "participants": 40, "internalTeams": 5, "externalTeams": 15, "internalShortlist": 10, "finalists": 10, "prizePool": "₹50,000" },
 
   "schedule": [
     { "day": "Day 1 · Friday 22 January 2027 · RiverEdge Resort, Athirapilly", "items": [
-      { "time": "3:00 PM (planned)", "title": "Arrival & kickoff", "what": "Arrival, registration, workspace setup and commencement" },
-      { "time": "During the night", "title": "Checkpoint 1", "what": "Checkpoint 1: progress and development review (time to be announced)", "tba": true },
-      { "time": "During the night", "title": "Checkpoint 2", "what": "Checkpoint 2: progress assessment before finalist selection (time to be announced)", "tba": true },
-      { "time": "Evening and overnight", "title": "Build, mentor, repeat", "what": "Mentorship, collaboration, prototype development and preparation for the morning status review" } ] },
+      { "time": "3:00 PM", "title": "Arrival", "what": "Registration, workspace setup and kickoff." },
+      { "time": "Overnight", "title": "Build", "what": "Mentoring, prototyping and two progress checkpoints." } ] },
     { "day": "Day 2 · Saturday 23 January 2027 · Sky Storm, Chalakudy", "items": [
-      { "time": "7:00 AM", "title": "Top ten announced", "what": "Top ten teams announced at RiverEdge Resort. Other teams may leave the resort." },
-      { "time": "After selection", "title": "Transfer to Sky Storm", "what": "Organised transfer for the ten finalist teams to Sky Storm" },
-      { "time": "10:00–10:45 AM", "title": "Cable-car phase", "what": "Cable-car phase for the ten finalist teams" },
-      { "time": "10:00–11:00 AM", "title": "Final submission", "what": "Final project submission and presentation preparation" },
-      { "time": "11:00–11:10 AM", "title": "Setup & jury briefing", "what": "Final setup and jury briefing" },
-      { "time": "11:10 AM–12:30 PM", "title": "Final presentations", "what": "Final presentations by all ten teams" },
-      { "time": "12:30–12:45 PM", "title": "Jury deliberation", "what": "Jury deliberation" },
-      { "time": "12:45 PM", "title": "Winners & closing", "what": "Winner announcement and closing" } ] }
+      { "time": "7:00 AM", "title": "Top ten announced", "what": "Finalists are announced at RiverEdge. Other teams may leave." },
+      { "time": "10:00 AM", "title": "Cable-car phase", "what": "Finalists transfer to Sky Storm. Cable car 10:00–10:45, final submission by 11:00." },
+      { "time": "11:10 AM", "title": "Final presentations", "what": "Ten teams present to the jury." },
+      { "time": "12:45 PM", "title": "Results", "what": "Winners announced and closing." } ] }
   ],
   "milestones": [
-    { "when": "14 Dec 2026", "title": "Launch", "text": "DATARA ’27 launches and HACKnSKY registrations open." },
-    { "when": "2 Jan 2027", "title": "Internal registration closes", "text": "Christ College teams register on this website." },
-    { "when": "6 Jan 2027", "title": "Ten internal teams announced", "text": "Ten Christ College teams are shortlisted for the internal qualifier." },
-    { "when": "9 Jan 2027", "title": "Internal qualifying hackathon", "text": "Name and venue to be announced. Five teams advance.", "tba": true },
-    { "when": "10 Jan 2027", "title": "External registration closes", "text": "Teams from other colleges apply through Unstop." },
-    { "when": "14 Jan 2027", "title": "DATARA ’27 curtain raiser", "text": "" },
-    { "when": "15 Jan 2027", "title": "Fifteen external teams announced", "text": "Selected through application screening." },
-    { "when": "16 Jan 2027", "title": "Five internal finalists announced", "text": "Announced during Department Day." },
-    { "when": "20 Jan 2027", "title": "Problem statement released", "text": "Release time and channel to be announced.", "tba": true },
-    { "when": "22 Jan 2027", "title": "Main hackathon begins", "text": "At RiverEdge Resort, Athirapilly.", "ride": false },
-    { "when": "23 Jan 2027", "title": "Final phase at Sky Storm", "text": "Cable-car phase, final presentations, results and closing.", "ride": false }
+    { "when": "14 Dec 2026", "title": "Registration opens", "text": "Christ College teams close 2 Jan on this site. Other colleges close 10 Jan on Unstop." },
+    { "when": "9 Jan 2027", "title": "Internal qualifier", "text": "Ten shortlisted Christ College teams compete. Five advance." },
+    { "when": "16 Jan 2027", "title": "Teams announced", "text": "Fifteen external teams are announced on 15 Jan, five internal teams on 16 Jan." },
+    { "when": "20 Jan 2027", "title": "Problem statement", "text": "Released two days before the event." }
   ],
   "prizes": [
-    { "title": "₹50,000 prize pool", "text": "The total prize pool. The split between awards has not been published." },
-    { "title": "Certificates for everyone", "text": "Every participant receives a participation certificate, a registration kit and goodies." },
-    { "title": "The cable-car finale", "text": "The ten finalist teams ride the Sky Storm cable car and present to the jury." }
+    { "title": "₹50,000 prize pool", "text": "Awarded to the winning teams." },
+    { "title": "Certificates", "text": "Every participant receives a certificate, a registration kit and goodies." },
+    { "title": "Cable-car finale", "text": "The ten finalist teams ride the Sky Storm cable car before they present." }
   ],
-  "judging": [],
-  "people": { "organisers": [], "faculty": [], "judges": [], "mentors": [], "speakers": [] },
-  "sponsors": { "tiers": [] },
   "faq": [
-    { "q": "What is HACKnSKY?", "a": "HACKnSKY is the flagship hackathon of DATARA ’27, organised by DELTA at Christ College of Engineering, Irinjalakuda. Teams build prototypes overnight at RiverEdge Resort, Athirapilly, then the top ten rise to a cable-car final phase at Sky Storm, Chalakudy." },
-    { "q": "When and where is it?", "a": "22–23 January 2027. Day 1 is at RiverEdge Resort, Athirapilly. Day 2 is at Sky Storm, Chalakudy." },
-    { "q": "Who can take part?", "a": "Engineering students. Each team has exactly two students from the same college. Teams mixing colleges are not allowed." },
-    { "q": "Is registration free?", "a": "Yes. Shortlisted teams later pay a small refundable deposit to confirm their place; the amount, payment steps and refund terms will be announced. Never pay anything during registration." },
-    { "q": "How do I register?", "a": "Christ College students register on this website: one person creates a team and gets a code, and their partner joins with that code. Students from other colleges apply through Unstop." },
-    { "q": "How does the team code work?", "a": "When you create a team you get a code like HNS-7K3QXA. Send it to your partner; they enter it on the Join page with their own details. A team is complete when both seats are filled. Keep the code safe: you need it to check your status." },
-    { "q": "Can I register alone or change my partner?", "a": "A team needs exactly two people. If you registered alone, your team stays open until your partner joins. If you need to swap a partner, contact the organisers." },
-    { "q": "How many teams are selected?", "a": "Twenty teams: five from Christ College and fifteen from other colleges. Ten of those advance to the final phase at Sky Storm." },
-    { "q": "When is the problem statement released?", "a": "On 20 January 2027, two days before the event. The release time and channel will be announced." },
-    { "q": "Can we use AI tools?", "a": "Yes. You must understand your solution and be able to explain its implementation and technical decisions to the jury." },
-    { "q": "Are food and accommodation included?", "a": "Yes, for all participants. Every participant also gets a registration kit, goodies and a participation certificate." },
-    { "q": "Is travel included?", "a": "Teams arrange their own travel to the event and home again. The only transport provided is the transfer from RiverEdge Resort to Sky Storm for the ten finalist teams." },
-    { "q": "Will every team ride the cable car?", "a": "The cable-car phase is for the ten finalist teams. Cable-car operations depend on venue safety and weather." },
-    { "q": "What if my team does not make the top ten?", "a": "Finalists are announced at around 7:00 AM on 23 January. Teams that do not advance may leave the resort." },
-    { "q": "What should I bring?", "a": "A laptop, charger, valid college ID, personal essentials for an overnight stay, and any approved equipment your project needs. A final packing list will be shared before the event." },
-    { "q": "What happens to my data?", "a": "Only what the registration form asks for is collected, to run selection and contact you about the event. See the privacy notice." },
-    { "q": "Who do I contact?", "a": "Email delta@cce.edu.in or see the Contact page." }
+    { "q": "Who can take part?", "a": "Engineering students in teams of exactly two from the same college. Mixed-college teams are not allowed, and a student can join only one team." },
+    { "q": "How do I register?", "a": "Christ College students register on this website: one person creates a team and shares the team code, and the partner joins with it. Other colleges apply through Unstop." },
+    { "q": "How are teams selected?", "a": "Twenty teams take part: five from Christ College after an internal qualifier, and fifteen from other colleges through Unstop screening. Registration does not guarantee a place." },
+    { "q": "Does it cost anything?", "a": "Registration is free. Shortlisted teams pay a small refundable deposit to confirm their place. Never pay anything during registration." },
+    { "q": "What is provided?", "a": "Food, accommodation, a registration kit, goodies and a certificate for every participant. Teams arrange their own travel, except the finalist transfer from RiverEdge to Sky Storm." },
+    { "q": "What happens if I register alone?", "a": "Your team stays open until a partner joins with your code. To change a partner, contact the organisers." },
+    { "q": "Who goes to the final?", "a": "Ten teams, chosen from the overnight checkpoints and the morning status review. Teams that do not advance may leave RiverEdge after the announcement at 7:00 AM." },
+    { "q": "Can we use AI tools?", "a": "Yes. You must be able to explain your solution and technical decisions to the jury." },
+    { "q": "What should I bring?", "a": "A laptop, charger, college ID and personal items for one night." },
+    { "q": "Who do I contact?", "a": "Email delta@cce.edu.in." }
   ],
   "rules": [
-    { "h": "Teams and eligibility", "items": [
-      "Teams have exactly two engineering students from the same college. Teams mixing colleges are not allowed.",
-      "A student can be on only one team.",
-      "Twenty teams take part: five from Christ College and fifteen from other colleges. Ten advance to the final phase." ] },
-    { "h": "Selection", "items": [
-      "Registration does not guarantee selection.",
-      "Christ College teams: ten teams are shortlisted for the internal qualifier and five advance to HACKnSKY.",
-      "Other colleges: fifteen teams are selected through application screening on Unstop." ] },
-    { "h": "AI tools", "items": [
-      "AI tools are permitted.",
-      "You must have a strong understanding of your solution and be able to explain its implementation and technical decisions to the jury." ] },
-    { "h": "Judging and submissions", "items": [
-      "Checkpoints and a project-status review at about 7:00 AM decide which ten teams advance.",
-      "Final presentations and the jury decide the winners.",
-      "Detailed guidelines, submission format, permitted prior work and judging criteria will be announced soon." ] },
+    { "h": "Teams", "items": [
+      "Two engineering students from the same college. A student can join one team only.",
+      "Registration does not guarantee selection." ] },
+    { "h": "Build and judging", "items": [
+      "AI tools are allowed. You must be able to explain your solution to the jury.",
+      "Checkpoints and a status review at 7:00 AM decide the ten finalists.",
+      "Final presentations and the jury decide the winners." ] },
     { "h": "Safety", "items": [
-      "Follow organiser and venue instructions at all times, including cable-car safety requirements.",
-      "Cable-car operations depend on venue safety and weather.",
-      "Anyone who endangers themselves or others may be asked to leave." ] }
+      "Follow organiser and venue instructions at all times, including on the cable car.",
+      "Cable-car operation depends on venue safety and weather.",
+      "Anyone who endangers others may be asked to leave." ] }
   ],
   "venue_notes": [
-    "Day 1 is at RiverEdge Resort, Athirapilly: arrival, overnight build, mentorship, checkpoints and finalist selection.",
-    "Day 2 is at Sky Storm, Chalakudy: cable-car phase, final submissions, presentations, jury deliberation and results.",
-    "Teams arrange their own travel to the event and home again. The ten finalist teams are transferred from RiverEdge Resort to Sky Storm by the organisers.",
-    "Exact reporting instructions and accommodation arrangements will be shared with selected teams."
+    "Teams arrange their own travel to RiverEdge Resort and home from the final venue.",
+    "The organisers transfer the ten finalist teams from RiverEdge Resort to Sky Storm."
   ]
 }

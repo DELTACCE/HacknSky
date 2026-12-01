@@ -1,5 +1,5 @@
 # Still to be confirmed by the organisers
-Do not invent these. Where unknown, the site says "to be announced".
+Do not invent these. Leave them off the site until the organisers confirm them.
 - [ ] The four theme/track names. The site still shows the old Sky / Canopy / River / Summit labels (`TRACKS` in `src/js/config.js`; one edit updates the 3D totems and the registration form).
 - [ ] Refundable deposit: amount, payment method, deadline, refund terms.
 - [ ] Unstop event URL → `externalUrl` in `src/js/config.js` (the "Other colleges" tab shows "coming soon" until set). Confirm whether Luma/Devfolio are also used.

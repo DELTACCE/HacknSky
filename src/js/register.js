@@ -118,7 +118,7 @@ const createForm = () => `<form class="hform" id="f-create" novalidate data-kind
         <p class="hint" id="c-abstract-h"><span id="abs-count">0</span> / 2500 characters (at least 200). Cover the problem, your solution, expected impact and your technical approach. The final problem statement is released on 20 January; this idea is only for shortlisting.</p><p class="err" id="c-abstract-e" data-for="abstract" role="alert"></p></div>
     </div>${nav()}</section>
   <section class="stp" data-step="1" hidden><h2>You <span class="seatno">seat 1</span></h2><p class="lead">Engineering student at Christ College of Engineering, Irinjalakuda.</p><div class="grid2">${memberFields("c")}</div>${nav()}</section>
-  <section class="stp" data-step="2" hidden><h2>Check and confirm</h2><p class="lead">Last look before you board.</p><dl class="review" data-review></dl>
+  <section class="stp" data-step="2" hidden><h2>Check and confirm</h2><p class="lead">Review your details.</p><dl class="review" data-review></dl>
     <div class="grid2">${consent("c")}</div>${honeypot}
     <p class="note">Registration is free. Shortlisted teams will later be asked for a small refundable deposit: <b>do not pay anyone now</b>. Registration does not guarantee selection.</p>
     <div class="row"><button class="btn ghost" type="button" data-back>← Back</button><button class="btn" type="submit">Create team and get code <span aria-hidden="true">→</span></button></div>
@@ -128,7 +128,7 @@ const joinForm = () => `<form class="hform" id="f-join" novalidate data-kind="jo
   <section class="stp" data-step="0"><h2>Your partner’s team code</h2><p class="lead">Ask your partner for the code they got after creating the team. It looks like <code>HNS-7K3QXA</code>.</p>
     <div class="grid2">${field("code", "Team code", { f: "j", max: 12, ph: "HNS-XXXXXX", extra: CODE_IN })}</div>${nav()}</section>
   <section class="stp" data-step="1" hidden><h2>You <span class="seatno">seat 2</span></h2><p class="lead">Engineering student at the same college as your partner (Christ College of Engineering).</p><div class="grid2">${memberFields("j")}</div>${nav()}</section>
-  <section class="stp" data-step="2" hidden><h2>Check and confirm</h2><p class="lead">Last look before you board.</p><dl class="review" data-review></dl>
+  <section class="stp" data-step="2" hidden><h2>Check and confirm</h2><p class="lead">Review your details.</p><dl class="review" data-review></dl>
     <div class="grid2">${consent("j")}</div>${honeypot}
     <div class="row"><button class="btn ghost" type="button" data-back>← Back</button><button class="btn" type="submit">Join team <span aria-hidden="true">→</span></button></div>
     <div class="form-msg" role="status" aria-live="polite"></div></section></form>`;
@@ -190,7 +190,7 @@ export async function mountHub(root) {
     : `<span class="pill pill-soon">Opens ${esc(CONFIG.registration.opensLabel)}</span>`;
   hs.innerHTML = pill + (settings.announcement ? `<p class="announce">${esc(settings.announcement)}</p>` : "");
 
-  const soonMsg = notice("Registrations open " + (settings.opens_at ? fmt(settings.opens_at) : CONFIG.registration.opensLabel), `The team form unlocks on launch day. In the meantime read the <a href="../guide/">participant guide</a> and <a href="../faq/">FAQ</a>, and find your partner: teams are exactly two engineering students from the same college.`);
+  const soonMsg = notice("Registrations open " + (settings.opens_at ? fmt(settings.opens_at) : CONFIG.registration.opensLabel), `The team form opens on launch day. Meanwhile, read the <a href="../faq/">FAQ</a> and find your partner: teams are exactly two students from the same college.`);
   const closedMsg = notice("Christ College registration is closed", `The internal registration window has ended. If your partner already created a team you may still be able to join it with their code from <a href="#join" data-go="join">Join with a code</a>. Questions? Write to <a href="mailto:${esc(CONFIG.contactEmail)}">${esc(CONFIG.contactEmail)}</a>.`);
   const offlineMsg = notice("We could not reach the registration service", `Please refresh the page. If this keeps happening, email <a href="mailto:${esc(CONFIG.contactEmail)}">${esc(CONFIG.contactEmail)}</a>.`);
   const gated = (joining) => !(state === "open" || (state === "closed" && joining));
@@ -319,14 +319,14 @@ export async function mountHub(root) {
   function doneCreate(res, m) {
     const joinUrl = `${CONFIG.siteUrl}register/?code=${encodeURIComponent(res.code)}#join`;
     const wa = "https://wa.me/?text=" + encodeURIComponent(`Join my HACKnSKY team "${res.team_name}"! Open ${joinUrl} (team code ${res.code}) and fill in your details. Teams are exactly two students.`);
-    showDone(`<p class="eyebrow ok">Team created · 1 of 2 seats booked</p><h2>Your cabin is ready, ${esc(m.full_name.split(" ")[0])}.</h2>
-      <div class="callout"><h3>One more step: send this code to your partner</h3><p>Your team is not complete (and not boarded) until your partner joins with the code on your pass and enters their own details. <b>Save this code (take a screenshot):</b> you need it to check your status. We cannot email it yet.</p>
+    showDone(`<p class="eyebrow ok">Team created · 1 of 2 seats booked</p><h2>Thanks, ${esc(m.full_name.split(" ")[0])}.</h2>
+      <div class="callout"><h3>One more step: send this code to your partner</h3><p>Your team is not complete until your partner joins with the code on your pass and enters their own details. <b>Save this code (take a screenshot):</b> you need it to check your status. We cannot email it yet.</p>
       <div class="actions"><button class="btn" type="button" data-act="copy">Copy code</button><button class="btn ghost" type="button" data-act="link">Copy join link</button><a class="btn ghost" href="${esc(wa)}" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost" type="button" data-act="ics">Add dates to calendar</button></div><p class="fine" id="copy-note" role="status"></p></div>`,
       { team: res.team_name, track: forms.create.querySelector('input[name="track"]:checked')?.value, code: res.code, seats: [m.full_name, ""], stamp: "reserved" });
     wireDone(sections.done, res.code, joinUrl);
   }
   function doneJoin(res, m) {
-    showDone(`<p class="eyebrow ok">You are in · 2 of 2 seats filled</p><h2>Welcome aboard, ${esc(m.full_name.split(" ")[0])}.</h2>
+    showDone(`<p class="eyebrow ok">Team complete · 2 of 2 seats filled</p><h2>You are registered, ${esc(m.full_name.split(" ")[0])}.</h2>
       <div class="callout"><h3>Your team is complete</h3><p>You and ${esc(res.lead || "your partner")} are both registered. Use the team code and either of your emails on “Check status” to follow your application. We will contact you by email about next steps.</p>
       <div class="actions"><button class="btn" type="button" data-act="ics">Add dates to calendar</button><a class="btn ghost" href="../schedule/">See the schedule</a><a class="btn ghost" href="../faq/">Read the FAQ</a></div></div>`,
       { team: res.team_name, code: res.code, seats: [res.lead || "Team lead", m.full_name], stamp: "boarded" });

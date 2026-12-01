@@ -31,6 +31,6 @@ export const TRACKS = [
     ico: '<path d="m12 3-6 8h3l-4 6h14l-4-6h3z"/><path d="M12 17v4"/>' },
   { k: "River", tag: "Water, energy, flood resilience", ask: "Warn a village before the river rises, using only what is nearby.", ideas: ["Flood early-warning for villages", "Micro-hydro output predictor", "Live water-quality dashboard"], col: "#27d1d8",
     ico: '<path d="M2 8c3-3 5 3 8 0s5 3 8 0 3-1 4-1"/><path d="M2 14c3-3 5 3 8 0s5 3 8 0 3-1 4-1"/><path d="M2 20c3-3 5 3 8 0s5 3 8 0 3-1 4-1"/>' },
-  { k: "Summit", tag: "Open track. Anything bold.", ask: "Build the thing you would be proud to demo on a cable car.", ideas: ["Anything bold, shipped as a demo", "A tool for the next hackathon", "Your own idea, judged on impact"], col: "#c6f04e",
+  { k: "Summit", tag: "Open track", ask: "Build anything and demo it.", ideas: ["Any idea, shipped as a demo", "A tool for the next hackathon", "Your own idea, judged on impact"], col: "#c6f04e",
     ico: '<path d="M2 20 9 6l4 7 3-4 6 11z"/>' },
 ];
