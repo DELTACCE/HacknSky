@@ -36,7 +36,7 @@
 
   "selection": [
     { "n": "5", "t": "Internal teams", "text": "Christ College teams that clear the internal qualifying hackathon on 9 January." },
-    { "n": "15", "t": "External teams", "text": "Teams from other colleges, chosen by screening Unstop applications." },
+    { "n": "15", "t": "External teams", "text": "Teams from other colleges, chosen by screening Luma applications." },
     { "n": "20", "t": "Overnight hackathon", "text": "Twenty teams build at RiverEdge Resort on 22 January." },
     { "n": "10", "t": "Cable-car final", "text": "Ten teams are announced at 7:00 AM on 23 January and move on to Sky Storm." }
   ],
@@ -70,7 +70,7 @@
       { "time": "12:45 PM", "title": "Results", "what": "Winners announced and closing." } ] }
   ],
   "milestones": [
-    { "when": "14 Dec 2026", "title": "Registration opens", "text": "Christ College teams register on this site, other colleges on Unstop." },
+    { "when": "14 Dec 2026", "title": "Registration opens", "text": "Christ College teams register on this site, other colleges on Luma." },
     { "when": "2 Jan 2027", "title": "Internal registration closes", "text": "Last day for Christ College teams." },
     { "when": "6 Jan 2027", "title": "Internal shortlist announced", "text": "Ten Christ College teams are shortlisted for the qualifier." },
     { "when": "9 Jan 2027", "title": "Internal qualifying hackathon", "text": "The ten shortlisted teams compete. Five advance." },
@@ -106,8 +106,8 @@
 
   "faq": [
     { "q": "Who can take part?", "a": "Engineering students in teams of exactly two from the same college. Mixed-college teams are not allowed, and a student can join only one team." },
-    { "q": "How do I register?", "a": "Christ College students register on this website: one person creates a team and shares the team code, and the partner joins with it. Students from other colleges apply through Unstop." },
-    { "q": "How are teams selected?", "a": "Twenty teams take part: five from Christ College after an internal qualifying hackathon on 9 January, and fifteen from other colleges through screening of Unstop applications. Registration does not guarantee a place." },
+    { "q": "How do I register?", "a": "Christ College students register on this website: one person creates a team and shares the team code, and the partner joins with it. Students from other colleges apply on Luma." },
+    { "q": "How are teams selected?", "a": "Twenty teams take part: five from Christ College after an internal qualifying hackathon on 9 January, and fifteen from other colleges through screening of Luma applications. Registration does not guarantee a place." },
     { "q": "Does it cost anything?", "a": "Registration is free. Shortlisted teams pay a refundable confirmation deposit to secure their place. Never pay anything during registration." },
     { "q": "What is provided?", "a": "Food and accommodation, a registration kit, goodies and a certificate for every participant. Teams arrange their own travel, except the finalist transfer from RiverEdge to Sky Storm." },
     { "q": "How do the tracks work?", "a": "There are five tracks: Artificial Intelligence & Data Science, Sustainability & Climate Tech, Healthcare & Wellbeing, Smart Systems & Automation, and Open Innovation. You pick one when you register. Tracks are used for initial shortlisting, and the final problem statements are released on 20 January 2027." },

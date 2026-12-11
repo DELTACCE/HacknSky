@@ -13,8 +13,10 @@ export const CONFIG = {
   supabaseUrl: import.meta.env?.VITE_SUPABASE_URL || "https://pvpuvrimtpzbzobexhun.supabase.co",
   supabaseAnonKey: import.meta.env?.VITE_SUPABASE_ANON_KEY || "sb_publishable_AShSwfzZZAWKFGebF96aYw_VwU0P_Oh",
 
-  // Other colleges apply on Unstop. Paste the event page URL here once it exists.
-  externalUrl: "",
+  // Students from other colleges apply on Luma. Set to "" to hide the link and show the embed only.
+  externalUrl: "https://luma.com/23sooypm",
+  // Luma event id behind the embeddable button and event page on /register/.
+  luma: { eventId: "evt-hNnXZvRnJfnQ1Ol" },
 
   analyticsEndpoint: "",  // optional: receives anonymous events and real-phone performance numbers
   contactEmail: "delta@cce.edu.in",
