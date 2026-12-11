@@ -12,5 +12,12 @@ if (document.getElementById("sched3d")) import("./schedule3d.js");
 // /register/: toon backdrop (drawn lazily so the form is usable straight away)
 if (document.getElementById("regbg")) import("./regbg.js");
 
-// keep the current page visible on narrow bars
-const cur = document.querySelector(".sn-links [aria-current]"); if (cur) { const n = cur.parentElement; n.scrollLeft = cur.offsetLeft - n.clientWidth / 2 + cur.offsetWidth / 2; }
+// mobile menu
+const bar = document.querySelector("header.site-nav"), burger = bar?.querySelector(".sn-menu");
+if (burger) {
+  const set = (o) => { bar.classList.toggle("open", o); burger.setAttribute("aria-expanded", String(o)); };
+  burger.addEventListener("click", () => set(!bar.classList.contains("open")));
+  bar.querySelectorAll(".sn-links a").forEach((a) => a.addEventListener("click", () => set(false)));
+  addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+  addEventListener("click", (e) => { if (!bar.contains(e.target)) set(false); });
+}

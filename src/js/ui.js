@@ -6,7 +6,6 @@
 // ===========================================================================
 import { CONFIG, TRACKS } from "./config.js";
 import { track } from "./telemetry.js";
-import { mountRegistration } from "./form.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -48,7 +47,6 @@ skip.onclick = () => { const url = new URL(location.href); url.searchParams.set(
 // ---- squad (chosen track) -------------------------------------------------
 function renderSquad() {
   $$("[data-track]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.track === Game.squad)));
-  $("#sqt").textContent = "Track: " + (Game.squad >= 0 ? TRACKS[Game.squad].k : "none");
   const f = $("#f-track"); if (f) f.value = Game.squad >= 0 ? String(Game.squad) : "";
 }
 function setSquad(i) {
@@ -56,36 +54,19 @@ function setSquad(i) {
   renderSquad(); Game.onSquad.forEach((f) => f(i));
 }
 
-// ---- briefing sheets ------------------------------------------------------
-const sheet = $("#sheet"), sbody = $("#sbody"); let lastFocus = null;
-// while a briefing is open the page behind it is inert: keyboard and screen readers stay inside the dialog
-const setInert = (on) => $$("#hdr, main, #hud, .event-footer").forEach((el) => { el.inert = on; });
-sheet.addEventListener("keydown", (e) => { // simple focus trap
-  if (e.key !== "Tab" || !Game.sheetOpen) return; const f = $$("button, a[href], input, select, textarea", $(".panel")).filter((x) => !x.disabled && x.offsetParent !== null); if (!f.length) return;
-  const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-});
-function openSheet(key) {
-  const t = document.getElementById("sheet-" + key); if (!t) return;
-  lastFocus = document.activeElement; $("#s-eb").textContent = t.dataset.eb; $("#s-h").textContent = t.dataset.h;
-  sbody.replaceChildren(t.content.cloneNode(true));
-  const grid = $("#trk-grid", sbody);
-  if (grid) grid.innerHTML = TRACKS.map((tr, i) => `<button class="trk" data-track="${i}" aria-pressed="false"><span class="k"><i style="background:${tr.col}"></i>Track 0${i + 1}</span><h3>${tr.k}</h3><p>${tr.tag}</p><p style="margin-top:.5rem;opacity:.65">${tr.ask}</p></button>`).join("");
-  const mount = $("#reg-mount", sbody); if (mount) mountRegistration(mount, { squad: Game.squad, compact: true });
-  renderSquad(); track("sheet_open", { key }); sheet.classList.add("open"); ROOT.style.overflow = "hidden"; Game.sheetOpen = true; setInert(true);
-  $(".panel").scrollTop = 0; $("#sx").focus();
-}
-function closeSheet() {
-  if (!Game.sheetOpen) return; sheet.classList.remove("open"); ROOT.style.overflow = ""; Game.sheetOpen = false; setInert(false);
-  if (lastFocus && lastFocus.focus) lastFocus.focus();
-}
+// ---- mobile menu ------------------------------------------------------------
+{ const bar = $("#hdr"), burger = bar && bar.querySelector(".sn-menu");
+  if (burger) {
+    const set = (o) => { bar.classList.toggle("open", o); burger.setAttribute("aria-expanded", String(o)); };
+    burger.addEventListener("click", () => set(!bar.classList.contains("open")));
+    bar.querySelectorAll(".sn-links a").forEach((a) => a.addEventListener("click", () => set(false)));
+    addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+    addEventListener("click", (e) => { if (!bar.contains(e.target)) set(false); });
+  } }
 document.addEventListener("click", (e) => {
-  const s = e.target.closest("[data-sheet]");
-  if (s) { e.preventDefault(); openSheet(s.dataset.sheet); return; }
   const t = e.target.closest("[data-track]"); if (t) { setSquad(+t.dataset.track); return; }
-  const r = e.target.closest("#rail button"); if (r) { const el = document.getElementById(CH[+r.dataset.ch].id); scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: "auto" }); return; }
-  if (e.target === sheet || e.target.closest("#sx")) closeSheet();
+  const r = e.target.closest("#rail button"); if (r) { const el = document.getElementById(CH[+r.dataset.ch].id); scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: "auto" }); }
 });
-addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 renderSquad();
 
 // ---- countdown --------------------------------------------------------------

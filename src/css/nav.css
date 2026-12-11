@@ -9,7 +9,7 @@ header.site-nav {
 header.site-nav::before { display: none; }
 header.site-nav.solid { background: none; }
 header.site-nav .sn-in {
-  display: flex; align-items: center; gap: .55rem; max-width: 1400px; margin: 0 auto;
+  position: relative; display: flex; align-items: center; gap: .55rem; max-width: 1400px; margin: 0 auto;
   padding: .38rem .42rem .38rem .5rem; border-radius: 999px;
   background: var(--sn-bg); border: 1.5px solid var(--sn-line);
   box-shadow: 0 8px 30px rgba(2, 12, 10, .28); backdrop-filter: blur(12px);
@@ -60,3 +60,17 @@ header.site-nav .sn-cta:hover { filter: brightness(1.06); }
 
 /* Static info pages no longer have a sticky header in flow: keep content clear of the fixed bar. */
 body:not(.toon) main#main { padding-top: 5.4rem; }
+
+/* Mobile menu */
+header.site-nav .sn-menu { display: none; width: 2.35rem; height: 2.35rem; padding: 0; border: 0; border-radius: 999px; background: rgba(251,245,231,.1); cursor: pointer; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+header.site-nav .sn-menu i { display: block; width: 1.05rem; height: 2px; border-radius: 2px; background: var(--sn-fg); transition: transform .2s, opacity .2s; }
+header.site-nav.open .sn-menu i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+header.site-nav.open .sn-menu i:nth-child(2) { opacity: 0; }
+header.site-nav.open .sn-menu i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+@media (max-width: 760px) {
+  header.site-nav .sn-menu { display: flex; }
+  header.site-nav .sn-actions { margin-left: auto; }
+  header.site-nav .sn-links { display: none; position: absolute; left: 0; right: 0; top: calc(100% + .5rem); flex-direction: column; align-items: stretch; gap: .15rem; padding: .5rem; border-radius: 22px; background: var(--sn-bg); border: 1.5px solid var(--sn-line); box-shadow: 0 12px 30px rgba(2,12,10,.4); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); margin: 0; }
+  header.site-nav.open .sn-links { display: flex; }
+  header.site-nav .sn-links a { padding: .75rem 1rem; font-size: 1rem; }
+}

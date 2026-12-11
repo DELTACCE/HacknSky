@@ -69,23 +69,14 @@ body.scrolled .heroact,body.scrolled .timer,body.scrolled .cue{opacity:0;transfo
 /* ---------- game HUD ---------- */
 #hud{position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;transition:opacity .6s}
 #hud.on{opacity:1}
-#obj{position:absolute;left:max(var(--gx),var(--sal));top:calc(4.4rem + var(--sat));font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;text-shadow:0 1px 8px rgba(7,28,24,.7);display:none}
-#obj b{display:block;color:var(--lime);font-size:.6rem;letter-spacing:.3em;margin-bottom:.2rem}
-#obj span{display:block;transition:opacity .35s}
-#obj .sq{margin-top:.5rem;opacity:.7;font-size:.6rem}
-@media(min-width:900px){#obj{display:block}}
-#count{position:absolute;right:max(var(--gx),var(--sar));top:calc(4.3rem + var(--sat));font-size:.7rem;font-weight:600;letter-spacing:.2em;text-shadow:0 1px 8px rgba(7,28,24,.7);font-variant-numeric:tabular-nums}
-#count b{color:var(--lime)}
+@media(min-width:900px){#count{position:absolute;right:max(var(--gx),var(--sar));top:calc(4.3rem + var(--sat));font-size:.7rem;font-weight:600;letter-spacing:.2em;text-shadow:0 1px 8px rgba(7,28,24,.7);font-variant-numeric:tabular-nums}
+#count b{color:var(--lime)}}
 #rail{position:absolute;right:max(.9rem,var(--sar));top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:.15rem;pointer-events:auto}
 #rail button{width:26px;height:22px;display:grid;place-items:center;background:none;border:0;cursor:pointer;padding:0}
 #rail button i{display:block;width:6px;height:6px;border-radius:9px;background:rgba(251,245,231,.55);transition:all .3s;box-shadow:0 0 0 1px rgba(7,28,24,.35)}
 #rail button.on i{width:9px;height:9px;background:var(--lime)}
 #rail button:hover i{background:var(--cream)}
 @media(min-width:900px){#rail{display:flex}}
-#brief{position:absolute;left:50%;bottom:calc(1.4rem + var(--sab));transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:opacity .45s,transform .45s;white-space:nowrap}
-#brief.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-@media(min-width:900px){#brief{left:auto;right:max(var(--gx),var(--sar));transform:translateY(20px)}#brief.on{transform:none}}
-
 /* ---------- briefing sheet ---------- */
 #sheet{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(7,28,24,.55);backdrop-filter:blur(4px)}
 #sheet.open{display:flex}
@@ -217,3 +208,34 @@ main:focus{outline:none}
 .reg-status{margin:0;padding:.55rem .8rem;border-radius:10px;background:rgba(198,240,78,.14);font-size:.9rem}.reg-status[data-st=closed]{background:rgba(255,120,100,.18)}
 #fmsg.bad{color:#ffb4a6}.reg-done h3{margin:0 0 .4rem;font-size:1.5rem}.reg-done .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 .4rem}
 html.nogl .fine.nogl-only{display:block}
+
+/* ---------- landing hero ---------- */
+body.home:not(.toon) main#main{padding-top:0}
+.heroact{display:block;max-width:46rem}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:.6rem;margin:0 0 .8rem;font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--cream);text-shadow:0 1px 8px rgba(7,28,24,.8)}
+.hero-eyebrow i{width:.5rem;height:.5rem;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(198,240,78,.25)}
+.hero-tag{margin:0 0 .9rem;font-size:clamp(1.15rem,2.6vw,1.7rem);font-weight:700;line-height:1.25;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 6px #071c18,0 0 16px #071c18}
+.hero-facts{display:flex;flex-wrap:wrap;gap:.35rem .25rem;list-style:none;margin:0 0 1.2rem;padding:0;font-size:.92rem;font-weight:700;color:#fff;text-shadow:0 1px 6px #071c18,0 0 12px #071c18}
+.hero-facts li+li::before{content:"·";margin:0 .6rem;color:var(--lime)}
+.hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1rem}
+.hero-ask{font-size:.9rem;font-weight:600;color:#fff;text-shadow:0 1px 6px #071c18}.hero-ask a{color:var(--lime);text-underline-offset:.25em}
+.timer{left:max(var(--gx),var(--sal));right:auto;bottom:calc(1rem + var(--sab));max-width:calc(100% - 2 * var(--gx));white-space:normal;font-size:.72rem;font-weight:600;line-height:1.35;padding:.45rem .8rem}
+@media(min-width:900px){.timer{left:auto;right:max(var(--gx),var(--sar))}}
+@media(max-width:560px){.hero-facts{display:grid;grid-template-columns:auto auto;justify-content:start;gap:.3rem 1.6rem;font-size:.86rem}.hero-facts li+li::before{display:none}.hero-cta .btn-lg{flex:1 1 100%}.hero-ask{flex-basis:100%}}
+/* the 3D signpost replaces the on-screen buttons while the valley is running */
+html:not(.nogl) .ascend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html:not(.nogl) .ascend:focus-within{width:auto;height:auto;overflow:visible;clip:auto;bottom:calc(1rem + var(--sab))}
+.nogl-only{display:none!important}
+/* ---------- partners band ---------- */
+.home-partners{position:relative;z-index:21;background:#0b3b30;color:var(--cream);padding:clamp(2.5rem,6vw,4.5rem) max(var(--gx),var(--sal)) clamp(2.5rem,6vw,4.5rem) max(var(--gx),var(--sar))}
+.hp-in{max-width:72rem;margin:0 auto;display:grid;grid-template-columns:1.3fr 1fr;gap:2rem clamp(1.5rem,5vw,4rem);align-items:center}
+.hp-eyebrow{margin:0 0 .4rem;font-size:.72rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--lime)}
+.home-partners h2{margin:0 0 .6rem;font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.05;letter-spacing:-.03em}
+.home-partners p{margin:0 0 1.2rem;max-width:40rem;color:#cfe0d6}
+.hp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.4rem}.hp-link{color:var(--lime);font-weight:600;text-underline-offset:.25em}
+.hp-logos{background:#dce6d4;color:#153c31;padding:1.4rem;border-radius:18px}.hp-label{display:block;margin:0 0 .9rem;font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.hp-logos .partner-marks{flex-wrap:wrap}
+@media(max-width:800px){.hp-in{grid-template-columns:1fr}}
+.hp-points{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+.hp-points li{display:grid;gap:.1rem;padding:1rem 1.2rem;border-left:4px solid var(--lime);background:rgba(251,245,231,.07)}
+.hp-points b{font-size:1.05rem}.hp-points span{font-size:.9rem;color:#cfe0d6}

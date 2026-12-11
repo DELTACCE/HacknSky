@@ -17,11 +17,11 @@ const peak = (a) => 1 - Math.abs(Math.sin(a));
 
 /* one seamless tile (width TW) for each depth layer */
 export const LAYERS = [
-  { id: "far", q: 0.6,   k: .05, d: 700, base: .60, amp: .20, kind: "peaks", c: ["#9fb9b0", "#c0d4c6", "#86a39b"], ink: "rgba(27,23,18,.28)", lw: 2, m: [3, 5, 8], trees: 0 },
-  { id: "ridge", q: 0.7, k: .11, d: 560, base: .66, amp: .12, kind: "peaks", c: ["#7fab90", "#a4c9a9", "#6a967f"], ink: "rgba(27,23,18,.45)", lw: 2.5, m: [2, 4, 7], trees: 0 },
-  { id: "mid", q: 0.9,   k: .2,  d: 420, base: .73, amp: .07, kind: "hills", c: ["#5f9674", "#86bf8d", "#4d8268"], ink: "rgba(27,23,18,.7)", lw: 3, m: [2, 3, 6], trees: 34, tr: [16, 26] },
-  { id: "near", q: 1,  k: .36, d: 280, base: .79, amp: .05, kind: "hills", c: ["#3f7c57", "#62a86c", "#316848"], ink: INK, lw: 3.5, m: [1, 3, 5], trees: 26, tr: [30, 46] },
-  { id: "front", q: 1, k: .62, d: 150, base: .86, amp: .035, kind: "hills", c: ["#2b6645", "#48905a", "#215338"], ink: INK, lw: 4, m: [2, 3, 4], trees: 18, tr: [46, 70] } ];
+  { id: "far", q: 0.6,   k: .05, d: 700, base: .60, amp: .20, kind: "peaks", c: ["#9fb9b0", "#c0d4c6", "#86a39b"], ink: "rgba(27,23,18,.42)", lw: 3, m: [3, 5, 8], trees: 0 },
+  { id: "ridge", q: 0.7, k: .11, d: 560, base: .66, amp: .12, kind: "peaks", c: ["#7fab90", "#a4c9a9", "#6a967f"], ink: "rgba(27,23,18,.62)", lw: 3.5, m: [2, 4, 7], trees: 0 },
+  { id: "mid", q: 0.9,   k: .2,  d: 420, base: .73, amp: .07, kind: "hills", c: ["#5f9674", "#86bf8d", "#4d8268"], ink: "rgba(27,23,18,.82)", lw: 4.5, m: [2, 3, 6], trees: 34, tr: [16, 26] },
+  { id: "near", q: 1,  k: .36, d: 280, base: .79, amp: .05, kind: "hills", c: ["#3f7c57", "#62a86c", "#316848"], ink: INK, lw: 5, m: [1, 3, 5], trees: 26, tr: [30, 46] },
+  { id: "front", q: 1, k: .62, d: 150, base: .86, amp: .035, kind: "hills", c: ["#2b6645", "#48905a", "#215338"], ink: INK, lw: 6, m: [2, 3, 4], trees: 18, tr: [46, 70] } ];
 const TREE = [["#1f5a3a", "#3f8a52", "#174630"], ["#2a6b41", "#57a05c", "#1d5233"], ["#33784a", "#6bb064", "#245e3a"], ["#256040", "#4c9658", "#1b4a32"]];
 
 function ridgeY(L, H, x, ph) { let v = 0; if (L.kind === "peaks") { v = .55 * peak(2 * Math.PI * L.m[0] * x / TW + ph[0]) + .3 * peak(2 * Math.PI * L.m[1] * x / TW + ph[1]) + .15 * peak(2 * Math.PI * L.m[2] * x / TW + ph[2]); }
@@ -35,7 +35,8 @@ function blobTree(x, y, r, pal, ink, lw, g) {
   g.fillStyle = pal[0]; g.beginPath(); for (const [dx, dy, rr] of c) { g.moveTo(x + dx + rr, y + dy); g.arc(x + dx, y + dy, rr, 0, 7); } g.fill();
   g.save(); g.beginPath(); for (const [dx, dy, rr] of c) { g.moveTo(x + dx + rr, y + dy); g.arc(x + dx, y + dy, rr, 0, 7); } g.clip();
   g.fillStyle = pal[1]; for (const [dx, dy, rr] of c) { g.beginPath(); g.arc(x + dx - rr * .28, y + dy - rr * .3, rr * .72, 0, 7); g.fill(); }
-  g.fillStyle = pal[2]; g.beginPath(); g.ellipse(x + r * .1, y + r * .15, r * 1.5, r * .45, 0, 0, 7); g.fill(); g.restore();
+  g.fillStyle = mixc(pal[1], "#fff2c4", .38); for (const [dx, dy, rr] of c.slice(0, 3)) { g.beginPath(); g.arc(x + dx - rr * .42, y + dy - rr * .5, rr * .36, 0, 7); g.fill(); }
+  g.fillStyle = pal[2]; g.beginPath(); g.ellipse(x + r * .1, y + r * .3, r * 1.6, r * .55, 0, 0, 7); g.fill(); g.restore();
 }
 
 export function makeTile(L, H, seed, dpr) {
@@ -44,8 +45,10 @@ export function makeTile(L, H, seed, dpr) {
   const [mid, lit, dark] = L.c;
   g.fillStyle = lit; path(); g.fill(); // base = lit rim colour, the mid body is the same shape pushed down-right
   g.save(); path(); g.clip(); g.fillStyle = mid; path(H * .018, H * .03); g.fill();
-  g.fillStyle = dark; g.fillRect(0, H * (L.base + L.amp * .45), TW, H); // lower shade band
-  g.restore(); g.lineJoin = "round"; g.strokeStyle = L.ink; g.lineWidth = L.lw; g.beginPath(); for (let x = -20; x <= TW + 20; x += 6) { const y = ridgeY(L, H, x, ph); x < -19 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+  g.fillStyle = mixc(mid, dark, .5); path(H * .04, H * .075); g.fill(); // second shadow step
+  g.fillStyle = dark; g.fillRect(0, H * (L.base + L.amp * .55), TW, H); // lowest band
+  g.restore(); g.save(); path(); g.clip(); g.strokeStyle = mixc(lit, "#fff6d6", .55); g.lineWidth = L.lw * 1.7; g.globalAlpha = .75; g.beginPath(); for (let x = -20; x <= TW + 20; x += 6) { const y = ridgeY(L, H, x, ph) + L.lw * 1.4; x < -19 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.restore(); // rim light under the ink line
+   g.lineJoin = "round"; g.strokeStyle = L.ink; g.lineWidth = L.lw; g.beginPath(); for (let x = -20; x <= TW + 20; x += 6) { const y = ridgeY(L, H, x, ph); x < -19 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
   if (L.trees) { const list = []; for (let i = 0; i < L.trees; i++) list.push([R() * TW, R(), R()]); list.sort((a, b) => a[2] - b[2]);
     for (const [tx, tr, tp] of list) { const r = L.tr[0] + tr * (L.tr[1] - L.tr[0]), pal = TREE[(tp * 4) | 0]; for (const o of [0, -TW, TW]) { if (tx + o < -r * 3 || tx + o > TW + r * 3) continue; blobTree(tx + o, ridgeY(L, H, tx, ph) + r * .5 + 4, r, pal, L.ink === INK ? INK : "rgba(27,23,18,.7)", Math.max(2, L.lw * .8), g); } } }
   return cv;
@@ -55,12 +58,12 @@ export function cloudTile(H, dpr) { const cv = document.createElement("canvas");
     const blobs = [[0, 0, .34], [-.3, .06, .24], [.32, .07, .26], [.12, -.1, .24]]; g.fillStyle = "#fff4de"; g.beginPath(); blobs.forEach(([dx, dy, rr]) => { g.moveTo(x + dx * w + rr * w, cy + dy * w); g.arc(x + dx * w, cy + dy * w, rr * w, 0, 7); }); g.fill();
     g.save(); g.clip(); g.fillStyle = "#e8d3b0"; g.fillRect(x - w, cy + w * .08, w * 2, w); g.restore(); } } return cv; }
 export function bushTile(H, dpr) { const cv = document.createElement("canvas"); cv.width = TW * dpr; cv.height = H * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr); const R = rng(5);
-  const bush = (x, y, r) => { const pal = ["#17503a", "#2f8452", "#0f3a2b"]; blobTree(x, y, r, pal, INK, 4.5, g); };
+  const bush = (x, y, r) => { const pal = ["#17503a", "#2f8452", "#0f3a2b"]; blobTree(x, y, r, pal, INK, 6, g); };
   for (let i = 0; i < 9; i++) { const x = (i + R() * .7) * TW / 9, r = 46 + R() * 60; for (const o of [0, -TW, TW]) if (x + o > -r * 3 && x + o < TW + r * 3) bush(x + o, H + 10 + R() * 8, r); } return cv; }
 
 export function drawFall(cv, dpr) { const g = cv.getContext("2d"), W = 380, H = cv.height / dpr; g.scale(dpr, dpr); g.lineJoin = "round"; g.lineCap = "round"; g.strokeStyle = INK;
   const rock = (c, pts) => { g.fillStyle = c; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.fill(); g.stroke(); };
-  g.lineWidth = 4;
+  g.lineWidth = 5;
   rock("#8a7a5c", [[0, H], [30, H * .46], [95, H * .22], [200, H * .16], [300, H * .3], [350, H * .55], [380, H]]);           // main cliff
   rock("#a89874", [[30, H * .46], [95, H * .22], [150, H * .2], [130, H * .6], [90, H]]);                                      // lit face
   g.save(); g.beginPath(); g.moveTo(0, H); g.lineTo(30, H * .46); g.lineTo(95, H * .22); g.lineTo(200, H * .16); g.lineTo(300, H * .3); g.lineTo(350, H * .55); g.lineTo(380, H); g.clip(); g.fillStyle = "#6b5d43"; g.beginPath(); g.moveTo(250, H * .25); g.lineTo(380, H * .5); g.lineTo(380, H); g.lineTo(230, H); g.fill(); g.restore();

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
-Sitemap: https://hacknsky.vercel.app/sitemap.xml
+Sitemap: https://www.hacknsky.in/sitemap.xml
