@@ -57,9 +57,9 @@ body.scrolled .fest-credit{visibility:hidden}
 .ghost{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;font-weight:600;font-size:.95rem;text-decoration:underline;text-decoration-color:rgba(251,245,231,.4);text-underline-offset:.45em;text-shadow:0 1px 10px rgba(7,28,24,.6);cursor:pointer;background:none;border:0;color:inherit;font-family:inherit}
 .ghost:hover{color:var(--lime)}
 body.scrolled .heroact,body.scrolled .timer,body.scrolled .cue{opacity:0;transform:translateY(-10px);pointer-events:none;visibility:hidden;transition:opacity .5s,transform .5s,visibility 0s .5s}
-.timer{position:absolute;right:max(var(--gx),var(--sar));bottom:calc(1.75rem + var(--sab));display:inline-flex;align-items:baseline;gap:.7rem;padding:.55rem .95rem;font-size:.74rem;font-weight:600;font-variant-numeric:tabular-nums;background:rgba(7,28,24,.34);border:1px solid rgba(251,245,231,.16);border-radius:999px;backdrop-filter:blur(8px);transition:opacity .5s,transform .5s}
-.timer .d{align-self:center;width:.4rem;height:.4rem;border-radius:9px;background:var(--lime);animation:pulse 2.4s infinite}
-.timer em{font-style:normal;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;opacity:.65}.timer b{font-size:.95rem}.timer i{font-style:normal;font-size:.68rem;opacity:.6}
+.timer{position:absolute;right:max(var(--gx),var(--sar));bottom:calc(1.6rem + var(--sab));margin:0;font-size:clamp(.95rem,1.3vw,1.2rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.03em;color:#fbf5e7;text-shadow:0 1px 6px #071c18,0 1px 18px rgba(7,28,24,.9);transition:opacity .5s,transform .5s;pointer-events:none;user-select:none}
+/* the countdown is drawn as 3D text in the scene; this copy stays for assistive tech and the plain fallback */
+html:not(.nogl) .timer{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;text-shadow:none}
 @keyframes pulse{50%{opacity:.3}}
 .cue{position:absolute;left:50%;bottom:calc(1.2rem + var(--sab));transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:.4rem;font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;text-shadow:0 1px 8px rgba(7,28,24,.7)}
 .cue i{display:block;width:1px;height:2rem;background:linear-gradient(var(--lime),transparent);animation:drip 1.8s infinite}
@@ -148,7 +148,7 @@ input,select{font:inherit;padding:.8rem 1rem;border:1px solid rgba(11,59,48,.3);
 }
 
 /* ---------- phones: no backdrop blur over the live canvas, readable fine print ---------- */
-@media (pointer:coarse),(max-width:900px){*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.btn-ghost{background:rgba(7,28,24,.78)}.timer{background:rgba(7,28,24,.7)}
+@media (pointer:coarse),(max-width:900px){*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.btn-ghost{background:rgba(7,28,24,.78)}
 .fine{bottom:calc(4.4rem + var(--sab));font-size:.72rem;opacity:1;background:rgba(7,28,24,.72);padding:.55rem .75rem;border-radius:12px;text-shadow:none}}
 /* ---------- plain-page fallback when WebGL is unavailable ---------- */
 html.nogl .chap:not(#top){height:auto!important;padding:2rem max(var(--gx),var(--sal));max-width:760px;margin:0 auto}
@@ -219,8 +219,7 @@ body.home:not(.toon) main#main{padding-top:0}
 .hero-facts li+li::before{content:"·";margin:0 .6rem;color:var(--lime)}
 .hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1rem}
 .hero-ask{font-size:.9rem;font-weight:600;color:#fff;text-shadow:0 1px 6px #071c18}.hero-ask a{color:var(--lime);text-underline-offset:.25em}
-.timer{left:max(var(--gx),var(--sal));right:auto;bottom:calc(1rem + var(--sab));max-width:calc(100% - 2 * var(--gx));white-space:normal;font-size:.72rem;font-weight:600;line-height:1.35;padding:.45rem .8rem}
-@media(min-width:900px){.timer{left:auto;right:max(var(--gx),var(--sar))}}
+@media(max-width:899px){.timer{left:max(var(--gx),var(--sal));right:auto;bottom:calc(.85rem + var(--sab));max-width:calc(100% - 2 * var(--gx));font-size:.85rem;line-height:1.3;letter-spacing:.02em}}
 @media(max-width:560px){.hero-facts{display:grid;grid-template-columns:auto auto;justify-content:start;gap:.3rem 1.6rem;font-size:.86rem}.hero-facts li+li::before{display:none}.hero-cta .btn-lg{flex:1 1 100%}.hero-ask{flex-basis:100%}}
 /* the 3D signpost replaces the on-screen buttons while the valley is running */
 html:not(.nogl) .ascend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

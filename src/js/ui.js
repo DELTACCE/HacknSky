@@ -71,5 +71,17 @@ renderSquad();
 
 // ---- countdown --------------------------------------------------------------
 const pad = (n) => String(n).padStart(2, "0");
+// Plain text in the hero corner; the floating wooden blocks are gone.
+{
+  const el = document.getElementById("date-note"), START = Date.parse(CONFIG.startsAt);
+  let t = 0;
+  const tick = () => {
+    const left = START - Date.now();
+    if (left <= 0) { el.textContent = "HACKnSKY is live"; clearInterval(t); return; }
+    const s = Math.floor(left / 1000);
+    el.textContent = `${Math.floor(s / 86400)}d ${pad(Math.floor(s / 3600) % 24)}h ${pad(Math.floor(s / 60) % 60)}m ${pad(s % 60)}s`;
+  };
+  if (el) { tick(); t = setInterval(tick, 1000); }
+}
 
 export { CONFIG, $, $$, ROOT, CH, TRACKS, Game, bootT0, loadout, show, boot, showError, failWorld, enter, setSquad, pad, track };

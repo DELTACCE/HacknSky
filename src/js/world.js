@@ -951,39 +951,53 @@ export async function startWorld(profile, introDone, mobile) {
   let shadowTick = 0, frameBudget = 0, elapsed = 0, perfT = 0, perfN = 0, warming = false, slowRun = 0, settle = 0;
   // one world update + draw. The live loop and the hidden scroll rehearsal below run exactly the same code.
 
-  // ---- countdown to the start: four wooden blocks floating in the hero view -----------------------------
+  // ---- countdown to the start: 3D text only (no boxes), bottom-right of the hero on desktop ----
   const COUNT = (() => {
-    const START = Date.parse(CONFIG.startsAt), units = ["Days", "Hours", "Minutes", "Seconds"], tiles = [], g = new THREE.Group();
-    const side = new THREE.MeshBasicMaterial({ color: "#c6f04e", depthTest: false, transparent: true, fog: false }), back = new THREE.MeshBasicMaterial({ color: "#0b2b24", depthTest: false, transparent: true, fog: false });
-    const inkM = new THREE.MeshBasicMaterial({ color: "#04150f", side: THREE.BackSide, depthTest: false, transparent: true, fog: false });
-    const geo = new THREE.BoxGeometry(1, 1.22, 0.46);
+    const START = Date.parse(CONFIG.startsAt), units = ["d", "h", "m", "s"], tiles = [], g = new THREE.Group();
+    const TW = 1.5, TH = 0.7, PITCH = 1.7, SPAN = (units.length - 1) * PITCH + TW;
     units.forEach((label, i) => {
-      const cv = document.createElement("canvas"); cv.width = 256; cv.height = 312; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-      const face = new THREE.MeshBasicMaterial({ map: tex, depthTest: false, transparent: true, fog: false, toneMapped: false });
-      const m = new THREE.Mesh(geo, [side, side, side, side, face, back]), ol = new THREE.Mesh(geo, inkM); ol.scale.setScalar(1.09); ol.renderOrder = 20; m.renderOrder = 21;
-      const t = new THREE.Group(); t.add(ol, m); t.position.x = (i - 1.5) * 1.25; g.add(t); tiles.push({ cv, tex, t, last: "", label, m, ol });
+      const cv = document.createElement("canvas"); cv.width = 300; cv.height = 140;
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(TW, TH), mat); m.renderOrder = 21;
+      const t = new THREE.Group(); t.add(m); t.position.x = (i - (units.length - 1) / 2) * PITCH; g.add(t);
+      tiles.push({ cv, tex, t, last: "", label });
     });
     g.visible = false; scene.add(g);
-    const draw = (T, val) => { const x = T.cv.getContext("2d"), W = T.cv.width, H = T.cv.height; x.clearRect(0, 0, W, H); x.fillStyle = "#0f3a31"; x.fillRect(0, 0, W, H); x.fillStyle = "#145243"; x.fillRect(0, H * 0.58, W, H * 0.42);
-      x.textAlign = "center"; x.fillStyle = "#e9ff9a"; x.font = '800 150px Outfit, system-ui, sans-serif'; x.textBaseline = "alphabetic"; x.fillText(val, W / 2, H * 0.56);
-      x.fillStyle = "#fbf5e7"; x.globalAlpha = 0.85; x.font = '700 30px Outfit, system-ui, sans-serif'; x.fillText(T.label.toUpperCase(), W / 2, H * 0.84); x.globalAlpha = 1; T.tex.needsUpdate = true; };
+    // transparent canvas: just the number and its unit, no tile behind them
+    const draw = (T, val) => {
+      const x = T.cv.getContext("2d"), W = T.cv.width, H = T.cv.height;
+      const nF = "800 96px Outfit, system-ui, sans-serif", uF = "700 46px Outfit, system-ui, sans-serif";
+      x.clearRect(0, 0, W, H); x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 12; x.strokeStyle = "#04150f";
+      x.font = nF; const nw = x.measureText(val).width;
+      x.font = uF; const uw = x.measureText(T.label).width;
+      const x0 = (W - (nw + 10 + uw)) / 2;
+      x.textAlign = "left";
+      x.font = nF; x.strokeText(val, x0, H / 2); x.fillStyle = "#e9ff9a"; x.fillText(val, x0, H / 2);
+      x.font = uF; x.strokeText(T.label, x0 + nw + 10, H / 2 + 8); x.fillStyle = "#fbf5e7"; x.fillText(T.label, x0 + nw + 10, H / 2 + 8);
+      T.tex.needsUpdate = true;
+    };
     let left = Infinity;
-    const update = () => { left = Math.max(0, START - Date.now()); const sec = Math.floor(left / 1000), v = [Math.floor(sec / 86400), Math.floor(sec / 3600) % 24, Math.floor(sec / 60) % 60, sec % 60];
+    const update = () => {
+      left = Math.max(0, START - Date.now());
+      const sec = Math.floor(left / 1000), v = [Math.floor(sec / 86400), Math.floor(sec / 3600) % 24, Math.floor(sec / 60) % 60, sec % 60];
       tiles.forEach((T, i) => { const val = pad(v[i]); if (val !== T.last) { T.last = val; draw(T, val); } });
-      const sr = document.getElementById("date-note"); if (sr) sr.textContent = left > 0 ? `${v[0]} days, ${v[1]} hours and ${v[2]} minutes until HACKnSKY starts.` : "HACKnSKY is live."; };
+    };
     update(); setInterval(update, 1000);
     const _f = V3(0, 0, 0), _r = V3(0, 0, 0), _u = V3(0, 0, 0), _q = new THREE.Quaternion(), _e = new THREE.Euler();
-    // anchored to the camera so it sits in the same corner of the hero at any size, but rendered as real 3D (tilts and bobs)
+    // anchored to the camera so it stays in the same corner of the hero at any size
     function place(vis, time, aspect, portrait) {
       g.visible = vis > 0.01 && left > 0; if (!g.visible) return;
       const d = 14, vh = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), vw = vh * aspect;
-      const wTot = portrait ? vw * 0.8 : Math.min(vw * 0.34, vh * 0.62), sc = wTot / 4.75;
-      const nx = portrait ? 0 : 0.56, ny = portrait ? 0.17 : 0.5;
+      const wTot = portrait ? vw * 0.78 : Math.min(vw * 0.4, vh * 0.62), sc = wTot / SPAN;
+      const nx = portrait ? 0 : 0.55, ny = portrait ? 0.19 : -0.85;
       camera.getWorldDirection(_f); _r.crossVectors(_f, camera.up).normalize(); _u.crossVectors(_r, _f).normalize();
-      g.position.copy(camera.position).addScaledVector(_f, d).addScaledVector(_r, nx * vw / 2).addScaledVector(_u, ny * vh / 2 * (portrait ? 1 : 0.62) + (portrait ? 0 : 0));
-      _e.set(-0.12 + Math.sin(time * 0.8) * 0.03, (portrait ? 0 : -0.28) + Math.sin(time * 0.6) * 0.07, 0); _q.setFromEuler(_e); g.quaternion.copy(camera.quaternion).multiply(_q);
+      g.position.copy(camera.position).addScaledVector(_f, d).addScaledVector(_r, nx * vw / 2).addScaledVector(_u, ny * vh / 2);
+      _e.set(-0.06 + Math.sin(time * 0.8) * 0.02, portrait ? 0 : -0.16 + Math.sin(time * 0.6) * 0.04, 0); _q.setFromEuler(_e);
+      g.quaternion.copy(camera.quaternion).multiply(_q);
       const pop = vis * vis * (3 - 2 * vis); g.scale.setScalar(Math.max(0.001, sc * pop));
-      tiles.forEach((T, i) => { T.t.position.y = Math.sin(time * 1.4 + i * 0.9) * 0.07; }); }
+      tiles.forEach((T, i) => { T.t.position.y = Math.sin(time * 1.4 + i * 0.9) * 0.06; });
+    }
     return { place };
   })();
 
@@ -1006,8 +1020,8 @@ export async function startWorld(profile, introDone, mobile) {
     camera.position.copy(p.pos); camera.lookAt(p.tgt);
     // cabins: A is the one the camera follows; B passes it going the other way
     const u = cabU; placeCabin(cabinA, u, reduced ? 0 : time, 0, -3.2); placeCabin(cabinB, 1 - u, reduced ? 0 : time, 2, 3.2);
+    COUNT.place((1 - sm(0.12, 0.55, stage)) * (1 - fz) * (reduced ? 1 : sm(0.6, 1, it)), reduced ? 0 : time, camera.aspect, portrait);
     waterUniforms.time.value = reduced ? 0 : time;
-    COUNT.place((1 - sm(0.12, 0.55, stage)) * (1 - fz) * (reduced ? 1 : sm(0.6, 1, it)), reduced ? 0 : time, aspect === 1 ? camera.aspect : camera.aspect, portrait);
     { const grow = sm(7.3, 7.95, stage); gate.visible = grow > 0.002; if (gate.visible) { gate.scale.setScalar(Math.max(0.001, grow));
       gateSigns.forEach((o, i) => { const want = gateHover === i ? 1.05 : 1; o.s += (want - o.s) * (1 - Math.exp(-dt * 10)); o.sg.scale.setScalar(o.k * o.s); o.sg.rotation.z = reduced ? 0 : Math.sin(time * 0.9 + i * 1.7) * 0.012; }); } }
     for (const t of totems) { const sel = Game.squad === t.k, up = sel ? 1.35 : (hoverK === t.k || focus === t.k) ? 1.2 : 1; t.s += (up - t.s) * (1 - Math.exp(-dt * 6)); t.crystal.scale.setScalar(t.s);
