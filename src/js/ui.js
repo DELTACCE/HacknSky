@@ -71,12 +71,5 @@ renderSquad();
 
 // ---- countdown --------------------------------------------------------------
 const pad = (n) => String(n).padStart(2, "0");
-// Live registration deadline from the database (falls back to the date note in index.html if unreachable).
-import("./api.js").then(({ getSettings }) => getSettings()).then((st) => {
-  if (st.state !== "open" || !st.closes_at) return;
-  const deadline = Date.parse(st.closes_at), note = $("#date-note");
-  const tick = () => { const hours = Math.ceil((deadline - Date.now()) / 3600000); note.textContent = hours <= 0 ? "Christ College registration closed" : `Christ College registration closes in ${Math.floor(hours / 24)}d ${hours % 24}h`; };
-  tick(); setInterval(tick, 60000);
-}).catch(() => {});
 
 export { CONFIG, $, $$, ROOT, CH, TRACKS, Game, bootT0, loadout, show, boot, showError, failWorld, enter, setSquad, pad, track };

@@ -74,3 +74,14 @@ header.site-nav.open .sn-menu i:nth-child(3) { transform: translateY(-6px) rotat
   header.site-nav.open .sn-links { display: flex; }
   header.site-nav .sn-links a { padding: .75rem 1rem; font-size: 1rem; }
 }
+
+/* slimmer bar: smaller badge, no date line, tighter padding */
+header.site-nav { padding: calc(.4rem + env(safe-area-inset-top)) clamp(.6rem, 2vw, 1.2rem) .3rem; }
+header.site-nav .sn-in { padding: .22rem .3rem .22rem .32rem; gap: .4rem; box-shadow: 0 4px 18px rgba(2, 12, 10, .22); }
+header.site-nav .sn-date { display: none; }
+header.site-nav .sn-brand { padding: .1rem .42rem; }
+header.site-nav .sn-brand img { height: 1.35rem; }
+header.site-nav .sn-links a { padding: .36rem .7rem; font-size: .84rem; }
+header.site-nav .sn-cta { padding: .4rem .95rem; font-size: .82rem; }
+header.site-nav .sn-menu { width: 2rem; height: 2rem; }
+@media (max-width: 900px) { header.site-nav .sn-brand img { height: 1.25rem; } header.site-nav .sn-cta { padding: .4rem .8rem; } }

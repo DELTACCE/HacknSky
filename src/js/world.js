@@ -2,7 +2,7 @@
 // in-world 3D captions and camera journey. three.js comes from npm and is tree-shaken by the bundler.
 import * as THREE from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-import { $, $$, ROOT, CH, TRACKS, Game, bootT0, show, boot, showError, failWorld, setSquad, pad, track } from "./ui.js";
+import { $, $$, ROOT, CH, CONFIG, TRACKS, Game, bootT0, show, boot, showError, failWorld, setSquad, pad, track } from "./ui.js";
 import { mountValleyDetails } from "./valley/ValleyDetails.jsx";
 
 export async function startWorld(profile, introDone, mobile) {
@@ -402,10 +402,12 @@ export async function startWorld(profile, introDone, mobile) {
     addMesh(Lf, fx, fy, fz, true, 0.05); }
 
   // bridge across the river
-  { const cx = riverX(BRIDGE_Z), L = [], by = Math.max(ground(cx - 7.5, BRIDGE_Z), ground(cx + 7.5, BRIDGE_Z)) + 0.35;
+  { const cx = riverX(BRIDGE_Z), L = [], gW = ground(cx - 8, BRIDGE_Z), gE = ground(cx + 8, BRIDGE_Z), by = Math.min(gW, gE) + 0.3;
     for (let i = -7.2; i <= 7.3; i += 0.9) box(L, 0.78, 0.22, 3.2, i, 0, 0, i % 2 ? "#a8743f" : "#b98150");
     for (const s of [-1.55, 1.55]) { box(L, 15.4, 0.16, 0.18, 0, 1.1, s, "#6f4a2a"); box(L, 15.4, 0.16, 0.18, 0, 0.55, s, "#6f4a2a"); for (const i of [-7.5, -3.75, 0, 3.75, 7.5]) box(L, 0.22, 1.3, 0.22, i, 0.6, s, "#5e3f24"); }
-    for (const i of [-6, 0, 6]) for (const s of [-1.2, 1.2]) cyl(L, 0.25, 6, i, -3, s, "#5e3f24", 6);
+    // abutments: earth-coloured ramps from each deck end down into the bank, so the span always meets the ground
+    for (const [sx, gB] of [[-1, gW], [1, gE]]) { const d = Math.max(0.8, by - gB + 0.8); box(L, 2.4, d, 3.6, sx * 7.7, -d / 2 - 0.11 + 0.0, 0, "#6b4a2b"); }
+    for (const i of [-6, -3, 0, 3, 6]) for (const s of [-1.2, 1.2]) { const gy = Math.min(ground(cx + i, BRIDGE_Z + s), by - 1.5), h = by - gy + 0.4; cyl(L, 0.25, h, i, -h / 2 - 0.12, s, "#5e3f24", 6); }
     addMesh(L, cx, by, BRIDGE_Z, true, 0.035); }
 
   // water park: lazy-river ring, island with a splash pool, cabanas, umbrellas, palms and a twin-slide tower
@@ -537,9 +539,8 @@ export async function startWorld(profile, introDone, mobile) {
     // one solid stem from the grip down to the roof, braced to the roof beam by two struts that meet it exactly
     box(L, 0.34, 2.45, 0.34, 0, -1.5, 0, INK);
     L.push({ g: new THREE.BoxGeometry(0.2, 1.95, 0.2), m: M4(-0.75, -2.0, 0, 1, 1, 1, 0, -0.9), c: INK }, { g: new THREE.BoxGeometry(0.2, 1.95, 0.2), m: M4(0.75, -2.0, 0, 1, 1, 1, 0, 0.9), c: INK });
-    box(L, 3.2, 0.24, 0.34, 0, -2.62, 0, INK);
-    // roof: red slab, lime top, shallow pyramid
-    box(L, 4.2, 0.2, 3.2, 0, -2.9, 0, RED); box(L, 3.8, 0.18, 2.8, 0, -2.72, 0, LIME); roof(L, 2.5, 0.5, 0, -2.5, 0, LIME, 1.28, 1.0);
+    // roof: red slab with one lime pyramid seated inside its footprint (no coplanar or overlapping surfaces)
+    box(L, 4.2, 0.2, 3.2, 0, -2.9, 0, RED); roof(L, 2.0, 0.45, 0, -2.595, 0, LIME, 1.379, 1.025);
     // cabin frame: lime header, dark sill, corner and mid posts. Everything between is glass.
     box(L, 3.6, 0.4, 2.7, 0, -3.28, 0, LIME); box(L, 3.6, 0.5, 2.7, 0, -5.0, 0, CREAM); box(L, 3.7, 0.3, 2.8, 0, -5.4, 0, INK); box(L, 3.76, 0.12, 2.86, 0, -5.2, 0, LIME);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(L, 0.2, 1.7, 0.2, sx * 1.72, -4.18, sz * 1.27, INK);
@@ -632,10 +633,8 @@ export async function startWorld(profile, introDone, mobile) {
     const emb = shadowed(new THREE.Mesh(merge(E), litMat)); addOutline(emb, 0.06); crystal.add(emb);
     const rotorMeshes = rotors.map(([px, pz]) => { const r = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.05, 0.18), toonMat({ color: 0xdfe8ec })); r.position.set(px, 0.3, pz); crystal.add(r); return r; });
     g.add(crystal);
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 44, 12, 1, true), new THREE.MeshBasicMaterial({ color: t.col, transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-    beam.position.y = 26; beam.visible = false; g.add(beam);
     const hit = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, 11, 8), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 5.5; hit.userData.k = i; g.add(hit);
-    return { g, crystal, beam, hit, rotorMeshes, k: i, s: 1 };
+    return { g, crystal, hit, rotorMeshes, k: i, s: 1 };
   });
   Game.onSquad.push(() => { /* highlight handled per frame */ });
 
@@ -694,7 +693,7 @@ export async function startWorld(profile, introDone, mobile) {
       { ...body, t: "20 teams. Applications open 14 December.", rel: 0.3, lh: 1.3, delay: 0.85 }] },
   });
   const caps = {}; // beat id -> "out" | "in" | "gone"
-  const OCCLUDE = true, ENTER = 0.8, EXIT = 0.42, QGEO = new THREE.PlaneGeometry(1, 1);
+  const OCCLUDE = false, ENTER = 0.8, EXIT = 0.42, QGEO = new THREE.PlaneGeometry(1, 1);
   const easeBack = (x) => { const c1 = 1.70158, c3 = c1 + 1, y = x - 1; return 1 + c3 * y * y * y + c1 * y * y; };
   const hsh = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
   const mixHex = (a, b, t) => "#" + C(a).lerp(C(b), clamp(t, 0, 1)).getHexString();
@@ -712,7 +711,7 @@ export async function startWorld(profile, introDone, mobile) {
     const px = PX[l.font], pd = Math.ceil(px * 0.3), w = Math.max(4, Math.ceil(u.w * px) + pd * 2), h = Math.ceil(px * 1.7); cv.width = w; cv.height = h;
     const x = cv.getContext("2d"); x.font = fontOf(l.font, fam); x.textBaseline = "alphabetic"; x.lineJoin = "round"; x.miterLimit = 2;
     const by = Math.round(h * 0.7), ls = (l.ls || 0) * px;
-    const run = (fn) => { if (!ls) { fn(u.t, pd); return; } let cx = pd; for (const ch of u.t) { fn(ch, cx); cx += x.measureText(ch).width + ls; } };
+    const run = (fn) => { if (!ls) { fn(u.t, pd); return; } for (let i = 0; i < u.t.length; i++) fn(u.t[i], pd + x.measureText(u.t.slice(0, i + 1)).width - x.measureText(u.t[i]).width + i * ls); };
     if (kind === "back") { x.fillStyle = x.strokeStyle = "#04150f"; x.lineWidth = px * l.outline * 2; run((s, cx) => x.strokeText(s, cx, by)); run((s, cx) => x.fillText(s, cx, by)); return { cw: w, ch: h, by }; }
     x.strokeStyle = "#0b2b24"; x.lineWidth = px * l.outline * 2; x.shadowColor = "rgba(4,21,15,.55)"; x.shadowBlur = px * 0.1; x.shadowOffsetY = px * 0.05;
     run((s, cx) => x.strokeText(s, cx, by)); x.shadowColor = "transparent"; x.shadowBlur = 0; x.shadowOffsetY = 0;
@@ -951,6 +950,43 @@ export async function startWorld(profile, introDone, mobile) {
   const clock = new THREE.Clock();
   let shadowTick = 0, frameBudget = 0, elapsed = 0, perfT = 0, perfN = 0, warming = false, slowRun = 0, settle = 0;
   // one world update + draw. The live loop and the hidden scroll rehearsal below run exactly the same code.
+
+  // ---- countdown to the start: four wooden blocks floating in the hero view -----------------------------
+  const COUNT = (() => {
+    const START = Date.parse(CONFIG.startsAt), units = ["Days", "Hours", "Minutes", "Seconds"], tiles = [], g = new THREE.Group();
+    const side = new THREE.MeshBasicMaterial({ color: "#c6f04e", depthTest: false, transparent: true, fog: false }), back = new THREE.MeshBasicMaterial({ color: "#0b2b24", depthTest: false, transparent: true, fog: false });
+    const inkM = new THREE.MeshBasicMaterial({ color: "#04150f", side: THREE.BackSide, depthTest: false, transparent: true, fog: false });
+    const geo = new THREE.BoxGeometry(1, 1.22, 0.46);
+    units.forEach((label, i) => {
+      const cv = document.createElement("canvas"); cv.width = 256; cv.height = 312; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const face = new THREE.MeshBasicMaterial({ map: tex, depthTest: false, transparent: true, fog: false, toneMapped: false });
+      const m = new THREE.Mesh(geo, [side, side, side, side, face, back]), ol = new THREE.Mesh(geo, inkM); ol.scale.setScalar(1.09); ol.renderOrder = 20; m.renderOrder = 21;
+      const t = new THREE.Group(); t.add(ol, m); t.position.x = (i - 1.5) * 1.25; g.add(t); tiles.push({ cv, tex, t, last: "", label, m, ol });
+    });
+    g.visible = false; scene.add(g);
+    const draw = (T, val) => { const x = T.cv.getContext("2d"), W = T.cv.width, H = T.cv.height; x.clearRect(0, 0, W, H); x.fillStyle = "#0f3a31"; x.fillRect(0, 0, W, H); x.fillStyle = "#145243"; x.fillRect(0, H * 0.58, W, H * 0.42);
+      x.textAlign = "center"; x.fillStyle = "#e9ff9a"; x.font = '800 150px Outfit, system-ui, sans-serif'; x.textBaseline = "alphabetic"; x.fillText(val, W / 2, H * 0.56);
+      x.fillStyle = "#fbf5e7"; x.globalAlpha = 0.85; x.font = '700 30px Outfit, system-ui, sans-serif'; x.fillText(T.label.toUpperCase(), W / 2, H * 0.84); x.globalAlpha = 1; T.tex.needsUpdate = true; };
+    let left = Infinity;
+    const update = () => { left = Math.max(0, START - Date.now()); const sec = Math.floor(left / 1000), v = [Math.floor(sec / 86400), Math.floor(sec / 3600) % 24, Math.floor(sec / 60) % 60, sec % 60];
+      tiles.forEach((T, i) => { const val = pad(v[i]); if (val !== T.last) { T.last = val; draw(T, val); } });
+      const sr = document.getElementById("date-note"); if (sr) sr.textContent = left > 0 ? `${v[0]} days, ${v[1]} hours and ${v[2]} minutes until HACKnSKY starts.` : "HACKnSKY is live."; };
+    update(); setInterval(update, 1000);
+    const _f = V3(0, 0, 0), _r = V3(0, 0, 0), _u = V3(0, 0, 0), _q = new THREE.Quaternion(), _e = new THREE.Euler();
+    // anchored to the camera so it sits in the same corner of the hero at any size, but rendered as real 3D (tilts and bobs)
+    function place(vis, time, aspect, portrait) {
+      g.visible = vis > 0.01 && left > 0; if (!g.visible) return;
+      const d = 14, vh = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), vw = vh * aspect;
+      const wTot = portrait ? vw * 0.8 : Math.min(vw * 0.34, vh * 0.62), sc = wTot / 4.75;
+      const nx = portrait ? 0 : 0.56, ny = portrait ? 0.17 : 0.5;
+      camera.getWorldDirection(_f); _r.crossVectors(_f, camera.up).normalize(); _u.crossVectors(_r, _f).normalize();
+      g.position.copy(camera.position).addScaledVector(_f, d).addScaledVector(_r, nx * vw / 2).addScaledVector(_u, ny * vh / 2 * (portrait ? 1 : 0.62) + (portrait ? 0 : 0));
+      _e.set(-0.12 + Math.sin(time * 0.8) * 0.03, (portrait ? 0 : -0.28) + Math.sin(time * 0.6) * 0.07, 0); _q.setFromEuler(_e); g.quaternion.copy(camera.quaternion).multiply(_q);
+      const pop = vis * vis * (3 - 2 * vis); g.scale.setScalar(Math.max(0.001, sc * pop));
+      tiles.forEach((T, i) => { T.t.position.y = Math.sin(time * 1.4 + i * 0.9) * 0.07; }); }
+    return { place };
+  })();
+
   function tick(dt, time) {
     const sy = scrollY; updateBeats(sy);
     const target = stageAt(sy); smooth = reduced || warming ? target : smooth + (target - smooth) * (1 - Math.exp(-dt * 5.5)); stage = smooth; cabU = reduced ? .42 : cabinU(stage, time);
@@ -971,11 +1007,12 @@ export async function startWorld(profile, introDone, mobile) {
     // cabins: A is the one the camera follows; B passes it going the other way
     const u = cabU; placeCabin(cabinA, u, reduced ? 0 : time, 0, -3.2); placeCabin(cabinB, 1 - u, reduced ? 0 : time, 2, 3.2);
     waterUniforms.time.value = reduced ? 0 : time;
+    COUNT.place((1 - sm(0.12, 0.55, stage)) * (1 - fz) * (reduced ? 1 : sm(0.6, 1, it)), reduced ? 0 : time, aspect === 1 ? camera.aspect : camera.aspect, portrait);
     { const grow = sm(7.3, 7.95, stage); gate.visible = grow > 0.002; if (gate.visible) { gate.scale.setScalar(Math.max(0.001, grow));
       gateSigns.forEach((o, i) => { const want = gateHover === i ? 1.05 : 1; o.s += (want - o.s) * (1 - Math.exp(-dt * 10)); o.sg.scale.setScalar(o.k * o.s); o.sg.rotation.z = reduced ? 0 : Math.sin(time * 0.9 + i * 1.7) * 0.012; }); } }
     for (const t of totems) { const sel = Game.squad === t.k, up = sel ? 1.35 : (hoverK === t.k || focus === t.k) ? 1.2 : 1; t.s += (up - t.s) * (1 - Math.exp(-dt * 6)); t.crystal.scale.setScalar(t.s);
       if (!reduced) { t.crystal.rotation.y = time * (focus === t.k ? 3 : 1.2) + t.k; t.crystal.position.y = 6.2 + Math.sin(time * 1.6 + t.k) * 0.25; for (const r of t.rotorMeshes) r.rotation.y = time * 40; }
-      t.beam.visible = sel; if (sel) t.beam.material.opacity = 0.2 + 0.07 * Math.sin(time * 3); }
+    }
     if (!reduced) {
       for (let i = 0; i < MIST_N; i++) { const b = mistBase[i], k = (time * 0.12 * b.s + b.p) % 1; mistPos[i * 3] = b.x + Math.sin(time * 0.4 + b.p) * 1.5; mistPos[i * 3 + 1] = b.y + k * 7; mistPos[i * 3 + 2] = b.z + Math.cos(time * 0.3 + b.p) * 1.5; }
       mistGeo.attributes.position.needsUpdate = true;
@@ -1018,7 +1055,6 @@ export async function startWorld(profile, introDone, mobile) {
     scene.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
     const reveal = (o) => { hidden.push([o, o.visible]); o.visible = true; };
     for (const cap of Object.values(captions)) for (const ln of cap.lines) { reveal(ln.lg); for (const un of ln.units) reveal(un.g); }
-    for (const t of totems) reveal(t.beam);
     reveal(gate);
     camera.position.set(8, 17, 46); camera.lookAt(-2, 11, -16); camera.updateMatrixWorld();
     try { if (renderer.compileAsync && renderer.extensions.has("KHR_parallel_shader_compile")) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch (e) { console.warn("compile warm-up:", e); }
