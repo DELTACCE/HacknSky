@@ -59,6 +59,10 @@ body.toon-register{background:#9db7c9}
 .form-msg{min-height:1.4rem;margin-top:.8rem;font-weight:700}.form-msg.bad{color:#ffb4a8}.form-msg.ok{color:var(--lime)}
 .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 .4rem}
 .btn.is-disabled{background:#cfd6c8;cursor:not-allowed;box-shadow:3px 3px 0 var(--ink)}
+.luma-embed{display:grid;gap:1rem;justify-items:start;margin:1.2rem 0 0}
+.luma-embed a.luma-checkout--button{display:inline-block;font-weight:700}
+.luma-embed iframe{width:100%;max-width:600px;height:450px;border:0;border-radius:4px;background:#fff}
+@media(max-width:640px){.luma-embed iframe{height:430px}}
 .status-card{margin-top:1.4rem;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:1rem 1.2rem}
 .status-card h3{font-size:1.5rem;margin:.1rem 0}.status-card .eyebrow{color:#6c6a55}.proj{color:#4b5a50;margin:.2rem 0 .8rem}.status-label{margin:.3rem 0}
 .stepper{list-style:none;margin:1.1rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.4rem;counter-reset:s}

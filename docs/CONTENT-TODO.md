@@ -1,7 +1,7 @@
 # Still to be confirmed by the organisers
 Leave these off the site until confirmed.
 - [ ] Refundable deposit: amount, payment method, deadline, refund terms.
-- [ ] Unstop event URL for `externalUrl` in `src/js/config.js` (the "Other colleges" tab shows a placeholder until set).
+- [x] External registration URL for `externalUrl` in `src/js/config.js`: Luma (`https://luma.com/23sooypm`, event `evt-hNnXZvRnJfnQ1Ol`). The "Other colleges" tab shows the Luma button and event-page embed.
 - [ ] Internal qualifier (9 Jan): venue and rules.
 - [ ] Problem-statement release time and channel (20 Jan).
 - [ ] Detailed guidelines, submission format, judging criteria and prize split.

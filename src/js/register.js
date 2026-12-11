@@ -1,4 +1,4 @@
-// The registration wizard on /register/: choose a route, then step through team → you → review. Create a team, join with a code, check status, or go to Unstop.
+// The registration wizard on /register/: choose a route, then step through team → you → review. Create a team, join with a code, check status, or apply on Luma.
 // All user-provided text is inserted with textContent / escaped, never as raw HTML.
 import { CONFIG, TRACKS } from "./config.js";
 import { getSettings, createTeam, joinTeam, teamStatus } from "./api.js";
@@ -8,7 +8,7 @@ import { track as ev } from "./telemetry.js";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (iso) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const TABS = [["create", "Create a team", "Christ College"], ["join", "Join a team", "I have a code"], ["external", "Other colleges", "Unstop"], ["status", "Check status", "Registered already"]];
+const TABS = [["create", "Create a team", "Christ College"], ["join", "Join a team", "I have a code"], ["external", "Other colleges", "Luma"], ["status", "Check status", "Registered already"]];
 const LIMITS = { abstract: [200, 2500] };
 
 const RX = {
@@ -145,7 +145,20 @@ const ICON = {
   external: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M10 38 38 10M18 10h20v20"/></svg>',
   status: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="21" cy="21" r="10"/><path d="m29 29 11 11"/></svg>',
 };
-const PATHS = [["create", "Create a team", "Christ College · you get a code for your partner"], ["join", "Join with a code", "Your partner already created the team"], ["external", "Another college?", "Apply through Unstop instead"], ["status", "Check status", "Already registered? Follow your application"]];
+const PATHS = [["create", "Create a team", "Christ College · you get a code for your partner"], ["join", "Join with a code", "Your partner already created the team"], ["external", "Another college?", "Apply on Luma instead"], ["status", "Check status", "Already registered? Follow your application"]];
+
+// Luma embeds for external participants (Embed Event → button + event page).
+const LUMA_ID = (CONFIG.luma && CONFIG.luma.eventId) || "evt-hNnXZvRnJfnQ1Ol";
+const lumaEmbed = () => `<div class="luma-embed">
+  <a href="https://luma.com/event/${LUMA_ID}" class="luma-checkout--button" data-luma-action="checkout" data-luma-event-id="${LUMA_ID}">Register for Event</a>
+  <iframe src="https://luma.com/embed/event/${LUMA_ID}/simple" width="600" height="450" frameborder="0" style="border: 1px solid #bfcbda88; border-radius: 4px;" allow="fullscreen; payment" aria-hidden="false" tabindex="0" title="HACKnSKY event page on Luma"></iframe>
+</div>`;
+function loadLumaButton() {
+  if (document.getElementById("luma-checkout")) return;
+  const s = document.createElement("script");
+  s.id = "luma-checkout"; s.src = "https://embed.lu.ma/checkout-button.js"; s.defer = true;
+  document.head.appendChild(s);
+}
 
 // ---- the boarding pass (live preview + final pass) ---------------------------------------------------------------------
 const passMarkup = () => `<div class="pass" id="pass" role="group" aria-label="Boarding pass preview"><div class="ticket">
@@ -199,9 +212,10 @@ export async function mountHub(root) {
 
   $("#p-create").innerHTML = gated(false) ? `<h2>Create your team</h2>${gateMsg()}${back}` : createForm();
   $("#p-join").innerHTML = gated(true) ? `<h2>Join your partner’s team</h2>${gateMsg()}${back}` : joinForm();
-  $("#p-external").innerHTML = `<h2>Students from other colleges</h2><div class="notice"><h3>Apply through Unstop</h3><p>External teams (two students from the same college) apply on Unstop. Fifteen teams are selected through application screening. Registration closes 10 January 2027.</p>
-    ${CONFIG.externalUrl ? `<p><a class="btn" href="${esc(CONFIG.externalUrl)}" target="_blank" rel="noopener">Apply on Unstop <span aria-hidden="true">↗</span></a></p>` : `<p><span class="btn is-disabled" aria-disabled="true">Unstop link coming soon</span></p><p class="fine">The link is published when external registrations open on 14 December 2026.</p>`}</div>
-    <p class="fine">Christ College of Engineering students: use “Create a team” instead; you do not need Unstop.</p>${back}`;
+  $("#p-external").innerHTML = `<h2>Students from other colleges</h2><div class="notice"><h3>Apply on Luma</h3><p>External teams (two students from the same college) apply on Luma. Fifteen teams are selected through application screening. Registration closes 10 January 2027.</p>
+    ${CONFIG.externalUrl ? `<p><a class="btn" href="${esc(CONFIG.externalUrl)}" target="_blank" rel="noopener">Apply on Luma <span aria-hidden="true">↗</span></a></p>` : `<p><span class="btn is-disabled" aria-disabled="true">Luma link coming soon</span></p>`}</div>
+    ${lumaEmbed()}
+    <p class="fine">Christ College of Engineering students: use “Create a team” instead; you do not need Luma.</p>${back}`;
   $("#p-status").innerHTML = state === "unconfigured" || state === "soon" ? `<h2>Check your status</h2>${notice("Nothing to check yet", "Status lookup works once registrations open.")}${back}` : statusForm();
 
   const S = { path: null, step: 0 }, forms = { create: $("#f-create"), join: $("#f-join") }, stepsEl = $("#steps");
@@ -223,6 +237,7 @@ export async function mountHub(root) {
     if (path && !sections[path] || path === "done") path = null;
     S.path = path; S.step = 0;
     for (const [k, el] of Object.entries(sections)) el.hidden = k !== (path || "route");
+    if (path === "external") loadLumaButton();
     if (hasWizard(path)) showStep(0, false); else { renderSteps(); updatePass(); }
     if (push) { const h = path ? "#" + path : ""; if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h); }
     if (focus) { const h = sections[path || "route"].querySelector("h2"); h?.setAttribute("tabindex", "-1"); h?.focus({ preventScroll: true }); }
