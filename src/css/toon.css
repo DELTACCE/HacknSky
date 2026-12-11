@@ -31,3 +31,6 @@ body.toon .event-footer{border-top:4px solid var(--ink);position:relative}
 
 body.toon [hidden]{display:none!important}
 .tbar nav{flex:0 1 auto}
+
+body.toon .event-footer a{color:#153c31}
+body.toon .event-footer .footer-contact a{font-weight:700}

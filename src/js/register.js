@@ -175,24 +175,24 @@ export async function mountHub(root) {
   hs.innerHTML = '<span class="pill pill-wait">Checking registration…</span>';
   root.innerHTML = `<div class="grid"><div class="lcol"><ol class="steps" id="steps" aria-label="Progress" hidden></ol>
     <div class="panel" id="panel">
-      <section id="p-route"><h2>How are you joining?</h2><p class="lead">Teams are exactly two engineering students from the same college.</p>
+      <section id="p-route"><h2>How are you joining?</h2>
         <div class="paths">${PATHS.map(([id, t, s]) => `<button class="path" type="button" data-path="${id}">${ICON[id]}<span class="pt"><b>${t}</b><span>${s}</span></span><i aria-hidden="true">${id === "external" ? "↗" : "→"}</i></button>`).join("")}</div></section>
       <section id="p-create" hidden></section><section id="p-join" hidden></section><section id="p-external" hidden></section><section id="p-status" hidden></section><section id="p-done" hidden></section>
     </div></div>
-    <aside class="passcol" aria-label="Your boarding pass">${passMarkup()}<p class="sidenote" id="pass-note">Your pass fills in as you type. After you submit you get a code to send to your partner.</p></aside></div>`;
+    <aside class="passcol" aria-label="Your boarding pass">${passMarkup()}</aside></div>`;
   const $ = (s, r = root) => r.querySelector(s);
   const settings = await getSettings(), state = settings.state;
 
   const pill = state === "open" ? `<span class="pill pill-open">Registrations open</span>${settings.closes_at ? `<span class="pill-note">Christ College registration closes ${esc(fmt(settings.closes_at))}</span>` : ""}`
     : state === "soon" ? `<span class="pill pill-soon">Opens ${esc(settings.opens_at ? fmt(settings.opens_at) : CONFIG.registration.opensLabel)}</span>`
     : state === "closed" ? `<span class="pill pill-closed">Christ College registration closed</span>`
-    : state === "offline" ? `<span class="pill pill-closed">Status unavailable</span><span class="pill-note">We could not reach the registration service. Refresh in a moment.</span>`
+    : state === "offline" ? `<span class="pill pill-wait">Registration status updating</span>`
     : `<span class="pill pill-soon">Opens ${esc(CONFIG.registration.opensLabel)}</span>`;
   hs.innerHTML = pill + (settings.announcement ? `<p class="announce">${esc(settings.announcement)}</p>` : "");
 
-  const soonMsg = notice("Registrations open " + (settings.opens_at ? fmt(settings.opens_at) : CONFIG.registration.opensLabel), `The team form opens on launch day. Meanwhile, read the <a href="../faq/">FAQ</a> and find your partner: teams are exactly two students from the same college.`);
+  const soonMsg = notice("Registrations open " + (settings.opens_at ? fmt(settings.opens_at) : CONFIG.registration.opensLabel), `The team form goes live on launch day. Questions before then? Write to <a href="mailto:${esc(CONFIG.contactEmail)}">${esc(CONFIG.contactEmail)}</a>.`);
   const closedMsg = notice("Christ College registration is closed", `The internal registration window has ended. If your partner already created a team you may still be able to join it with their code from <a href="#join" data-go="join">Join with a code</a>. Questions? Write to <a href="mailto:${esc(CONFIG.contactEmail)}">${esc(CONFIG.contactEmail)}</a>.`);
-  const offlineMsg = notice("We could not reach the registration service", `Please refresh the page. If this keeps happening, email <a href="mailto:${esc(CONFIG.contactEmail)}">${esc(CONFIG.contactEmail)}</a>.`);
+  const offlineMsg = notice("Registration is temporarily unavailable", `Try again in a moment. If it persists, email <a href="mailto:${esc(CONFIG.contactEmail)}">${esc(CONFIG.contactEmail)}</a>.`);
   const gated = (joining) => !(state === "open" || (state === "closed" && joining));
   const gateMsg = () => state === "closed" ? closedMsg : state === "offline" ? offlineMsg : soonMsg;
   const back = '<div class="row"><button class="btn ghost" type="button" data-back>← Back</button><span></span></div>';
@@ -314,7 +314,6 @@ export async function mountHub(root) {
   function showDone(html, passState) {
     for (const el of Object.values(sections)) el.hidden = true; sections.done.hidden = false; sections.done.innerHTML = html; stepsEl.hidden = true;
     setPass(root, passState); const h = sections.done.querySelector("h2"); h?.setAttribute("tabindex", "-1"); h?.focus({ preventScroll: true }); root.scrollIntoView({ behavior: "smooth", block: "start" });
-    root.querySelector("#pass-note").textContent = passState.stamp === "boarded" ? "Both seats are filled. See you at RiverEdge Resort on 22 January." : "Your partner needs to join with the code before the team is complete.";
   }
   function doneCreate(res, m) {
     const joinUrl = `${CONFIG.siteUrl}register/?code=${encodeURIComponent(res.code)}#join`;

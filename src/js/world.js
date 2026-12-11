@@ -83,7 +83,7 @@ export async function startWorld(profile, introDone, mobile) {
   const waterY = (z) => levelAt(z) - 3.2 + 1.1;
 
   // keep-clear zones for scatter (x, z, radius)
-  const POOL = { x: 30, z: -12 }, LODGE = { x: -16, z: -8 }, BRIDGE_Z = -6, DECK = { x: 34, z: -46 };
+  const POOL = { x: 30, z: -12 }, LODGE = { x: -16, z: -8 }, BRIDGE_Z = 4, DECK = { x: 34, z: -46 };
   const zones = [[LODGE.x, LODGE.z, 12], [POOL.x, POOL.z, 21], [DECK.x, DECK.z, 10.5], [LODGE.x - 9, LODGE.z - 12, 6], [-34, 6, 5], [-18, 20, 14]];
   const blocked = (x, z) => zones.some(([cx, cz, r]) => (x - cx) ** 2 + (z - cz) ** 2 < r * r);
   // flatten pads so buildings sit on level ground
@@ -173,24 +173,25 @@ export async function startWorld(profile, introDone, mobile) {
 
   await boot(30, "Carving the river");
   // ---- water (river, waterfall and pool share one shader) ---------------
-  const waterUniforms = { time: { value: 0 } }, RIB = { Z0: -146, STEP: 0.8, A: 136, B: 145, run: [], f: [] }; // ribbon rows A..B are replaced by the falls curtain
+  const waterUniforms = { time: { value: 0 } }, RIB = { Z0: -146, STEP: 0.8, A: 136, B: 145, run: [], f: [], ph1: [], ph2: [] }; // ribbon rows A..B are replaced by the falls curtain
   const waterMat = new THREE.ShaderMaterial({
     fog: true, side: THREE.DoubleSide,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, waterUniforms]),
-    vertexShader: `attribute float flow; varying vec2 vUv; varying float vFlow;
+    vertexShader: `attribute float flow; attribute vec2 ph; varying vec2 vUv; varying vec2 vPh; varying float vFlow;
       #include <fog_pars_vertex>
-      void main(){ vUv=uv; vFlow=flow; vec4 mvPosition=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mvPosition;
+      void main(){ vUv=uv; vPh=ph; vFlow=flow; vec4 mvPosition=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mvPosition;
       #include <fog_vertex>
       }`,
-    fragmentShader: `uniform float time; varying vec2 vUv; varying float vFlow;
+    fragmentShader: `uniform float time; varying vec2 vUv; varying vec2 vPh; varying float vFlow;
       #include <fog_pars_fragment>
       float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); } // sin-free hash: stays smooth however long the page has been open
       float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       void main(){
-        float sp=mix(.5,5.,vFlow);
-        vec2 p=vec2(vUv.x*3.5,vUv.y*mix(.35,.12,vFlow)-time*sp*.30);
+        // vPh is the pattern phase accumulated along the stream on the CPU, so the flow speed is the same constant in time
+        // everywhere and the pattern can only ever move downstream (a speed that varies along the stream shears the pattern over time and reverses it)
+        vec2 p=vec2(vUv.x*3.5,vPh.x-time*1.5);
         float a=n(p), b=n(p*vec2(2.1,1.6)+7.);
-        float st=n(vec2(vUv.x*11.,vUv.y*.10-time*sp*.45));
+        float st=n(vec2(vUv.x*11.,vPh.y-time*1.2));
         float foam=smoothstep(.62,.68,a*.6+b*.4)*.8+smoothstep(.70,.76,st)*vFlow*.9;
         vec3 deep=vec3(.16,.55,.85), light=vec3(.40,.80,.95);
         vec3 c=mix(deep,light,smoothstep(.44,.50,a));
@@ -205,17 +206,17 @@ export async function startWorld(profile, introDone, mobile) {
   { // river ribbon following the carved channel, steep over the falls
     const HALF = 4.4, STEP = RIB.STEP, Z0 = RIB.Z0, Z1 = 70, n = Math.ceil((Z1 - Z0) / STEP), ys = [];
     for (let i = 0; i <= n; i++) { const z = Z0 + i * STEP; ys.push(waterY(z) + 0.55 * Math.max(0, 1 - Math.abs(sm(FALL_Z - 3, FALL_Z + 3, z) - 0.5) * 2)); }
-    const pos = [], uv = [], flow = [], idx = []; let run = 0;
+    const pos = [], uv = [], flow = [], idx = [], phs = []; let run = 0, ph1 = 0, ph2 = 0;
     for (let i = 0; i <= n; i++) {
       const z = Z0 + i * STEP, cx = riverX(z), y = ys[i], i0 = Math.max(0, i - 3), i1 = Math.min(n, i + 3);
       const f = sm(0.15, 1.2, Math.abs(ys[i1] - ys[i0]) / ((i1 - i0) * STEP)); // slope read over a wide window so the flow value eases in at the lip instead of jumping
-      if (i > 0) run += STEP * (1 + f * 1.5);
-      RIB.run[i] = run; RIB.f[i] = f;
-      pos.push(cx - HALF, y, z, cx + HALF, y, z); uv.push(0, run, 1, run); flow.push(f, f);
+      if (i > 0) { run += STEP * (1 + f * 1.5); const dl = Math.hypot(STEP, ys[i] - ys[i - 1]); ph1 += dl * lerp(0.9, 0.3, f); ph2 += dl * lerp(0.8, 0.25, f); }
+      RIB.run[i] = run; RIB.f[i] = f; RIB.ph1[i] = ph1; RIB.ph2[i] = ph2;
+      pos.push(cx - HALF, y, z, cx + HALF, y, z); uv.push(0, run, 1, run); flow.push(f, f); phs.push(ph1, ph2, ph1, ph2);
       if (i < n && !(i >= RIB.A && i < RIB.B)) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("flow", new THREE.Float32BufferAttribute(flow, 1)); g.setIndex(idx);
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("flow", new THREE.Float32BufferAttribute(flow, 1)); const phAttr = new THREE.Float32BufferAttribute(phs, 2); g.setAttribute("ph", phAttr); RIB.phAttr = phAttr; g.setIndex(idx);
     scene.add(new THREE.Mesh(g, waterMat));
   }
 
@@ -223,14 +224,15 @@ export async function startWorld(profile, introDone, mobile) {
   let curtain;
   {
     // same material, width and flow as the river so the falls read as the river itself tipping over the edge
-    const HALFW = 4.4, COLS = 12, ROWS = 44, ZA = RIB.Z0 + RIB.A * RIB.STEP, ZB = RIB.Z0 + RIB.B * RIB.STEP, pos = [], uv = [], fl = [], idx = []; let run = RIB.run[RIB.A], pz = 0, py = 0;
+    const HALFW = 4.4, COLS = 12, ROWS = 44, ZA = RIB.Z0 + RIB.A * RIB.STEP, ZB = RIB.Z0 + RIB.B * RIB.STEP, pos = [], uv = [], fl = [], idx = [], cph = []; let run = RIB.run[RIB.A], pz = 0, py = 0, q1 = RIB.ph1[RIB.A], q2 = RIB.ph2[RIB.A];
     const bump = (z) => 0.55 * Math.max(0, 1 - Math.abs(sm(FALL_Z - 3, FALL_Z + 3, z) - 0.5) * 2); // identical lift the river ribbon uses at the lip
     for (let j = 0; j <= ROWS; j++) { const s = j / ROWS, z = lerp(ZA, ZB, s), k = (waterY(z + 0.1) - waterY(z - 0.1)) / 0.2, nl = Math.hypot(k, 1), off = 1.0 * Math.pow(Math.sin(Math.PI * s), 1.4);
       const cx = riverX(z), zz = z + (-k / nl) * off, yy = waterY(z) + bump(z) + (1 / nl) * off, f = (RIB.f[RIB.A] * (1 - s) + s) * (1 - sm(0.8, 1, s) * (1 - RIB.f[RIB.B]));
-      if (j > 0) run += Math.hypot(zz - pz, yy - py) * (1 + f * 1.5); pz = zz; py = yy;
-      for (let i = 0; i <= COLS; i++) { const u = i / COLS; pos.push(cx + (u - 0.5) * 2 * HALFW, yy, zz); uv.push(u, run); fl.push(f); } }
+      if (j > 0) { const dl = Math.hypot(zz - pz, yy - py); run += dl * (1 + f * 1.5); q1 += dl * lerp(0.9, 0.3, f); q2 += dl * lerp(0.8, 0.25, f); } pz = zz; py = yy;
+      for (let i = 0; i <= COLS; i++) { const u = i / COLS; pos.push(cx + (u - 0.5) * 2 * HALFW, yy, zz); uv.push(u, run); fl.push(f); cph.push(q1, q2); } }
+    { const d1 = q1 - RIB.ph1[RIB.B], d2 = q2 - RIB.ph2[RIB.B], arr = RIB.phAttr.array; for (let i = RIB.B; i < RIB.ph1.length; i++) { arr[i * 4] += d1; arr[i * 4 + 2] += d1; arr[i * 4 + 1] += d2; arr[i * 4 + 3] += d2; } RIB.phAttr.needsUpdate = true; } // keep the pattern continuous below the falls
     for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) { const a = j * (COLS + 1) + i, b = a + COLS + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("flow", new THREE.Float32BufferAttribute(fl, 1)); g.setIndex(idx);
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("flow", new THREE.Float32BufferAttribute(fl, 1)); g.setAttribute("ph", new THREE.Float32BufferAttribute(cph, 2)); g.setIndex(idx);
     curtain = new THREE.Mesh(g, waterMat); curtain.frustumCulled = false; scene.add(curtain);
   }
 
@@ -386,14 +388,17 @@ export async function startWorld(profile, introDone, mobile) {
     addMesh(L, LODGE.x, gy, LODGE.z);
     const cabinSets = [[-14, -4, 0.3, "#eadcb9", "#c4442a"], [-14, 6, -0.2, "#e6d4ac", "#2f7f6f"], [-9, -12, 0.1, "#f0e2c2", "#d98a2b"]];
     for (const [dx, dz, ry, w, rc] of cabinSets) { const c = [], x = LODGE.x + dx, z = LODGE.z + dz; hall(c, 0, 0, ry, { len: 5.2, span: 4.2, wallH: 2.6, roofH: 2.1, ov: 0.7, win: 1, wall: w, roof: rc, doorX: 0, shutter: "#c4442a" }); addMesh(c, x, ground(x, z), z); }
-    const fx = LODGE.x + 8, fz = LODGE.z + 11, fy = ground(fx, fz), f = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.4, 5), new THREE.MeshBasicMaterial({ color: 0xffa233 }));
+    const fx = LODGE.x + 1, fz = LODGE.z + 13.5, fy = ground(fx, fz), f = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.4, 5), new THREE.MeshBasicMaterial({ color: 0xffa233 }));
     f.position.set(fx, fy + 0.8, fz); scene.add(f);
     const lg = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 0.35, 8), toonMat({ color: 0x6b6258, flatShading: true })); lg.position.set(fx, fy + 0.15, fz); scene.add(lg);
     var fireLight = light ? null : new THREE.PointLight(0xff9a3c, 14, 16, 1.6); if (fireLight) { fireLight.position.set(fx, fy + 1.6, fz); scene.add(fireLight); } var fireMesh = f;
     const inner = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.9, 5), new THREE.MeshBasicMaterial({ color: 0xffe066 })); inner.position.y = -0.18; f.add(inner);
-    const Lf = []; for (let i = 0; i < 11; i++) { const a = (i / 11) * 6.283; Lf.push({ g: new THREE.IcosahedronGeometry(0.36, 0), m: M4(Math.cos(a) * 1.5, 0.2, Math.sin(a) * 1.5, 1, 0.8, 1, i), c: i % 2 ? "#8d887c" : "#a39e92" }); }
-    for (const a of [0.4, 2.2, 4.0, 5.4]) Lf.push({ g: new THREE.CylinderGeometry(0.3, 0.3, 2.4, 8), m: M4(Math.cos(a) * 3.3, 0.35, Math.sin(a) * 3.3, 1, 1, 1, -a, 0, Math.PI / 2), c: "#8a5e34" });
-    for (const a of [0.8, 2.6]) Lf.push({ g: new THREE.CylinderGeometry(0.12, 0.12, 1.6, 6), m: M4(0, 0.32, 0, 1, 1, 1, a, 0, Math.PI / 2), c: "#4a3320" });
+    const Lf = [], qLie = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)), lowest = (x, z, a, half) => Math.min(ground(x, z), ground(x + Math.sin(a) * half, z + Math.cos(a) * half), ground(x - Math.sin(a) * half, z - Math.cos(a) * half)) - fy;
+    for (let i = 0; i < 11; i++) { const a = (i / 11) * 6.283; Lf.push({ g: new THREE.IcosahedronGeometry(0.36, 0), m: M4(Math.cos(a) * 1.5, 0.2, Math.sin(a) * 1.5, 1, 0.8, 1, i), c: i % 2 ? "#8d887c" : "#a39e92" }); }
+    // seating logs lie along the ring, each resting on the lowest ground under it so none hover on the slope
+    for (const a of [0.4, 2.2, 4.0, 5.4]) { const dx = Math.cos(a) * 2.9, dz = Math.sin(a) * 2.9, yaw = -a, y = lowest(fx + dx, fz + dz, yaw, 1.2) + 0.3;
+      Lf.push({ g: new THREE.CylinderGeometry(0.3, 0.3, 2.4, 8), m: new THREE.Matrix4().compose(V3(dx, y, dz), new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), yaw).multiply(qLie), V3(1, 1, 1)), c: "#8a5e34" }); }
+    for (const a of [0.8, 2.6]) Lf.push({ g: new THREE.CylinderGeometry(0.12, 0.12, 1.6, 6), m: new THREE.Matrix4().compose(V3(0, 0.34, 0), new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), a).multiply(qLie), V3(1, 1, 1)), c: "#4a3320" });
     addMesh(Lf, fx, fy, fz, true, 0.05); }
 
   // bridge across the river
@@ -508,7 +513,20 @@ export async function startWorld(profile, introDone, mobile) {
     // cable pylon at the deck's west edge carrying both lines, flag on its own pole
     cyl(L, 0.5, 14, -6.2, 7, 0, "#b9b6ac"); box(L, 0.5, 0.4, 8.6, -6.2, 14, 0, "#1b2420", ARM_RY); box(L, 0.16, 0.16, 3.2, -6.2, 13.6, 0, "#5e3f24", 0);
     cyl(L, 0.1, 5, 6.4, 3.4, 4.6, "#7a5230", 6); L.push({ g: new THREE.ConeGeometry(0.9, 1.6, 3), m: M4(7.3, 5.4, 4.6, 1, 1, 0.1, 0, -Math.PI / 2), c: "#c6f04e" });
-    addMesh(L, DECK.x, gy, DECK.z); }
+    addMesh(L, DECK.x, gy, DECK.z);
+    // poster on the stage back wall: event name, prize pool and dates
+    { const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 680; const c = cv.getContext("2d"), F = "Outfit, system-ui, sans-serif";
+      c.fillStyle = "#12493c"; c.fillRect(0, 0, 1024, 680); c.fillStyle = "#0b3027"; c.fillRect(0, 440, 1024, 240);
+      c.fillStyle = "#c6f04e"; c.fillRect(0, 0, 1024, 18); c.fillRect(0, 662, 1024, 18);
+      c.textAlign = "center"; c.fillStyle = "#c6f04e"; c.font = `800 44px ${F}`; c.fillText("DATARA ’27 PRESENTS", 512, 92);
+      c.fillStyle = "#fbf5e7"; c.font = `900 168px ${F}`; c.fillText("HACKnSKY", 512, 262);
+      c.fillStyle = "#fbf5e7"; c.font = `600 40px ${F}`; c.fillText("National-level overnight hackathon", 512, 332);
+      c.fillStyle = "#c6f04e"; c.beginPath(); c.roundRect(212, 372, 600, 130, 26); c.fill();
+      c.fillStyle = "#06261f"; c.font = `900 84px ${F}`; c.fillText("₹50,000", 512, 456); c.font = `800 30px ${F}`; c.fillText("PRIZE POOL", 512, 492);
+      c.fillStyle = "#fbf5e7"; c.font = `800 44px ${F}`; c.fillText("22–23 JANUARY 2027", 512, 576); c.fillStyle = "#b6d9c9"; c.font = `600 32px ${F}`; c.fillText("Athirapilly  →  Chalakudy", 512, 624);
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(4.7, 3.12), new THREE.MeshBasicMaterial({ map: tex, fog: false })); m.position.set(DECK.x - 1.6, gy + 3.0, DECK.z + 1.85); scene.add(m);
+      const fr = []; box(fr, 4.95, 0.14, 0.12, 0, 1.63, 0, "#5e3f24"); box(fr, 4.95, 0.14, 0.12, 0, -1.63, 0, "#5e3f24"); box(fr, 0.14, 3.4, 0.12, -2.4, 0, 0, "#5e3f24"); box(fr, 0.14, 3.4, 0.12, 2.4, 0, 0, "#5e3f24"); addMesh(fr, DECK.x - 1.6, gy + 3.0, DECK.z + 1.88, true, 0.04); } }
 
   function makeCabin() {
     const L = [], GL = [], INK = "#12201b", CREAM = "#eadcb9", LIME = "#c6f04e", RED = "#c4442a", WOODC = "#8a5e34", STEEL = "#9aa3a0";
@@ -583,7 +601,7 @@ export async function startWorld(profile, introDone, mobile) {
 
   // ---- track totems (the "Tracks" chapter) ----------------------------------
   const PLAZA = { x: -18, z: 20 };
-  const TOT = TRACKS.map((t, i) => { const u = [-1, -1 / 3, 1 / 3, 1][i], x = PLAZA.x + u * 9, z = PLAZA.z + 2.2 * u * u; return { x, z, y: ground(x, z), col: t.col }; });
+  const TOT = TRACKS.map((t, i) => { const u = TRACKS.length > 1 ? -1 + (2 * i) / (TRACKS.length - 1) : 0, x = PLAZA.x + u * 10, z = PLAZA.z + 2.2 * u * u; return { x, z, y: ground(x, z), col: t.col }; });
   const totems = TOT.map((t, i) => {
     const L = []; box(L, 3.2, 0.7, 3.2, 0, 0.1, 0, "#a39d90"); box(L, 1.2, 3.6, 1.2, 0, 2.5, 0, "#6b4a2b"); box(L, 1.6, 0.5, 1.6, 0, 3.9, 0, t.col); box(L, 1.8, 0.3, 1.8, 0, 4.45, 0, "#a39d90");
     for (const s of [-1, 1]) box(L, 0.2, 1.6, 0.2, 0.9 * s, 1.5, 0.9, "#5a3d24");
@@ -592,18 +610,22 @@ export async function startWorld(profile, introDone, mobile) {
     const E = [], rotors = [], crystal = new THREE.Group(); crystal.position.y = 6.2;
     const ic = (r, x, y, z, c, d = 1, sx = 1, sy = 1, sz = 1) => E.push({ g: new THREE.IcosahedronGeometry(r, d), m: M4(x, y, z, sx, sy, sz), c });
     const cone = (r, h, seg, x, y, z, c) => E.push({ g: new THREE.ConeGeometry(r, h, seg), m: M4(x, y, z), c });
-    if (i === 0) { // SKY: a survey drone with a camera pod and spinning rotors
+    if (i === 0) { // AI & DATA: a core node linked to three data nodes on an orbit ring
+      ic(0.62, 0, 0, 0, t.col, 2); ic(0.26, 1.15, 0.5, 0, "#e8f7ff"); ic(0.26, -1.0, 0.7, 0.3, "#9fdcff"); ic(0.26, 0.2, -0.95, 0.8, "#e8f7ff");
+      for (const [x, y, z, rz] of [[0.58, 0.25, 0, -1.15], [-0.5, 0.35, 0, 1.0]]) E.push({ g: new THREE.CylinderGeometry(0.05, 0.05, 1.2, 6), m: M4(x, y, z, 1, 1, 1, 0, rz), c: "#2b4a5c" });
+      E.push({ g: new THREE.TorusGeometry(1.45, 0.07, 6, 28), m: M4(0, 0, 0, 1, 1, 1, 0, 0, Math.PI / 2.4), c: "#8fd0e0" });
+    } else if (i === 1) { // CANOPY: a round-crowned tree and a little bird
+      E.push({ g: new THREE.CylinderGeometry(0.16, 0.26, 1.2, 7), m: M4(0, -0.5, 0), c: "#6b4a2b" }); ic(0.85, 0, 0.55, 0, "#3fae5f", 1); ic(0.55, 0.62, 0.2, 0.2, "#4bd17a"); ic(0.5, -0.6, 0.25, -0.2, "#35a057"); ic(0.4, 0.1, 1.15, 0.2, "#6fe08e");
+      ic(0.16, 1.15, 1.1, 0, "#ff9a3c", 0, 1.5, 1, 1); E.push({ g: new THREE.ConeGeometry(0.07, 0.3, 4), m: M4(1.4, 1.1, 0, 1, 1, 1, 0, -Math.PI / 2), c: "#ffd24a" });
+    } else if (i === 2) { // HEALTHCARE: a white cross on a heart-coloured plate with a pulse ring
+      box(E, 0.62, 1.9, 0.5, 0, 0.1, 0, "#ffffff"); box(E, 1.9, 0.62, 0.5, 0, 0.1, 0, "#ffffff"); box(E, 0.5, 1.7, 0.56, 0, 0.1, 0, t.col); box(E, 1.7, 0.5, 0.56, 0, 0.1, 0, t.col);
+      for (const [r, y, c] of [[1.35, -0.95, "#ffe0e0"], [1.85, -1.05, "#ffb3b3"]]) E.push({ g: new THREE.TorusGeometry(r, 0.1, 6, 22), m: M4(0, y, 0, 1, 1, 1, 0, 0, Math.PI / 2), c });
+    } else if (i === 3) { // SMART SYSTEMS: a survey drone with a camera pod and spinning rotors
       box(E, 1.1, 0.34, 1.1, 0, 0, 0, "#2b3a44"); box(E, 0.8, 0.12, 0.8, 0, 0.22, 0, t.col); ic(0.3, 0, -0.3, 0.2, "#1b2420"); ic(0.14, 0, -0.34, 0.42, "#8fd0e0");
       for (const a of [Math.PI / 4, -Math.PI / 4]) E.push({ g: new THREE.BoxGeometry(2.9, 0.1, 0.16), m: M4(0, 0.05, 0, 1, 1, 1, a), c: "#3d4a46" });
       for (const [px, pz] of [[1.02, 1.02], [-1.02, 1.02], [1.02, -1.02], [-1.02, -1.02]]) { E.push({ g: new THREE.CylinderGeometry(0.2, 0.2, 0.26, 8), m: M4(px, 0.1, pz), c: "#1b2420" }); rotors.push([px, pz]); }
       for (const s of [-1, 1]) box(E, 0.08, 0.4, 0.08, 0.4 * s, -0.4, -0.25, "#3d4a46");
-    } else if (i === 1) { // CANOPY: a round-crowned tree and a little bird
-      E.push({ g: new THREE.CylinderGeometry(0.16, 0.26, 1.2, 7), m: M4(0, -0.5, 0), c: "#6b4a2b" }); ic(0.85, 0, 0.55, 0, "#3fae5f", 1); ic(0.55, 0.62, 0.2, 0.2, "#4bd17a"); ic(0.5, -0.6, 0.25, -0.2, "#35a057"); ic(0.4, 0.1, 1.15, 0.2, "#6fe08e");
-      ic(0.16, 1.15, 1.1, 0, "#ff9a3c", 0, 1.5, 1, 1); E.push({ g: new THREE.ConeGeometry(0.07, 0.3, 4), m: M4(1.4, 1.1, 0, 1, 1, 1, 0, -Math.PI / 2), c: "#ffd24a" });
-    } else if (i === 2) { // RIVER: a water drop riding two ripple rings
-      ic(0.78, 0, -0.1, 0, t.col, 2); cone(0.66, 1.3, 14, 0, 0.95, 0, t.col); ic(0.2, -0.28, 0.1, 0.5, "#e8fbff", 1, 0.6, 1.2, 0.6);
-      for (const [r, y, c] of [[1.25, -0.85, "#e8fbff"], [1.75, -1.0, "#9be8ee"]]) E.push({ g: new THREE.TorusGeometry(r, 0.11, 6, 22), m: M4(0, y, 0, 1, 1, 1, 0, 0, Math.PI / 2), c });
-    } else { // SUMMIT: two snowy peaks with a lime flag
+    } else { // OPEN INNOVATION: two snowy peaks with a lime flag
       cone(1.25, 2.2, 6, 0, 0.1, 0, "#7f8d98"); cone(0.55, 0.9, 6, 0, 0.88, 0, "#ffffff"); cone(0.85, 1.4, 6, 1.05, -0.3, 0.35, "#95a2ad"); cone(0.4, 0.6, 6, 1.05, 0.18, 0.35, "#ffffff");
       E.push({ g: new THREE.CylinderGeometry(0.05, 0.05, 1.2, 6), m: M4(0, 1.95, 0), c: "#5e3f24" }); box(E, 0.7, 0.4, 0.06, 0.38, 2.3, 0, "#c6f04e");
     }
@@ -626,20 +648,20 @@ export async function startWorld(profile, introDone, mobile) {
   const head = { font: "black", ls: -0.02, c0: WARM, c1: PALE, unit: "char", outline: 0.075 };
   const T0 = [0.03, 0.2, 0.03], T1 = [0.03, -0.2, -0.03];
   // landscape block + portrait block per beat: portrait always sits at the top, so the HUD pill at the bottom stays clear
-  const place = (P, st, d, land, port, tilt = T0) => ({ stage: st, d, tilt, ...(P ? { nx: -0.88, ny: 0.7, anchor: "top", maxW: 0.88, ...port } : { nx: -0.88, ny: 0.1, anchor: "center", maxW: 0.42, ...land }) });
+  const place = (P, st, d, land, port, tilt = T0) => ({ stage: st, d, tilt, ...(P ? { nx: -0.8, ny: 0.7, anchor: "top", maxW: 0.76, ...port } : { nx: -0.88, ny: 0.1, anchor: "center", maxW: 0.42, ...land }) });
   const getSpecs = (P) => ({
     hero: { ...place(P, 0, 15, { ny: 0.08, size: 0.14, maxW: 0.5 }, { size: 0.07 }), lines: [
-      { ...eyebrow, t: "ATHIRAPILLY · CHALAKUDY", rel: 0.24, gap: 0.06, delay: 0 },
+      { ...eyebrow, t: "DATARA ’27 PRESENTS", rel: 0.24, gap: 0.06, delay: 0 },
       { ...head, t: "HACKnSKY", rel: 1, lh: 1.0, gap: 0.1, delay: 0.15 },
-      { ...eyebrow, t: "22–23 JANUARY 2027", rel: 0.18, unit: "char", ls: 0.2, delay: 0.75 }] },
+      { ...eyebrow, t: "NATIONAL-LEVEL HACKATHON", rel: 0.18, unit: "char", ls: 0.2, delay: 0.75 }] },
     dest: { ...place(P, 1.0, 11, { size: 0.085, maxW: 0.4 }, { size: 0.055 }), lines: [
       { ...label, t: "DAY 1", rel: 0.26, gap: 0.1, delay: 0 },
       { ...head, t: "RiverEdge", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "Resort.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.5 },
       { ...body, t: "Athirapilly. The overnight build.", rel: 0.3, lh: 1.3, delay: 0.95 }] },
-    "cable-a": { stage: 2.0, follow: true, nx: -0.88, ny: P ? 0.7 : -0.9, anchor: P ? "top" : "bottom", size: P ? 0.055 : 0.074, maxW: P ? 0.88 : 0.42, tilt: [0.03, 0.2, -0.03], lines: [
+    "cable-a": { stage: 2.0, follow: true, nx: P ? -0.8 : -0.88, ny: P ? 0.7 : -0.9, anchor: P ? "top" : "bottom", size: P ? 0.055 : 0.074, maxW: P ? 0.76 : 0.42, tilt: [0.03, 0.2, -0.03], lines: [
       { ...label, t: "DAY 2", rel: 0.26, gap: 0.12, delay: 0 },
       { ...head, t: "Sky Storm,", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "Chalakudy.", rel: 1, lh: 1.0, delay: 0.5 }] },
-    "cable-b": { stage: 2.0, follow: true, nx: -0.88, ny: P ? 0.7 : -0.9, anchor: P ? "top" : "bottom", size: P ? 0.055 : 0.074, maxW: P ? 0.88 : 0.42, tilt: [0.03, 0.2, -0.03], lines: [
+    "cable-b": { stage: 2.0, follow: true, nx: P ? -0.8 : -0.88, ny: P ? 0.7 : -0.9, anchor: P ? "top" : "bottom", size: P ? 0.055 : 0.074, maxW: P ? 0.76 : 0.42, tilt: [0.03, 0.2, -0.03], lines: [
       { ...label, t: "DAY 2 · THE FINAL", rel: 0.26, gap: 0.14, delay: 0 },
       { ...head, t: "Finals at", rel: 1, lh: 1.0, delay: 0.14 }, { ...head, t: "Sky Storm.", rel: 1, lh: 1.0, gap: 0.16, delay: 0.5 },
       { ...label, t: "TOP 10 TEAMS", rel: 0.15, ls: 0.1, delay: 0.95 }] },
@@ -649,15 +671,15 @@ export async function startWorld(profile, introDone, mobile) {
       { ...label, t: "2 DAYS  ·  2 VENUES", rel: 0.17, ls: 0.14, delay: 1.0 }] },
     trk: { ...place(P, 4, 12, { ny: -0.88, anchor: "bottom", size: 0.06, maxW: 0.4 }, { ny: 0.8, size: 0.045 }), lines: [
       { ...label, t: "TRACKS", rel: 0.26, gap: 0.1, delay: 0 },
-      { ...head, t: "Four tracks.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "Pick one.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.4 },
-      { ...body, t: "Tap a totem to open it.", rel: 0.3, lh: 1.3, delay: 0.85 }] },
+      { ...head, t: "Five tracks.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "Pick one.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.4 },
+      { ...body, t: "Final problem statements drop 20 January.", rel: 0.3, lh: 1.3, delay: 0.85 }] },
     ...Object.fromEntries(TRACKS.map((t, i) => ["tot" + i, { stage: 4, at: () => V3(TOT[i].x, TOT[i].y + 8.6, TOT[i].z), anchor: "center", size: P ? 0.036 : 0.04, maxW: P ? 0.2 : 0.1, tilt: [0, 0, 0], lines: [
-      { ...head, t: t.k.toUpperCase(), rel: 1, lh: 1.0, c0: "#ffffff", c1: t.col, delay: 0.3 + i * 0.18 },
+      { ...head, t: t.short, rel: 1, lh: 1.0, c0: "#ffffff", c1: t.col, delay: 0.3 + i * 0.18 },
       { ...label, t: "TAP TO OPEN", rel: 0.24, ls: 0.12, lh: 1.5, delay: 0.6 + i * 0.18 }] }])),
     play: { ...place(P, 5, 12, { size: 0.075 }, { size: 0.055 }), lines: [
       { ...label, t: "THE BUILD", rel: 0.26, gap: 0.1, delay: 0 },
       { ...head, t: "Two checkpoints.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "Overnight.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.5 },
-      { ...body, t: "Mentors, food and beds provided.", rel: 0.3, lh: 1.3, delay: 0.95 }] },
+      { ...body, t: "Mentors, meals and stay included.", rel: 0.3, lh: 1.3, delay: 0.95 }] },
     route: { ...place(P, 6, 12, { size: 0.08 }, { size: 0.055 }), lines: [
       { ...label, t: "TIMELINE", rel: 0.26, gap: 0.1, delay: 0 },
       { ...head, t: "From signup", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "to the final.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.4 },
@@ -666,10 +688,10 @@ export async function startWorld(profile, introDone, mobile) {
       { ...label, t: "PRIZES", rel: 0.26, gap: 0.1, delay: 0 },
       { ...head, t: "Ten finalists.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "₹50,000 pool.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.5 },
       { ...body, t: "Certificates for everyone.", rel: 0.3, lh: 1.3, delay: 0.95 }] },
-    reg: { ...place(P, 8, 16, { size: 0.09, maxW: 0.46 }, { size: 0.05, nx: -0.76, ny: 0.6, maxW: 0.74 }, P ? [0, 0, 0] : T0), lines: [
+    reg: { ...place(P, 8, 16, { size: 0.09, maxW: 0.46 }, { size: 0.05, nx: -0.8, ny: 0.6, maxW: 0.76 }, P ? [0, 0, 0] : T0), lines: [
       { ...label, t: "REGISTER", rel: 0.26, gap: 0.1, delay: 0 },
-      { ...head, t: "Register", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "your team.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.4 },
-      { ...body, t: "Create a team. Share the code.", rel: 0.3, lh: 1.3, delay: 0.85 }] },
+      { ...head, t: "Claim your", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "place.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.4 },
+      { ...body, t: "20 teams. Applications open 14 December.", rel: 0.3, lh: 1.3, delay: 0.85 }] },
   });
   const caps = {}; // beat id -> "out" | "in" | "gone"
   const OCCLUDE = true, ENTER = 0.8, EXIT = 0.42, QGEO = new THREE.PlaneGeometry(1, 1);
@@ -790,12 +812,50 @@ export async function startWorld(profile, introDone, mobile) {
     }
   }
 
+  // ---- end-of-page signpost: Register, Schedule and FAQ as three timber signs on one mast, tappable in the valley ----
+  const GATE = [
+    { t: "REGISTER", s: "Teams of two · free to enter", href: "register/", main: true },
+    { t: "SCHEDULE", s: "Two days, two venues", href: "schedule/" },
+    { t: "FAQ", s: "Answers before you apply", href: "faq/" },
+  ];
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const gate = new THREE.Group(), gateHits = [], gateSigns = []; gate.visible = false; gate.scale.setScalar(0.001); scene.add(gate);
+  const mast = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), toonMat({ color: 0x6b4a2b })); shadowed(mast, true, false); addOutline(mast, 0.05); gate.add(mast);
+  const finial = new THREE.Mesh(new THREE.IcosahedronGeometry(0.9, 1), toonMat({ color: 0xc6f04e })); addOutline(finial, 0.06); gate.add(finial);
+  GATE.forEach((g, i) => {
+    const cv = document.createElement("canvas"); cv.width = 960; cv.height = 340; const c = cv.getContext("2d"), F = "Outfit, system-ui, sans-serif";
+    c.fillStyle = g.main ? "#c6f04e" : "#fbf0d6"; c.fillRect(0, 0, 960, 340);
+    c.fillStyle = g.main ? "rgba(6,38,31,.10)" : "rgba(11,59,48,.08)"; for (let k = 0; k < 6; k++) c.fillRect(0, 28 + k * 56, 960, 3); // plank lines
+    c.textBaseline = "alphabetic"; c.textAlign = "left"; c.fillStyle = "#082b23"; c.font = `900 124px ${F}`; c.fillText(g.t, 56, 186);
+    c.font = `600 44px ${F}`; c.globalAlpha = 0.8; c.fillText(g.s, 60, 262); c.globalAlpha = 1;
+    c.fillStyle = "#082b23"; c.beginPath(); c.arc(858, 170, 52, 0, 6.283); c.fill(); c.strokeStyle = g.main ? "#c6f04e" : "#fbf0d6"; c.lineWidth = 13; c.lineCap = "round"; c.lineJoin = "round";
+    c.beginPath(); c.moveTo(834, 170); c.lineTo(880, 170); c.moveTo(860, 148); c.lineTo(881, 170); c.lineTo(860, 192); c.stroke();
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const sg = new THREE.Group(), W = 16, H = W * 340 / 960;
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(W + 1.1, H + 1.1, 0.7), toonMat({ color: g.main ? 0x4a2f1a : 0x5e3f24 })); shadowed(frame, true, false); addOutline(frame, 0.06);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: tex, fog: false, toneMapped: false })); face.position.z = 0.37;
+    const hit = new THREE.Mesh(new THREE.PlaneGeometry(W + 1.4, H + 1.4), new THREE.MeshBasicMaterial({ visible: false })); hit.position.z = 0.4; hit.userData.href = g.href; hit.userData.i = i;
+    sg.add(frame, face, hit); gate.add(sg); gateHits.push(hit); gateSigns.push({ sg, W, H, s: 1 });
+  });
+  let gateHover = -1;
+  function layoutGate() { // called on resize: one mast on the right in landscape, centred in portrait, always inside the frame
+    const asp = Math.max(0.3, innerWidth / innerHeight), p = pose(LAST, portrait), fwd = p.tgt.clone().sub(p.pos).normalize(), right = V3(0, 0, 0).crossVectors(fwd, V3(0, 1, 0)).normalize();
+    const D = 38, halfH = D * Math.tan(THREE.MathUtils.degToRad(p.fov / 2)), halfW = halfH * asp, nx = portrait ? 0 : 0.46;
+    const P0 = p.pos.clone().addScaledVector(fwd, D).addScaledVector(right, nx * halfW);
+    const signW = portrait ? 1.5 * halfW : 0.56 * halfW, k = signW / 16, ys = portrait ? [-0.02, -0.36, -0.7] : [0.5, 0.02, -0.46];
+    const gy = ground(P0.x, P0.z); gate.position.set(P0.x, gy, P0.z); gate.rotation.y = Math.atan2(p.pos.x - P0.x, p.pos.z - P0.z);
+    gateSigns.forEach((o, i) => { o.k = k; o.y = P0.y - gy + ys[i] * halfH; o.sg.position.set(0, o.y, 0.9); o.sg.scale.setScalar(k * o.s); });
+    const top = o => o.y + o.H * k / 2; const topY = Math.max(...gateSigns.map(top)) + 2.2 * k;
+    mast.scale.set(1.1 * k, topY + 3, 1.1 * k); mast.position.set(0, (topY - 3) / 2, 0); finial.scale.setScalar(k); finial.position.set(0, topY + 0.6 * k, 0);
+  }
+  function pickGate(e) { if (!gate.visible || stage < LAST - 0.15 || !Game.started) return -1; ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(gateHits, false); return h.length ? h[0].object.userData.i : -1; }
+
   // ---- totem focus: tap a totem -> camera glides in and a floating 3D detail card opens beside it ----
   let focus = -1, fk = 0, fz = 0, hoverK = -1, closeTimer;
   const focusCenter = new THREE.Vector3(), focusGoal = new THREE.Vector3();
-  const hitMeshes = totems.map((x) => x.hit), ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const hitMeshes = totems.map((x) => x.hit);
   const trkbar = $("#tcard"), pickBtn = $("#pick"), backBtn = $("#back");
-  const syncPick = () => { pickBtn.innerHTML = Game.squad === fk ? "Squad locked ✓" : "Pick " + TRACKS[fk].k + ' <span aria-hidden="true">→</span>'; };
+  const syncPick = () => { pickBtn.innerHTML = Game.squad === fk ? "Track selected ✓" : "Pick " + TRACKS[fk].k + ' <span aria-hidden="true">→</span>'; };
   function openFocus(k) {
     clearTimeout(closeTimer); const tt = TOT[k]; focusGoal.set(tt.x, tt.y + 5, tt.z);
     if (fz < 0.002 || reduced) focusCenter.copy(focusGoal);
@@ -803,18 +863,19 @@ export async function startWorld(profile, introDone, mobile) {
     focus = fk = k; const tr = TRACKS[k], q = (s) => trkbar.querySelector(s); trkbar.style.setProperty("--c", tr.col); q(".tc-pill").textContent = "Track 0" + (k + 1); q(".tc-name").textContent = tr.k; q(".tc-tag").textContent = tr.tag; q(".tc-ask").textContent = tr.ask;
     q(".tc-ico").innerHTML = tr.ico; q(".tc-ideas").innerHTML = tr.ideas.map((s) => "<li>" + s + "</li>").join(""); q(".tc-body").scrollTop = 0; syncPick(); trkbar.classList.add("on"); document.body.style.cursor = ""; }
   function closeFocus() { clearTimeout(closeTimer); if (focus < 0) return; focus = -1; trkbar.classList.remove("on"); }
-  function pickTotem(e) { if (curCh !== 4 || !Game.started || Game.sheetOpen) return -1; ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(hitMeshes, false); return h.length ? h[0].object.userData.k : -1; }
-  addEventListener("click", (e) => { if (e.target.closest("button,a,header,#sheet,#tcard,input,select")) return; const k = pickTotem(e); if (k >= 0 && k !== focus) openFocus(k); else if (focus >= 0) closeFocus(); });
-  addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; const k = focus < 0 ? pickTotem(e) : -1; if (k !== hoverK) { hoverK = k; document.body.style.cursor = k >= 0 ? "pointer" : ""; } }, { passive: true });
+  function pickTotem(e) { if (curCh !== 4 || !Game.started) return -1; ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(hitMeshes, false); return h.length ? h[0].object.userData.k : -1; }
+  addEventListener("click", (e) => { if (e.target.closest("button,a,header,#tcard,input,select")) return; const gi = pickGate(e); if (gi >= 0) { const q = GATE[gi].main && Game.squad >= 0 ? "?track=" + encodeURIComponent(TRACKS[Game.squad].k) : ""; location.assign(GATE[gi].href + q); return; } const k = pickTotem(e); if (k >= 0 && k !== focus) openFocus(k); else if (focus >= 0) closeFocus(); });
+  addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; const k = focus < 0 ? pickTotem(e) : -1, gi = pickGate(e); if (k !== hoverK || gi !== gateHover) { hoverK = k; gateHover = gi; document.body.style.cursor = k >= 0 || gi >= 0 ? "pointer" : ""; } }, { passive: true });
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeFocus(); });
   backBtn.onclick = closeFocus; pickBtn.onclick = () => { if (Game.squad !== fk) { setSquad(fk); syncPick(); closeTimer = setTimeout(closeFocus, 900); } else closeFocus(); };
   $("#next-track").onclick = () => openFocus((fk + 1) % TRACKS.length);
   Game.onSquad.push(() => { if (focus >= 0) syncPick(); });
 
   // ---- scroll -> stage, beats, HUD ---------------------------------------------
+  const TRK_IDS = ["trk", ...TRACKS.map((t, i) => "tot" + i)];
   const chEls = CH.map((c) => document.getElementById(c.id));
   const secTop = (el) => el.getBoundingClientRect().top + scrollY;
-  const links = $$("#links a"), railBtns = $$("#rail button"), hud = $("#hud"), brief = $("#brief"), objt = $("#objt"), cn = $("#cn");
+  const links = $$("#links a"), railBtns = $$("#rail button"), hud = $("#hud"), cn = $("#cn");
   let T = [], Hh = [], stage = 0, smooth = 0, vh = innerHeight, heroReady = false, curCh = -1;
   const measure = () => { vh = innerHeight; T = chEls.map(secTop); Hh = chEls.map((e) => Math.max(1, e.offsetHeight)); };
   const chapterAt = (sy, off = 0.5) => { let i = 0; for (let k = 0; k < T.length; k++) if (T[k] <= sy + off) i = k; return i; };
@@ -826,17 +887,15 @@ export async function startWorld(profile, introDone, mobile) {
   function updateBeats(sy) {
     caps.hero = !heroReady ? "out" : sy < vh * 0.16 ? "in" : "gone";
     beat("dest", 1, -0.15, 0.5, sy); beat("cable-a", 2, -0.05, 0.46, sy); beat("cable-b", 2, 0.5, 0.85, sy); beat("exp", 3, -0.15, 0.5, sy);
-    for (const id of ["trk", "tot0", "tot1", "tot2", "tot3"]) beat(id, 4, -0.15, 0.55, sy);
+    for (const id of TRK_IDS) beat(id, 4, -0.15, 0.55, sy);
     beat("play", 5, -0.15, 0.5, sy); beat("route", 6, -0.15, 0.5, sy); beat("awards", 7, -0.15, 0.5, sy); beat("reg", 8, -0.3, 9, sy);
-    if (focus >= 0) { for (const id of ["trk", "tot0", "tot1", "tot2", "tot3"]) caps[id] = "out"; if (chapterAt(sy, vh * 0.35) !== 4) closeFocus(); }
+    if (focus >= 0) { for (const id of TRK_IDS) caps[id] = "out"; if (chapterAt(sy, vh * 0.35) !== 4) closeFocus(); }
     const hudOn = Game.started && sy > vh * 0.16; hud.classList.toggle("on", hudOn); document.body.classList.toggle("scrolled", sy > vh * 0.16);
     const cur = chapterAt(sy, vh * 0.35), c = CH[cur];
     if (cur !== curCh) {
-      curCh = cur; ensureCaptions(cur); objt.textContent = c.obj; cn.textContent = pad(cur + 1);
+      curCh = cur; ensureCaptions(cur); cn.textContent = pad(cur + 1);
       railBtns.forEach((b, i) => b.classList.toggle("on", i === cur)); links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + c.id));
-      if (c.sheet) { brief.dataset.sheet = c.sheet; brief.className = cur === LAST ? "btn" : "btn btn-ghost"; brief.innerHTML = cur === LAST ? 'Register <span aria-hidden="true">→</span>' : 'Briefing <span aria-hidden="true">+</span>'; }
     }
-    const u = (sy - T[cur]) / Hh[cur]; brief.classList.toggle("on", hudOn && focus < 0 && !!c.sheet && (cur === 2 || cur === LAST || u < 0.62));
   }
 
   // ---- resize --------------------------------------------------------------
@@ -853,7 +912,7 @@ export async function startWorld(profile, introDone, mobile) {
     const w = innerWidth, h = innerHeight; if (rW && w === rW && (h === rH || ((light || coarse) && Math.abs(h - rH) < rH * 0.22))) return; rW = w; rH = h;
     applyBuffer();
     portrait = w / h < 0.9; aspect = Math.round((w / h) * 20) / 20 || 1;
-    camera.aspect = w / h; camera.fov = portrait ? 58 : 45; camera.updateProjectionMatrix(); measure();
+    camera.aspect = w / h; camera.fov = portrait ? 58 : 45; camera.updateProjectionMatrix(); measure(); layoutGate();
     const key = portrait + "|" + aspect; if (fam && key !== capKey) { capKey = key; buildCaptions(); }
   }
   let rzT; addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(resize, 120); });
@@ -912,6 +971,8 @@ export async function startWorld(profile, introDone, mobile) {
     // cabins: A is the one the camera follows; B passes it going the other way
     const u = cabU; placeCabin(cabinA, u, reduced ? 0 : time, 0, -3.2); placeCabin(cabinB, 1 - u, reduced ? 0 : time, 2, 3.2);
     waterUniforms.time.value = reduced ? 0 : time;
+    { const grow = sm(7.3, 7.95, stage); gate.visible = grow > 0.002; if (gate.visible) { gate.scale.setScalar(Math.max(0.001, grow));
+      gateSigns.forEach((o, i) => { const want = gateHover === i ? 1.05 : 1; o.s += (want - o.s) * (1 - Math.exp(-dt * 10)); o.sg.scale.setScalar(o.k * o.s); o.sg.rotation.z = reduced ? 0 : Math.sin(time * 0.9 + i * 1.7) * 0.012; }); } }
     for (const t of totems) { const sel = Game.squad === t.k, up = sel ? 1.35 : (hoverK === t.k || focus === t.k) ? 1.2 : 1; t.s += (up - t.s) * (1 - Math.exp(-dt * 6)); t.crystal.scale.setScalar(t.s);
       if (!reduced) { t.crystal.rotation.y = time * (focus === t.k ? 3 : 1.2) + t.k; t.crystal.position.y = 6.2 + Math.sin(time * 1.6 + t.k) * 0.25; for (const r of t.rotorMeshes) r.rotation.y = time * 40; }
       t.beam.visible = sel; if (sel) t.beam.material.opacity = 0.2 + 0.07 * Math.sin(time * 3); }
@@ -958,6 +1019,7 @@ export async function startWorld(profile, introDone, mobile) {
     const reveal = (o) => { hidden.push([o, o.visible]); o.visible = true; };
     for (const cap of Object.values(captions)) for (const ln of cap.lines) { reveal(ln.lg); for (const un of ln.units) reveal(un.g); }
     for (const t of totems) reveal(t.beam);
+    reveal(gate);
     camera.position.set(8, 17, 46); camera.lookAt(-2, 11, -16); camera.updateMatrixWorld();
     try { if (renderer.compileAsync && renderer.extensions.has("KHR_parallel_shader_compile")) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch (e) { console.warn("compile warm-up:", e); }
     show(86, "Uploading the valley");

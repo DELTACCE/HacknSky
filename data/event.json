@@ -1,17 +1,63 @@
 {
   "name": "HACKnSKY",
+  "tagline": "An overnight destination hackathon with a signature cable-car final.",
+  "about": "HACKnSKY is a destination-based hackathon under DATARA ’27, organised by DELTA, Department of Computer Science and Engineering (Data Science), Christ College of Engineering (Autonomous), Irinjalakuda. It pairs an overnight build with a cable-car final, and takes technology, creativity and collaboration beyond the classroom.",
   "organiser": "DELTA, the Data Oriented Thinkers’ Association",
   "fest": "DATARA ’27",
   "institution": "Department of Computer Science and Engineering (Data Science), Christ College of Engineering (Autonomous), Irinjalakuda, Thrissur",
-  "siteUrl": "https://hacknsky.vercel.app/",
+  "siteUrl": "https://www.hacknsky.in/",
   "dates": { "label": "22–23 January 2027", "short": "22–23 Jan 2027", "start": "2027-01-22", "end": "2027-01-23" },
   "venues": [
-    { "name": "RiverEdge Resort, Athirapilly", "role": "Venue Partner", "day": "Day 1", "text": "Arrival, the overnight build, mentoring, two checkpoints and finalist selection." },
-    { "name": "Sky Storm, Chalakudy", "role": "Adventure Partner", "day": "Day 2", "text": "Cable-car phase, final submission, presentations, jury evaluation and results." }
+    { "name": "RiverEdge Resort, Athirapilly", "role": "Venue Partner", "day": "Day 1", "motto": "Build", "text": "Arrival, overnight hacking, mentoring, development and two checkpoint evaluations." },
+    { "name": "Sky Storm, Chalakudy", "role": "Adventure Partner", "day": "Day 2", "motto": "Rise. Reach beyond.", "text": "The top ten teams ride the cable car for the final phase, then present to the jury. Winners are announced at the venue." }
   ],
-  "contact": { "name": "Tharun Krishna C U", "role": "Chairperson, DELTA CCE", "email": "delta@cce.edu.in", "phone": "+91 97785 85423", "website": "https://deltacce.vercel.app" },
+  "contact": {
+    "email": "delta@cce.edu.in",
+    "website": "https://deltacce.vercel.app",
+    "faculty": { "name": "Ms. Noufala T S", "role": "Faculty Coordinator", "phone": "+91 81294 03042" },
+    "students": [
+      { "name": "Tharun Krishna C U", "role": "Student Coordinator", "phone": "+91 97785 85423" },
+      { "name": "George J K", "role": "Student Coordinator", "phone": "+91 94005 20933" },
+      { "name": "Anoop Danimon", "role": "Student Coordinator", "phone": "+91 62350 95205" },
+      { "name": "Alan Jaison", "role": "Student Coordinator", "phone": "+91 99957 39890" }
+    ]
+  },
   "registration": { "opens": "14 December 2026", "internalCloses": "2 January 2027", "externalCloses": "10 January 2027" },
   "format": { "teamSize": 2, "teams": 20, "participants": 40, "internalTeams": 5, "externalTeams": 15, "internalShortlist": 10, "finalists": 10, "prizePool": "₹50,000" },
+  "eligibility": "Open to engineering students. Each team has two members from the same institution.",
+
+  "numbers": [
+    { "n": "₹50,000", "l": "Prize pool" },
+    { "n": "20", "l": "Teams selected" },
+    { "n": "40", "l": "Innovators" },
+    { "n": "2", "l": "Members per team" },
+    { "n": "10", "l": "Finalist teams" }
+  ],
+
+  "selection": [
+    { "n": "5", "t": "Internal teams", "text": "Christ College teams that clear the internal qualifying hackathon on 9 January." },
+    { "n": "15", "t": "External teams", "text": "Teams from other colleges, chosen by screening Unstop applications." },
+    { "n": "20", "t": "Overnight hackathon", "text": "Twenty teams build at RiverEdge Resort on 22 January." },
+    { "n": "10", "t": "Cable-car final", "text": "Ten teams are announced at 7:00 AM on 23 January and move on to Sky Storm." }
+  ],
+
+  "tracks": [
+    { "name": "Artificial Intelligence & Data Science", "text": "Machine learning, analytics and intelligent applications." },
+    { "name": "Sustainability & Climate Tech", "text": "Energy, environment and resource efficiency." },
+    { "name": "Healthcare & Wellbeing", "text": "Care, accessibility and wellbeing." },
+    { "name": "Smart Systems & Automation", "text": "IoT, embedded systems, robotics and automation." },
+    { "name": "Open Innovation", "text": "Any idea that solves a real problem." }
+  ],
+  "tracksNote": "Tracks are used for initial shortlisting. Final problem statements are released on 20 January 2027.",
+
+  "benefits": [
+    { "t": "Food and stay", "text": "Meals and accommodation at RiverEdge Resort for every participant." },
+    { "t": "Exclusive merch", "text": "A registration kit and goodies for every participant." },
+    { "t": "Certification", "text": "A certificate for every participant." },
+    { "t": "Cable-car experience", "text": "The ten finalist teams ride the Sky Storm cable car before they present." },
+    { "t": "Mentorship", "text": "Mentors work with teams through the night." },
+    { "t": "Networking", "text": "Meet students, mentors and the jury from across institutions." }
+  ],
 
   "schedule": [
     { "day": "Day 1 · Friday 22 January 2027 · RiverEdge Resort, Athirapilly", "items": [
@@ -24,27 +70,52 @@
       { "time": "12:45 PM", "title": "Results", "what": "Winners announced and closing." } ] }
   ],
   "milestones": [
-    { "when": "14 Dec 2026", "title": "Registration opens", "text": "Christ College teams close 2 Jan on this site. Other colleges close 10 Jan on Unstop." },
-    { "when": "9 Jan 2027", "title": "Internal qualifier", "text": "Ten shortlisted Christ College teams compete. Five advance." },
-    { "when": "16 Jan 2027", "title": "Teams announced", "text": "Fifteen external teams are announced on 15 Jan, five internal teams on 16 Jan." },
-    { "when": "20 Jan 2027", "title": "Problem statement", "text": "Released two days before the event." }
+    { "when": "14 Dec 2026", "title": "Registration opens", "text": "Christ College teams register on this site, other colleges on Unstop." },
+    { "when": "2 Jan 2027", "title": "Internal registration closes", "text": "Last day for Christ College teams." },
+    { "when": "6 Jan 2027", "title": "Internal shortlist announced", "text": "Ten Christ College teams are shortlisted for the qualifier." },
+    { "when": "9 Jan 2027", "title": "Internal qualifying hackathon", "text": "The ten shortlisted teams compete. Five advance." },
+    { "when": "10 Jan 2027", "title": "External registration closes", "text": "Last day for teams from other colleges." },
+    { "when": "16 Jan 2027", "title": "Selected teams announced", "text": "Twenty teams, fifteen external and five internal." },
+    { "when": "20 Jan 2027", "title": "Problem statements released", "text": "Two days before the event." }
   ],
   "prizes": [
     { "title": "₹50,000 prize pool", "text": "Awarded to the winning teams." },
     { "title": "Certificates", "text": "Every participant receives a certificate, a registration kit and goodies." },
     { "title": "Cable-car finale", "text": "The ten finalist teams ride the Sky Storm cable car before they present." }
   ],
+
+  "sponsorNote": "Partnership amounts and promotional deliverables are negotiable and can be customised based on the nature of the contribution.",
+  "sponsorBenefits": [
+    { "t": "Brand visibility", "text": "In front of a tech audience of engineering students, mentors and a jury." },
+    { "t": "On-ground and digital exposure", "text": "Presence at both venues, on the website and across event communications." },
+    { "t": "A flagship association", "text": "Be part of the signature event of DATARA ’27." }
+  ],
+  "sponsorTiers": [
+    { "name": "Title Partner", "text": "Premier branding and overall event association.", "amount": "₹50,000" },
+    { "name": "Powered By Partner", "text": "Prominent brand presence across event communications and venues.", "amount": "₹30,000" },
+    { "name": "Prize Pool Partner", "text": "Association with the winners and prize distribution.", "amount": "₹50,000" },
+    { "name": "Merchandise Partner", "text": "Branding on event merchandise (T-shirts, kits, etc.).", "amount": "₹20,000" },
+    { "name": "Food & Hospitality Partner", "text": "Brand visibility at dining and accommodation areas.", "amount": "₹25,000" },
+    { "name": "Technology Partner", "text": "Product exposure and technical engagement with participants.", "amount": "₹15,000" },
+    { "name": "Adventure Experience Partner", "text": "Brand association with the signature cable-car final.", "amount": "₹30,000" },
+    { "name": "Branding & Printing Partner", "text": "Recognition across selected printed materials and on-ground branding.", "amount": "₹7,500" },
+    { "name": "Transportation Partner", "text": "Brand association for event transportation.", "amount": "₹5,000" },
+    { "name": "Associate Partner", "text": "Brand visibility on website, social media and selected event spaces.", "amount": "₹10,000" },
+    { "name": "Supporting Partner", "text": "Sponsor acknowledgement and selected digital promotions.", "amount": "₹5,000" }
+  ],
+
   "faq": [
     { "q": "Who can take part?", "a": "Engineering students in teams of exactly two from the same college. Mixed-college teams are not allowed, and a student can join only one team." },
-    { "q": "How do I register?", "a": "Christ College students register on this website: one person creates a team and shares the team code, and the partner joins with it. Other colleges apply through Unstop." },
-    { "q": "How are teams selected?", "a": "Twenty teams take part: five from Christ College after an internal qualifier, and fifteen from other colleges through Unstop screening. Registration does not guarantee a place." },
-    { "q": "Does it cost anything?", "a": "Registration is free. Shortlisted teams pay a small refundable deposit to confirm their place. Never pay anything during registration." },
-    { "q": "What is provided?", "a": "Food, accommodation, a registration kit, goodies and a certificate for every participant. Teams arrange their own travel, except the finalist transfer from RiverEdge to Sky Storm." },
+    { "q": "How do I register?", "a": "Christ College students register on this website: one person creates a team and shares the team code, and the partner joins with it. Students from other colleges apply through Unstop." },
+    { "q": "How are teams selected?", "a": "Twenty teams take part: five from Christ College after an internal qualifying hackathon on 9 January, and fifteen from other colleges through screening of Unstop applications. Registration does not guarantee a place." },
+    { "q": "Does it cost anything?", "a": "Registration is free. Shortlisted teams pay a refundable confirmation deposit to secure their place. Never pay anything during registration." },
+    { "q": "What is provided?", "a": "Food and accommodation, a registration kit, goodies and a certificate for every participant. Teams arrange their own travel, except the finalist transfer from RiverEdge to Sky Storm." },
+    { "q": "How do the tracks work?", "a": "There are five tracks: Artificial Intelligence & Data Science, Sustainability & Climate Tech, Healthcare & Wellbeing, Smart Systems & Automation, and Open Innovation. You pick one when you register. Tracks are used for initial shortlisting, and the final problem statements are released on 20 January 2027." },
     { "q": "What happens if I register alone?", "a": "Your team stays open until a partner joins with your code. To change a partner, contact the organisers." },
     { "q": "Who goes to the final?", "a": "Ten teams, chosen from the overnight checkpoints and the morning status review. Teams that do not advance may leave RiverEdge after the announcement at 7:00 AM." },
     { "q": "Can we use AI tools?", "a": "Yes. You must be able to explain your solution and technical decisions to the jury." },
     { "q": "What should I bring?", "a": "A laptop, charger, college ID and personal items for one night." },
-    { "q": "Who do I contact?", "a": "Email delta@cce.edu.in." }
+    { "q": "Who do I contact?", "a": "Email delta@cce.edu.in or call any coordinator listed on the Contact page." }
   ],
   "rules": [
     { "h": "Teams", "items": [

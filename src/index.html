@@ -3,29 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HACKnSKY | DATARA ’27</title>
-<meta name="description" content="HACKnSKY is the flagship hackathon of DATARA ’27: an overnight build at RiverEdge Resort, Athirapilly, with a cable-car final at Sky Storm, Chalakudy. 22–23 January 2027. Teams of two.">
+<title>HACKnSKY | National-level hackathon · DATARA ’27</title>
+<meta name="description" content="HACKnSKY: a national-level overnight hackathon with a signature cable-car final. 22–23 January 2027, RiverEdge Resort, Athirapilly and Sky Storm, Chalakudy. Teams of two, ₹50,000 prize pool, free registration.">
 <meta name="theme-color" content="#0b3b30">
 
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="/assets/hacknsky-cable-car-tab-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/assets/hacknsky-app-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="canonical" href="https://hacknsky.vercel.app/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="HACKnSKY"><meta property="og:title" content="HACKnSKY: innovation beyond boundaries">
-<meta property="og:description" content="HACKnSKY, 22–23 January 2027: 20 teams of two, an overnight build at RiverEdge Resort and a cable-car final at Sky Storm. ₹50,000 prize pool.">
-<meta property="og:image" content="https://hacknsky.vercel.app/assets/og.png"><meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"HACKnSKY","description":"The flagship hackathon of DATARA ’27: an overnight build at RiverEdge Resort, Athirapilly, and a cable-car final at Sky Storm, Chalakudy.","superEvent":{"@type":"Festival","name":"DATARA ’27"},"startDate":"2027-01-22T15:00:00+05:30","endDate":"2027-01-23T12:45:00+05:30","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":[{"@type":"Place","name":"RiverEdge Resort, Athirapilly","address":{"@type":"PostalAddress","addressLocality":"Athirapilly","addressRegion":"Kerala","addressCountry":"IN"}},{"@type":"Place","name":"Sky Storm, Chalakudy","address":{"@type":"PostalAddress","addressLocality":"Chalakudy","addressRegion":"Kerala","addressCountry":"IN"}}],"offers":{"@type":"Offer","price":"0","priceCurrency":"INR","url":"https://hacknsky.vercel.app/register/"},"organizer":{"@type":"Organization","name":"DELTA, the Data Oriented Thinkers’ Association","parentOrganization":{"@type":"CollegeOrUniversity","name":"Christ College of Engineering, Irinjalakuda"}}}</script>
+<link rel="canonical" href="https://www.hacknsky.in/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="HACKnSKY"><meta property="og:title" content="HACKnSKY | National-level hackathon, 22–23 January 2027">
+<meta property="og:description" content="An overnight hackathon with a signature cable-car final. 20 teams, ₹50,000 prize pool, free registration. 22–23 January 2027, Athirapilly and Chalakudy.">
+<meta property="og:image" content="https://www.hacknsky.in/assets/og.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"HACKnSKY","description":"A national-level overnight hackathon with a signature cable-car final, part of DATARA ’27.","superEvent":{"@type":"Festival","name":"DATARA ’27"},"startDate":"2027-01-22T15:00:00+05:30","endDate":"2027-01-23T12:45:00+05:30","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","location":[{"@type":"Place","name":"RiverEdge Resort, Athirapilly","address":{"@type":"PostalAddress","addressLocality":"Athirapilly","addressRegion":"Kerala","addressCountry":"IN"}},{"@type":"Place","name":"Sky Storm, Chalakudy","address":{"@type":"PostalAddress","addressLocality":"Chalakudy","addressRegion":"Kerala","addressCountry":"IN"}}],"offers":{"@type":"Offer","price":"0","priceCurrency":"INR","url":"https://www.hacknsky.in/register/"},"organizer":{"@type":"Organization","name":"DELTA, the Data Oriented Thinkers’ Association","parentOrganization":{"@type":"CollegeOrUniversity","name":"Christ College of Engineering, Irinjalakuda"}}}</script>
+<link rel="stylesheet" href="css/nav.css">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/intro.css">
 <noscript><style>#loadout,#brand-intro{display:none}</style></noscript>
 </head>
-<body>
-<!-- ================= 3D brand intro ================= -->
+<body class="home">
+<!-- ================= brand intro ================= -->
 <div id="brand-intro" class="brand-intro" role="dialog" aria-modal="true" aria-label="Welcome to HACKnSKY" tabindex="-1">
-  <div class="intro-artwork" role="img" aria-label="HACKnSKY — a cable car above the rainforest">
+  <div class="intro-artwork" role="img" aria-label="HACKnSKY: a cable car above the rainforest">
     <div class="intro-canvas" id="intro-canvas"></div>
     <div class="intro-fallback" id="intro-fallback" style="display:none">
       <img class="intro-static-logo" src="/assets/brand/logo.webp" alt="HACKnSKY">
@@ -36,87 +37,74 @@
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="toast"></div>
 
-<!-- Shown below the finished intro only if the valley is still loading. -->
 <div id="loadout" class="loader" role="status" aria-live="polite" aria-label="Loading HACKnSKY">
   <div class="loader-inner">
     <div class="loader-bar" aria-hidden="true"><span id="barfill" style="transform:scaleX(0)"></span></div>
     <p class="loader-pct" id="bootmsg">0%</p>
     <button class="btn" id="retry" style="display:none">Try again</button>
-    <button class="btn btn-ghost" id="skip" style="display:none">Read the plain page instead</button>
+    <button class="btn btn-ghost" id="skip" style="display:none">Open the text version</button>
   </div>
 </div>
 
 <!-- ================= header ================= -->
-<header id="hdr">
-  <nav aria-label="Main">
-    <a class="brand" href="#top"><img src="/assets/hacknsky-lockup.webp" width="950" height="417" alt="HACKnSKY home"></a>
-    <ul class="nt" id="links">
-      <li><a href="schedule/">Schedule</a></li><li><a href="faq/">FAQ</a></li>
-    </ul>
-    <div class="navr"><a class="btn" href="register/">Register</a></div>
-  </nav>
-</header>
-
-<!-- ================= game HUD ================= -->
 <a class="skip" href="#main">Skip to content</a>
-<div id="hud" aria-label="Journey">
-  <div id="obj"><b>Now</b><span id="objt" aria-live="polite">Welcome</span><span class="sq" id="sqt">Track: none</span></div>
+<header class="site-nav" id="hdr"><div class="sn-in">
+  <a class="sn-brand" href="./" aria-label="HACKnSKY home"><img src="/assets/logo-badge.webp" width="360" height="157" alt="HACKnSKY"></a>
+  <span class="sn-date">22–23 Jan 2027 · DATARA ’27</span>
+  <nav class="sn-links" id="sn-links" aria-label="Pages"><a href="tracks/">Tracks</a><a href="schedule/">Schedule</a><a href="sponsors/">Sponsors</a><a href="faq/">FAQ</a><a href="contact/">Contact</a></nav>
+  <div class="sn-actions"><a class="sn-cta" href="register/">Register</a><button class="sn-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sn-links"><i></i><i></i><i></i></button></div>
+</div></header>
+
+<!-- ================= HUD ================= -->
+<div id="hud" aria-label="Progress">
   <div id="count"><b id="cn">01</b> / 09</div>
   <div id="rail" role="navigation" aria-label="Chapters"></div>
-  <button id="brief" class="btn btn-ghost" data-sheet="dest">Briefing <span aria-hidden="true">+</span></button>
-  <div id="tcard" role="dialog" aria-label="Track details"><div class="tc-head"><span class="tc-pill"></span><h3 class="tc-name"></h3><p class="tc-tag"></p><svg class="tc-ico" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></div><div class="tc-body"><b class="tc-lab">The challenge</b><p class="tc-ask"></p><b class="tc-lab">Sample ideas</b><ol class="tc-ideas"></ol></div><div class="tc-actions"><button class="btn" id="pick">Pick</button><button class="btn btn-ghost" id="next-track">Next track</button><button class="btn btn-ghost" id="back">Back</button></div></div>
-</div>
-
-<!-- ================= briefing sheet ================= -->
-<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-h">
-  <div class="panel">
-    <header><div><p class="eyebrow" id="s-eb"></p><h2 id="s-h"></h2></div><button id="sx" aria-label="Close">×</button></header>
-    <div id="sbody"></div>
-  </div>
+  <div id="tcard" role="dialog" aria-label="Track details"><div class="tc-head"><span class="tc-pill"></span><h3 class="tc-name"></h3><p class="tc-tag"></p><svg class="tc-ico" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg></div><div class="tc-body"><b class="tc-lab">The challenge</b><p class="tc-ask"></p><b class="tc-lab">Example directions</b><ol class="tc-ideas"></ol></div><div class="tc-actions"><button class="btn" id="pick">Pick</button><button class="btn btn-ghost" id="next-track">Next track</button><button class="btn btn-ghost" id="back">Back</button></div></div>
 </div>
 
 <!-- ================= chapters: the world is the content ================= -->
 <main id="main" tabindex="-1">
   <section id="top" class="chap">
-    <h1 class="sr">HACKnSKY: a destination hackathon</h1>
+    <h1 class="sr">HACKnSKY: a national-level overnight hackathon with a cable-car final</h1>
     <div class="heroact">
-      <p class="hero-summary">An overnight hackathon at RiverEdge Resort, with a cable-car final at Sky Storm.<small>22–23 January 2027 · teams of two · ₹50,000 prize pool.</small></p>
-      <a class="btn btn-lg" href="register/">Register <span aria-hidden="true">→</span></a>
-      <a class="ghost" href="#destination">Learn more ↓</a>
+      <p class="hero-tag">An overnight build in the forest, a final on a cable car.</p>
+      <ul class="hero-facts" aria-label="Key facts">
+        <li>22–23 Jan 2027</li><li>Athirapilly &amp; Chalakudy</li><li>Teams of 2</li><li>₹50,000 prize pool</li><li>Free registration</li>
+      </ul>
+      <div class="hero-cta">
+        <a class="btn btn-lg" href="register/">Register your team <span aria-hidden="true">→</span></a>
+        <a class="btn btn-lg btn-ghost" href="schedule/">View schedule</a>
+        <span class="hero-ask">Questions? <a href="contact/">Ask the organisers</a></span>
+      </div>
     </div>
-    <p class="timer" id="date-note">22–23 January 2027 · RiverEdge Resort, Athirapilly → Sky Storm, Chalakudy</p>
+    <p class="timer" id="date-note">Applications open 14 December · Christ College closes 2 January · Other colleges close 10 January</p>
     <div class="cue" aria-hidden="true">Scroll<i></i></div>
   </section>
 
   <section id="destination" class="chap h150"><div class="sr"><p>Day 1</p><h2>RiverEdge Resort, Athirapilly</h2>
-    <p>Arrival, the overnight build, mentoring and two checkpoints.</p>
-    <button class="btn nogl-only" data-sheet="dest">Details</button></div></section>
+    <p>Arrival, overnight hacking, mentoring and two checkpoint evaluations.</p></div></section>
 
   <section id="cable-car" class="chap h240"><div class="sr"><p>Day 2</p><h2>Sky Storm, Chalakudy</h2>
-    <p>The ten finalist teams ride the cable car, then present to the jury.</p>
-    <button class="btn nogl-only" data-sheet="cable">Details</button></div></section>
+    <p>The top ten teams ride the cable car for the final phase, then present to the jury.</p></div></section>
 
   <section id="experience" class="chap h150"><div class="sr"><p>Format</p><h2>20 teams of two</h2>
-    <p>Two days, two venues.</p>
-    <button class="btn nogl-only" data-sheet="day">Day plan</button></div></section>
+    <p>Five from Christ College, fifteen from other institutions. Ten reach the final.</p></div></section>
 
-  <section id="hackathon" class="chap h170"><div class="sr"><p>Tracks</p><h2>Sky, Canopy, River, Summit</h2>
-    <button class="btn nogl-only" data-sheet="tracks">Choose a track</button></div></section>
+  <section id="hackathon" class="chap h170"><div class="sr"><p>Tracks</p><h2>Five tracks</h2>
+    <p>Artificial Intelligence &amp; Data Science · Sustainability &amp; Climate Tech · Healthcare &amp; Wellbeing · Smart Systems &amp; Automation · Open Innovation. <a href="tracks/">Track details</a></p></div></section>
 
   <section id="playground" class="chap h150"><div class="sr"><p>The build</p><h2>Overnight, with mentors</h2>
-    <p>Two checkpoints decide who reaches the final.</p>
-    <button class="btn nogl-only" data-sheet="play">Details</button></div></section>
+    <p>Two checkpoints and a morning status review decide the ten finalists.</p></div></section>
 
   <section id="route" class="chap h150"><div class="sr"><p>Timeline</p><h2>From registration to the final</h2>
-    <button class="btn nogl-only" data-sheet="route">Timeline</button></div></section>
+    <p>Registration opens 14 December. Problem statements are released 20 January. <a href="schedule/">Full timeline</a></p></div></section>
 
   <section id="competition" class="chap h150"><div class="sr"><p>Prizes</p><h2>₹50,000 prize pool</h2>
-    <p>Certificates for every participant.</p>
-    <button class="btn nogl-only" data-sheet="awards">Prizes</button></div></section>
+    <p>Every participant receives a certificate and a registration kit. <a href="prizes/">Prizes and benefits</a></p></div></section>
 
   <section id="register" class="chap h100"><div class="sr"><p>Register</p><h2>Register your team</h2>
-    <p>One partner creates the team and shares the code. The other joins with it.</p></div>
-    <div class="ascend" aria-label="Register">
+    <p>Applications open 14 December.</p></div>
+    <div class="ascend" aria-label="Quick links">
       <div class="ascend-main">
         <a class="btn btn-lg" href="register/">Register <span aria-hidden="true">→</span></a>
         <a class="btn btn-ghost" href="schedule/">Schedule</a>
@@ -125,61 +113,24 @@
     </div>
   </section>
 </main>
-<footer class="event-footer">
-  <div class="footer-inner">
-    <div><img class="footer-event" src="/assets/hacknsky-lockup.webp" width="950" height="417" loading="lazy" alt="HACKnSKY"><p>The flagship hackathon of DELTA, the Data Oriented Thinkers’ Association at Christ College of Engineering, Irinjalakuda.</p></div>
-    <div><span>Part of the fest</span><img class="footer-fest" src="/assets/datara-27-lockup.webp" width="1156" height="369" loading="lazy" alt="DATARA ’27"></div>
-    <div class="footer-partners"><span>In official collaboration with</span><a class="partner-marks" href="sponsors/" aria-label="Meet our destination partner"><span class="partner-text">RiverEdge Resort<small>Venue partner</small></span><img src="/assets/sky-storm.webp" width="478" height="240" loading="lazy" alt="Sky Storm Cable Car"></a></div>
-    <div class="footer-links"><a href="register/">Register</a><a href="schedule/">Schedule</a><a href="faq/">FAQ</a><a href="rules/">Rules</a><a href="venue/">Venues</a><a href="prizes/">Prizes</a><a href="contact/">Contact</a><a href="privacy/">Privacy</a><a href="terms/">Terms</a><a href="code-of-conduct/">Code of conduct</a></div>
-    <div class="footer-tools"><button class="flink" id="gfx" type="button">Graphics: Auto</button><button class="flink" id="plainbtn" type="button">Plain page (no 3D)</button><button class="flink" id="replaybtn" type="button">Replay intro</button></div>
-  </div>
-</footer>
 
-<!-- ================= briefing content (opened on demand) ================= -->
-<template id="sheet-dest" data-eb="Day 1" data-h="RiverEdge Resort, Athirapilly">
-  <p>Teams arrive on Friday 22 January, set up and build overnight with mentors and two checkpoints.</p>
-  <div class="grid g3"><div><span class="k">Teams</span><h3>20</h3><p>Two students each, same college</p></div><div><span class="k">Finalists</span><h3>10</h3><p>Advance to Sky Storm</p></div><div><span class="k">Prize pool</span><h3>₹50,000</h3><p>Plus certificates</p></div></div>
-  <p class="note">Food and accommodation are provided. Teams arrange their own travel.</p>
-</template>
-<template id="sheet-cable" data-eb="Day 2" data-h="Sky Storm, Chalakudy">
-  <div class="field-note"><div><h3>The final</h3><p>The top ten teams are announced at 7:00 AM, then transfer to Sky Storm for the cable-car phase and final presentations.</p></div><img src="/assets/sky-storm.webp" width="478" height="240" alt="Sky Storm Cable Car"></div>
-  <div class="grid g3"><div><span class="k">Who rides</span><h3>Top 10</h3><p>Announced 7:00 AM, 23 Jan</p></div><div><span class="k">Cable car</span><h3>10:00 AM</h3><p>10:00–10:45</p></div><div><span class="k">Results</span><h3>12:45 PM</h3><p>Winners and closing</p></div></div>
-  <p class="note">Cable-car operation depends on venue safety and weather.</p>
-</template>
-<template id="sheet-day" data-eb="Format" data-h="Day plan">
-  <ul class="tl">
-    <li><b>22 Jan · 3:00 PM</b><span>Arrival and kickoff at RiverEdge</span></li>
-    <li><b>Overnight</b><span>Build, mentoring, two checkpoints</span></li>
-    <li><b>23 Jan · 7:00 AM</b><span>Top ten announced</span></li>
-    <li><b>10:00 AM</b><span>Cable-car phase at Sky Storm</span></li>
-    <li><b>11:10 AM</b><span>Final presentations</span></li>
-    <li><b>12:45 PM</b><span>Winners and closing</span></li>
-  </ul>
-  <p class="note"><a href="schedule/">Full schedule</a></p>
-</template>
-<template id="sheet-tracks" data-eb="Tracks" data-h="Choose a track">
-  <p>Pick a track. It carries into the registration form.</p>
-  <div class="grid g2" id="trk-grid"></div>
-</template>
-<template id="sheet-play" data-eb="The build" data-h="Overnight at RiverEdge">
-  <div class="grid g2">
-    <div><h3>Two checkpoints</h3><p>Progress reviews. The second comes before finalist selection.</p></div><div><h3>Mentoring</h3><p>Guidance from mentors through the night.</p></div>
-    <div><h3>Status review</h3><p>Final project status at 7:00 AM decides the ten finalists.</p></div><div><h3>Food and stay</h3><p>Provided to all participants.</p></div>
+<section class="home-partners" aria-labelledby="hp-h">
+  <div class="hp-in">
+    <div class="hp-copy">
+      <p class="hp-eyebrow">Partners</p>
+      <h2 id="hp-h">Build with us</h2>
+      <p>HACKnSKY puts your brand in front of engineering students from across the country, on the ground at two destination venues and online through the season.</p>
+      <p class="hp-actions"><a class="btn" href="sponsors/">Sponsorship opportunities <span aria-hidden="true">→</span></a><a class="hp-link" href="mailto:delta@cce.edu.in">delta@cce.edu.in</a></p>
+    </div>
+    <ul class="hp-points" aria-label="What partners get">
+      <li><b>Brand visibility</b><span>Among a tech audience</span></li>
+      <li><b>On-ground and digital exposure</b><span>Both venues and the whole season online</span></li>
+      <li><b>Association with a flagship event</b><span>Under DATARA ’27</span></li>
+    </ul>
   </div>
-  <p class="note">The problem statement is released on 20 January. AI tools are allowed.</p>
-</template>
-<template id="sheet-route" data-eb="Timeline" data-h="From registration to the final">
-  <div class="grid g2">
-    <div><span class="k">14 Dec</span><h3>Registration opens</h3><p>Christ College closes 2 Jan. Unstop closes 10 Jan.</p></div>
-    <div><span class="k">9 Jan</span><h3>Internal qualifier</h3><p>Five Christ College teams advance.</p></div>
-    <div><span class="k">15–16 Jan</span><h3>Teams announced</h3><p>Twenty teams are selected.</p></div>
-    <div><span class="k">22–23 Jan</span><h3>HACKnSKY</h3><p>Overnight build, then the final at Sky Storm.</p></div>
-  </div>
-</template>
-<template id="sheet-awards" data-eb="Prizes" data-h="Prizes and certificates">
-  <div class="grid g3"><div><span class="k">Prize pool</span><h3>₹50,000</h3><p>For the winning teams</p></div><div><span class="k">Everyone</span><h3>Certificates</h3><p>Plus a kit and goodies</p></div><div><span class="k">Finalists</span><h3>Cable car</h3><p>Ten teams ride before presenting</p></div></div>
-</template>
-<noscript><p style="position:relative;z-index:5;padding:1rem;background:#071c18;color:#fbf5e7">HACKnSKY: 22–23 Jan 2027, RiverEdge Resort, Athirapilly and Sky Storm, Chalakudy. Enable JavaScript to explore the 3D valley, or <a href="register/" style="color:#c6f04e">go to registration</a>.</p></noscript>
+</section>
+<footer class="event-footer"><div class="footer-inner"><div><img class="footer-event" src="/assets/hacknsky-lockup.webp" width="950" height="417" alt="HACKnSKY" loading="lazy"><p>The flagship hackathon of DATARA ’27, organised by DELTA, the Data Oriented Thinkers’ Association at Christ College of Engineering, Irinjalakuda.</p><p class="footer-contact"><a href="mailto:delta@cce.edu.in">delta@cce.edu.in</a></p></div><div><span>Part of the fest</span><img class="footer-fest" src="/assets/datara-27-lockup.webp" width="1156" height="369" alt="DATARA ’27" loading="lazy"></div><div class="footer-partners"><span>In official collaboration with</span><a class="partner-marks" href="sponsors/" aria-label="Our destination partners"><span class="partner-text">RiverEdge Resort<small>Venue partner</small></span><img src="/assets/sky-storm.webp" width="478" height="240" loading="lazy" alt="Sky Storm Cable Car"></a></div><div class="footer-links"><a href="contact/">Contact</a><a href="privacy/">Privacy</a><a href="terms/">Terms</a><a href="code-of-conduct/">Code of conduct</a></div></div></footer>
+<noscript><p style="position:relative;z-index:5;padding:1rem;background:#071c18;color:#fbf5e7">HACKnSKY: 22–23 January 2027, RiverEdge Resort, Athirapilly and Sky Storm, Chalakudy. <a href="register/" style="color:#c6f04e">Register</a> or see the <a href="schedule/" style="color:#c6f04e">schedule</a>.</p></noscript>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

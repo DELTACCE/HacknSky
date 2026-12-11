@@ -5,42 +5,63 @@ import { fileURLToPath } from "node:url";
 const repo = join(dirname(fileURLToPath(import.meta.url)), ".."), root = join(repo, "src"); // generated pages go to src/ so Vite bundles them
 const E = JSON.parse(readFileSync(join(repo, "data/event.json"), "utf8"));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const identity = `The flagship hackathon of ${E.organiser} at Christ College of Engineering, Irinjalakuda.`;
+const identity = `The flagship hackathon of DATARA ’27, organised by ${E.organiser} at Christ College of Engineering, Irinjalakuda.`;
 // No RiverEdge logo asset has been supplied yet: a text mark stands in until the official file is added to /public/assets.
 const partnerMarks = `<span class="partner-text">RiverEdge Resort<small>Venue partner</small></span><img src="/assets/sky-storm.webp" width="478" height="240" loading="lazy" alt="Sky Storm Cable Car">`;
 const venueLine = E.venues.map((v) => v.name).join(" and ");
-
 const F = E.format, C = E.contact;
+const tel = (p) => `tel:${p.replace(/\s/g, "")}`;
+const person = (p) => `<div class="card person"><p class="kicker">${esc(p.role)}</p><h3>${esc(p.name)}</h3><p><a href="${tel(p.phone)}">${esc(p.phone)}</a></p></div>`;
+const cta = (label, href, ghost) => `<a class="btn${ghost ? " ghost" : ""}" href="${href}">${label}</a>`;
+const TRACK_COL = ["#5ec2ff", "#4bd17a", "#ff8a8a", "#27d1d8", "#c6f04e"];
+
 const PAGES = {
+  about: { title: "About", eyebrow: "HACKnSKY · DATARA ’27", lead: E.tagline, body: () =>
+    `<div class="card wide"><p class="big">${esc(E.about)}</p></div>
+    <div class="stats">${E.numbers.map((n) => `<div class="stat"><b>${esc(n.n)}</b><span>${esc(n.l)}</span></div>`).join("")}</div>
+    <h2>How teams are selected</h2><div class="flow">${E.selection.map((x) => `<div class="step"><b>${esc(x.n)}</b><h3>${esc(x.t)}</h3><p>${esc(x.text)}</p></div>`).join("")}</div>
+    <p class="note">${esc(E.eligibility)} Registration is free. Shortlisted teams pay a refundable confirmation deposit.</p>
+    <h2>What you get</h2><div class="cards">${E.benefits.map((b) => `<div class="card"><h3>${esc(b.t)}</h3><p>${esc(b.text)}</p></div>`).join("")}</div>
+    <div class="actions">${cta("Register your team", "../register/")}${cta("See the tracks", "../tracks/", true)}</div>` },
+  tracks: { title: "Tracks", eyebrow: "Choose your domain", lead: "Challenge the ordinary. Build solutions that matter.", body: () =>
+    `<div class="cards tracks">${E.tracks.map((t, i) => `<div class="card track" style="--c:${TRACK_COL[i % 5]}"><span class="tn">0${i + 1}</span><h3>${esc(t.name)}</h3><p>${esc(t.text)}</p></div>`).join("")}</div>
+    <p class="note">${esc(E.tracksNote)}</p><div class="actions">${cta("Register your team", "../register/")}</div>` },
+  prizes: { title: "Prizes", eyebrow: "Rewarding innovation and excellence", lead: `${esc(F.prizePool)} in prizes, and an experience no other hackathon offers.`, body: () =>
+    `<div class="card wide pool"><span class="k">Total prize pool</span><b class="amt">${esc(F.prizePool)}</b><p>Awarded to the winning teams after the final presentations at Sky Storm.</p></div>
+    <h2>Every participant receives</h2><div class="cards">${E.benefits.map((b) => `<div class="card"><h3>${esc(b.t)}</h3><p>${esc(b.text)}</p></div>`).join("")}</div>
+    <div class="actions">${cta("Register your team", "../register/")}</div>` },
+  rules: { title: "Rules", eyebrow: "Ground rules", lead: "What teams agree to when they take part.", body: () =>
+    `<div class="cards">${E.rules.map((r) => `<div class="card"><h3>${esc(r.h)}</h3><ul>${r.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div><p class="note">The <a href="../code-of-conduct/">code of conduct</a> applies throughout.</p>` },
+  faq: { title: "FAQ", eyebrow: "Questions", lead: "Everything teams ask before they apply.", body: () =>
+    `<div class="faq">${E.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>
+    <p class="note">Still have a question? Write to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.</p>` },
+  venue: { title: "Venues", eyebrow: "Two days, two destinations", lead: esc(venueLine), body: () =>
+    `<div class="cards">${E.venues.map((v) => `<div class="card"><p class="kicker">${esc(v.day)} · ${esc(v.role)}</p><h3>${esc(v.name)}</h3><p>${esc(v.text)}</p></div>`).join("")}</div>
+    <h2>Travel</h2><div class="card"><ul>${E.venue_notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` },
+  sponsors: { title: "Sponsors", eyebrow: "Partner with HACKnSKY", lead: "Put your brand in front of the next generation of engineers, at a national-level hackathon with a cable-car final.", body: () =>
+    `<div class="card wide partners"><p class="kicker">Destination partners</p><div class="partner-marks">${partnerMarks}</div><p><b>RiverEdge Resort, Athirapilly</b> hosts the overnight build. <b>Sky Storm, Chalakudy</b> hosts the cable-car final.</p></div>
+    <h2>Why partner with us</h2><div class="cards">${E.sponsorBenefits.map((b) => `<div class="card"><h3>${esc(b.t)}</h3><p>${esc(b.text)}</p></div>`).join("")}</div>
+    <h2>Sponsorship categories</h2>
+    <div class="tiers" role="table" aria-label="Sponsorship categories"><div class="tr th" role="row"><span role="columnheader">Category</span><span role="columnheader">Benefits</span><span role="columnheader">Approach amount</span></div>${E.sponsorTiers.map((t) => `<div class="tr" role="row"><b role="cell">${esc(t.name)}</b><span role="cell">${esc(t.text)}</span><em role="cell">${esc(t.amount)}</em></div>`).join("")}</div>
+    <p class="note">${esc(E.sponsorNote)}</p>
+    <div class="card wide join"><h3>Let’s build this together</h3><p>Tell us what you would like to support and we will shape a package around it.</p><div class="actions"><a class="btn" href="mailto:${esc(C.email)}?subject=HACKnSKY%20sponsorship">Email ${esc(C.email)}</a><a class="btn ghost" href="${tel(C.students[0].phone)}">Call ${esc(C.students[0].name)}</a></div></div>` },
+  contact: { title: "Contact", eyebrow: "Get in touch", lead: `${esc(E.organiser)}, ${esc(E.institution)}.`, body: () =>
+    `<div class="cards">${person(C.faculty)}${C.students.map(person).join("")}</div>
+    <div class="card wide"><p class="kicker">General enquiries</p><h3><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></h3><p>DELTA website: <a href="${esc(C.website)}" rel="noopener">${esc(C.website.replace("https://", ""))}</a></p></div>` },
   schedule: { title: "Schedule", toon: "schedule", lead: `${E.dates.label} · ${esc(venueLine)}`, body: () => scheduleBody() },
-  prizes: { title: "Prizes", lead: `${esc(F.prizePool)} prize pool`, body: () =>
-    `<div class="cards">${E.prizes.map((p) => `<div class="card"><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div>`).join("")}</div>` },
-  rules: { title: "Rules", lead: "What teams agree to when they take part.", body: () =>
-    E.rules.map((r) => `<h2>${esc(r.h)}</h2><ul>${r.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`).join("") + `<p>See also the <a href="../code-of-conduct/">code of conduct</a>.</p>` },
-  faq: { title: "FAQ", lead: "Answers for student teams.", body: () =>
-    E.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("") },
-  venue: { title: "Venues", lead: `${esc(venueLine)}`, body: () =>
-    `<div class="cards">${E.venues.map((v) => `<div class="card"><p class="kicker">${esc(v.day)} · ${esc(v.role)}</p><h3>${esc(v.name)}</h3><p>${esc(v.text)}</p></div>`).join("")}</div>` +
-    `<h2>Travel</h2><ul>${E.venue_notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` },
-  sponsors: { title: "Partners", lead: "The venues behind HACKnSKY.", body: () =>
-    `<div class="destination-partner"><div class="partner-marks">${partnerMarks}</div><p><b>RiverEdge Resort, Athirapilly</b> is the venue partner for the overnight build. <b>Sky Storm, Chalakudy</b> is the adventure partner for the cable-car final.</p></div>` +
-    `<h2>Partner with us</h2><p>To support HACKnSKY as a sponsor or partner, write to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.</p>` },
-  contact: { title: "Contact", lead: `${esc(E.organiser)}, ${esc(E.institution)}.`, body: () =>
-    `<div class="card"><h3>${esc(C.name)}</h3><p>${esc(C.role)}</p><p>Email: <a href="mailto:${esc(C.email)}">${esc(C.email)}</a><br>Phone: <a href="tel:${esc(C.phone.replace(/\s/g, ""))}">${esc(C.phone)}</a><br>Website: <a href="${esc(C.website)}" rel="noopener">${esc(C.website.replace("https://", ""))}</a></p></div>` },
-  register: { title: "Register", toon: "register", lead: "Christ College students register here. Other colleges apply through Unstop.", body: () => registerBody() },
-  privacy: { title: "Privacy notice", lead: "How registration data is used.", body: () => `
+  register: { title: "Register", toon: "register", lead: "", body: () => registerBody() },
+  privacy: { title: "Privacy notice", eyebrow: "Legal", lead: "How registration data is used.", body: () => `<div class="card prose">
     <h2>What we collect</h2><p>Only what the registration form asks for. For each team member: name, email, phone, department, year, college roll number, GitHub profile and an optional LinkedIn profile. For the team: name, project title, track, abstract and the time you accepted these terms.</p>
     <h2>Why</h2><p>To run selection, contact you about the event, and arrange travel and safety.</p>
     <h2>Storage and access</h2><p>Registrations are stored in a managed database (Supabase) behind access rules. The website can only submit a registration or look up a team’s status with its code and one member’s email. Only the organising team and event staff can view entries, and their access is logged. We do not sell data or publish phone numbers or emails.</p>
     <h2>Analytics</h2><p>If enabled, we count page views without cookies and respect Do Not Track and Global Privacy Control.</p>
     <h2>Your rights</h2><p>To see, correct or delete your data, <a href="../contact/">contact the organisers</a>.</p>
-    <h2>Retention</h2><p>Registration data is deleted after the event unless you agree to hear about future editions.</p>` },
-  terms: { title: "Terms of participation", lead: "What you agree to when you register.", body: () => `<p>By registering you agree to the <a href="../rules/">rules</a>, the <a href="../code-of-conduct/">code of conduct</a> and the <a href="../privacy/">privacy notice</a>. You confirm that the details you submit are true, that you and your partner are engineering students of the same college, and that your partner has agreed to join your team. Participation is subject to selection and to venue safety rules. The organisers will announce any change to the programme.</p>` },
-  "code-of-conduct": { title: "Code of conduct", lead: "Conduct and safety for everyone at the event.", body: () => `<ul><li>Be respectful. No harassment, discrimination or intimidation.</li><li>Credit other people’s work.</li><li>Leave the venues clean and stay out of restricted areas.</li><li>Follow staff instructions, especially around water, heights and the cable car.</li><li>Report concerns to any organiser. Anyone breaking the code may be asked to leave.</li></ul>` },
+    <h2>Retention</h2><p>Registration data is deleted after the event unless you agree to hear about future editions.</p></div>` },
+  terms: { title: "Terms of participation", eyebrow: "Legal", lead: "What you agree to when you register.", body: () => `<div class="card prose"><p>By registering you agree to the <a href="../rules/">rules</a>, the <a href="../code-of-conduct/">code of conduct</a> and the <a href="../privacy/">privacy notice</a>. You confirm that the details you submit are true, that you and your partner are engineering students of the same college, and that your partner has agreed to join your team. Participation is subject to selection and to venue safety rules. The organisers will announce any change to the programme.</p></div>` },
+  "code-of-conduct": { title: "Code of conduct", eyebrow: "Legal", lead: "Conduct and safety for everyone at the event.", body: () => `<div class="card prose"><ul><li>Be respectful. No harassment, discrimination or intimidation.</li><li>Credit other people’s work.</li><li>Leave the venues clean and stay out of restricted areas.</li><li>Follow staff instructions, especially around water, heights and the cable car.</li><li>Report concerns to any organiser. Anyone breaking the code may be asked to leave.</li></ul></div>` },
 };
 
-const footer = (depth) => `<footer class="event-footer"><div class="footer-inner"><div><img class="footer-event" src="/assets/hacknsky-lockup.webp" width="950" height="417" alt="HACKnSKY" loading="lazy"><p>${esc(identity)}</p></div><div><span>Part of the fest</span><img class="footer-fest" src="/assets/datara-27-lockup.webp" width="1156" height="369" alt="DATARA ’27" loading="lazy"></div><div class="footer-partners"><span>In official collaboration with</span><a class="partner-marks" href="${depth}sponsors/" aria-label="Meet our destination partner">${partnerMarks}</a></div><div class="footer-links"><a href="${depth}privacy/">Privacy</a><a href="${depth}terms/">Terms</a><a href="${depth}code-of-conduct/">Code of conduct</a></div></div></footer>`;
-
+const footer = (depth) => `<footer class="event-footer"><div class="footer-inner"><div><img class="footer-event" src="/assets/hacknsky-lockup.webp" width="950" height="417" alt="HACKnSKY" loading="lazy"><p>${esc(identity)}</p><p class="footer-contact"><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></p></div><div><span>Part of the fest</span><img class="footer-fest" src="/assets/datara-27-lockup.webp" width="1156" height="369" alt="DATARA ’27" loading="lazy"></div><div class="footer-partners"><span>In official collaboration with</span><a class="partner-marks" href="${depth}sponsors/" aria-label="Our destination partners">${partnerMarks}</a></div><div class="footer-links"><a href="${depth}contact/">Contact</a><a href="${depth}privacy/">Privacy</a><a href="${depth}terms/">Terms</a><a href="${depth}code-of-conduct/">Code of conduct</a></div></div></footer>`;
 
 // ---- the two "toon" pages: /schedule/ (3D cable-car ride) and /register/ (two-seat wizard) -----------------------------
 const plain = (arr) => arr.map((d) => `<h2>${esc(d.day)}</h2><ol class="tl">${d.items.map((i) => `<li><time>${esc(i.time)}</time><span>${esc(i.what)}</span></li>`).join("")}</ol>`).join("");
@@ -58,7 +79,7 @@ const jsonScript = (id, obj) => `<script type="application/json" id="${id}">${JS
 function scheduleBody() {
   return `<section id="sched3d" class="sched3d" aria-label="Interactive schedule: ride the cable car through the timeline" hidden>
   <div id="stage"><div id="sky"><div id="stars"></div><div id="sun"></div><div id="moon"></div><img class="bird" style="top:16%" src="/assets/brand/bird.webp" alt=""><img class="bird b2" style="top:27%" src="/assets/brand/bird.webp" alt=""></div><div id="rig"></div></div>
-  <div class="hud"><p class="hint" id="hint">Drag, scroll or press ← → to ride the cable car</p>
+  <div class="hud"><p class="hint" id="hint">Drag or scroll to ride</p>
     <div class="ctrl"><div class="row1"><div class="chips" id="chips" role="group" aria-label="Jump to"></div><button class="btn ghost sm" id="calBtn" type="button">＋ Calendar</button><button class="btn ghost sm" id="shareBtn" type="button">Share</button><button class="btn ghost sm" id="listBtn" type="button">☰ List</button></div>
       <div class="scrub"><button class="nav" id="prev" type="button" aria-label="Previous stop">←</button><div class="rail"><input id="range" type="range" min="0" max="1" step="0.001" value="0" aria-label="Timeline position"><div class="ticks" id="ticks"></div></div><button class="nav" id="next" type="button" aria-label="Next stop">→</button></div>
       <div class="readout" id="readout"></div></div></div>
@@ -71,22 +92,28 @@ ${jsonScript("sched-data", rideData())}`;
 }
 function registerBody() {
   return `<div id="regsky" aria-hidden="true"></div><canvas id="regbg" aria-hidden="true"></canvas>
-<div class="wrap"><div class="hero"><h1 class="outl">Register</h1><div class="hero-r"><div class="hub-status" id="hub-status" aria-live="polite"></div><p class="lede">Christ College students register here: one person creates the team, their partner joins with a code. Other colleges apply through Unstop.</p></div></div>
-<div id="reg-mount" data-base="../" data-full><p class="lede">Read the <a href="../faq/">FAQ</a> for eligibility and team details. Enable JavaScript to register, or email <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.</p></div></div>`;
+<div class="wrap"><div class="hero"><h1 class="outl">Register</h1><div class="hero-r"><div class="hub-status" id="hub-status" aria-live="polite"></div></div></div>
+<div id="reg-mount" data-base="../" data-full><noscript><p class="lede">Write to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> to register.</p></noscript></div></div>`;
 }
+const NAV = [["tracks", "Tracks"], ["schedule", "Schedule"], ["sponsors", "Sponsors"], ["faq", "FAQ"], ["contact", "Contact"]];
 const siteNav = (depth, slug) => `<header class="site-nav"><div class="sn-in">
 <a class="sn-brand" href="${depth}" aria-label="HACKnSKY home"><img src="/assets/logo-badge.webp" width="360" height="157" alt="HACKnSKY"></a>
 <span class="sn-date">22–23 Jan 2027 · DATARA ’27</span>
-<nav class="sn-links" aria-label="Pages"><a href="${depth}schedule/"${slug === "schedule" ? ' aria-current="page"' : ""}>Schedule</a><a href="${depth}faq/"${slug === "faq" ? ' aria-current="page"' : ""}>FAQ</a></nav>
-<div class="sn-actions"><a class="sn-cta" href="${depth}register/"${slug === "register" ? ' aria-current="page"' : ""}>Register</a></div>
+<nav class="sn-links" id="sn-links" aria-label="Pages">${NAV.map(([s, l]) => `<a href="${depth}${s}/"${slug === s ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
+<div class="sn-actions"><a class="sn-cta" href="${depth}register/"${slug === "register" ? ' aria-current="page"' : ""}>Register</a><button class="sn-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sn-links"><i></i><i></i><i></i></button></div>
 </div></header>`;
 
-const toonShell = (slug, p) => {
-  const depth = "../", url = `${E.siteUrl}${slug}/`;
+const HEAD = (slug, p, css) => {
+  const depth = "../", url = `${E.siteUrl}${slug}/`, desc = `${p.title} · HACKnSKY, ${E.dates.label}. ${E.tagline}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(p.title)} | HACKnSKY · DATARA ’27</title><meta name="description" content="${esc(p.title)} for HACKnSKY at ${esc(E.fest)}. ${esc(E.dates.label)}: ${esc(venueLine)}."><meta name="theme-color" content="#0b3b30">
-<link rel="canonical" href="${url}"><link rel="icon" href="/assets/hacknsky-cable-car-tab-64.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/assets/hacknsky-app-192.png"><link rel="manifest" href="/manifest.webmanifest"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="${depth}css/pages.css"><link rel="stylesheet" href="${depth}css/toon.css"><link rel="stylesheet" href="${depth}css/${p.toon === "schedule" ? "schedule3d" : "register"}.css"><link rel="stylesheet" href="${depth}css/nav.css">
-<meta property="og:title" content="${esc(p.title)} · HACKnSKY"><meta property="og:image" content="${E.siteUrl}assets/og.png"></head><body class="toon toon-${p.toon}">
+<title>${esc(p.title)} | HACKnSKY · DATARA ’27</title><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#0b3b30">
+<link rel="canonical" href="${url}"><link rel="icon" href="/assets/hacknsky-cable-car-tab-64.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/assets/hacknsky-app-192.png"><link rel="manifest" href="/manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="${depth}css/pages.css"><link rel="stylesheet" href="${depth}css/toon.css">${css.map((c) => `<link rel="stylesheet" href="${depth}css/${c}.css">`).join("")}<link rel="stylesheet" href="${depth}css/nav.css">
+<meta property="og:type" content="website"><meta property="og:site_name" content="HACKnSKY"><meta property="og:title" content="${esc(p.title)} · HACKnSKY"><meta property="og:description" content="${esc(E.tagline)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${E.siteUrl}assets/og.png"><meta name="twitter:card" content="summary_large_image"></head>`;
+};
+
+const toonShell = (slug, p) => {
+  const depth = "../";
+  return `${HEAD(slug, p, [p.toon === "schedule" ? "schedule3d" : "register"])}<body class="toon toon-${p.toon}">
 <a class="skip" href="#main">Skip to content</a>
 ${siteNav(depth, slug)}
 <main id="main" tabindex="-1">${p.body()}</main>
@@ -96,14 +123,11 @@ ${footer(depth)}
 
 const shell = (slug, p) => {
   if (p.toon) return toonShell(slug, p);
-  const depth = "../", url = `${E.siteUrl}${slug}/`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(p.title)} | HACKnSKY · DATARA ’27</title><meta name="description" content="${esc(p.title)} for HACKnSKY at ${esc(E.fest)}. ${esc(E.dates.label)}: ${esc(venueLine)}.">
-<link rel="canonical" href="${url}"><link rel="icon" href="/assets/hacknsky-cable-car-tab-64.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/assets/hacknsky-app-192.png"><link rel="manifest" href="/manifest.webmanifest"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="${depth}css/pages.css">${p.css ? `<link rel="stylesheet" href="${depth}css/${p.css}">` : ""}<link rel="stylesheet" href="${depth}css/nav.css">
-<meta property="og:title" content="${esc(p.title)} · HACKnSKY"><meta property="og:image" content="${E.siteUrl}assets/og.png"></head><body>
+  const depth = "../";
+  return `${HEAD(slug, p, ["info"])}<body class="toon info">
 <a class="skip" href="#main">Skip to content</a>
 ${siteNav(depth, slug)}
-<main id="main" tabindex="-1"><h1>${esc(p.title)}</h1><p class="lead">${p.lead}</p>${p.body()}</main>
+<main id="main" tabindex="-1"><div class="pg"><div class="pghead">${p.eyebrow ? `<p class="eyebrow">${esc(p.eyebrow)}</p>` : ""}<h1 class="outl">${esc(p.title)}</h1><p class="lead">${p.lead}</p></div>${p.body()}</div></main>
 ${footer(depth)}
 <script type="module" src="${depth}js/pages.js"></script></body></html>`;
 };

@@ -1,4 +1,4 @@
-// The only file organisers need to edit for launch. No build step needed beyond `npm run build`.
+// Site settings: dates, registration, backend connection and tracks. Event content lives in data/event.json.
 export const CONFIG = {
   startsAt: "2027-01-22T15:00:00+05:30",
   endsAt: "2027-01-23T12:45:00+05:30",
@@ -18,19 +18,21 @@ export const CONFIG = {
 
   analyticsEndpoint: "",  // optional: receives anonymous events and real-phone performance numbers
   contactEmail: "delta@cce.edu.in",
-  community: { label: "", url: "" }, // e.g. { label: "Join the WhatsApp group", url: "https://chat.whatsapp.com/…" }
-  siteUrl: "https://hacknsky.vercel.app/",
+  community: { label: "", url: "" },
+  siteUrl: "https://www.hacknsky.in/",
 };
 
-// Track names: ONE list, used by the 3D totems and the registration form.
-// The organisers have not yet confirmed the final four theme names; edit here (labels only) when they do.
+// Tracks: ONE list, used by the 3D totems, the track card and the registration form.
+// `k` is the full name stored with each registration. `short` is the label on the 3D totem.
 export const TRACKS = [
-  { k: "Sky", tag: "Drones, mapping, aerial data", ask: "Map a forest canopy without ever touching it.", ideas: ["Canopy maps from drone photos", "Landing-spot finder for rescue drones", "Cloud and light forecasts for farmers"], col: "#5ec2ff",
-    ico: '<path d="M3 17 21 4l-4 16-5-6z"/><path d="m12 14-1 5"/>' },
-  { k: "Canopy", tag: "Climate, forests, biodiversity", ask: "Make a hornbill count itself, passively and cheaply.", ideas: ["Bird-call counter on a tiny chip", "Tree-health score from leaf photos", "Trail-camera species logger"], col: "#4bd17a",
+  { k: "Artificial Intelligence & Data Science", short: "AI & DATA", tag: "Machine learning, analytics, intelligent applications", ask: "Turn raw data into a decision someone can act on.", ideas: ["Forecasting and anomaly detection", "Language and vision tools for local needs", "Data dashboards for public services"], col: "#5ec2ff",
+    ico: '<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="m7.5 7.5 3.3 8.4M16.5 7.5l-3.3 8.4M8 6h8"/>' },
+  { k: "Sustainability & Climate Tech", short: "CLIMATE", tag: "Energy, environment, resource efficiency", ask: "Help people use less and waste less, measurably.", ideas: ["Energy and water monitoring", "Waste sorting and recycling aids", "Biodiversity and forest tracking"], col: "#4bd17a",
     ico: '<path d="m12 3-6 8h3l-4 6h14l-4-6h3z"/><path d="M12 17v4"/>' },
-  { k: "River", tag: "Water, energy, flood resilience", ask: "Warn a village before the river rises, using only what is nearby.", ideas: ["Flood early-warning for villages", "Micro-hydro output predictor", "Live water-quality dashboard"], col: "#27d1d8",
-    ico: '<path d="M2 8c3-3 5 3 8 0s5 3 8 0 3-1 4-1"/><path d="M2 14c3-3 5 3 8 0s5 3 8 0 3-1 4-1"/><path d="M2 20c3-3 5 3 8 0s5 3 8 0 3-1 4-1"/>' },
-  { k: "Summit", tag: "Open track", ask: "Build anything and demo it.", ideas: ["Any idea, shipped as a demo", "A tool for the next hackathon", "Your own idea, judged on impact"], col: "#c6f04e",
-    ico: '<path d="M2 20 9 6l4 7 3-4 6 11z"/>' },
+  { k: "Healthcare & Wellbeing", short: "HEALTH", tag: "Care, accessibility, mental and physical wellbeing", ask: "Make care easier to reach, understand or deliver.", ideas: ["Triage and symptom guidance", "Tools for caregivers and patients", "Accessibility aids"], col: "#ff8a8a",
+    ico: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>' },
+  { k: "Smart Systems & Automation", short: "SYSTEMS", tag: "IoT, embedded systems, robotics, automation", ask: "Connect sensors, software and machines into something that runs by itself.", ideas: ["Sensor networks and alerts", "Workflow and process automation", "Low-cost embedded controllers"], col: "#27d1d8",
+    ico: '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>' },
+  { k: "Open Innovation", short: "OPEN", tag: "Any idea that solves a real problem", ask: "Bring your own problem and show why it matters.", ideas: ["A problem you have seen first-hand", "A tool for students or institutions", "Anything judged on impact and execution"], col: "#c6f04e",
+    ico: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.9.7 1.5 1.6 1.5 2.6h4c0-1 .6-1.9 1.5-2.6A6 6 0 0 0 12 3z"/>' },
 ];
