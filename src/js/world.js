@@ -954,9 +954,9 @@ export async function startWorld(profile, introDone, mobile) {
   // ---- countdown to the start: 3D text only (no boxes), bottom-right of the hero on desktop ----
   const COUNT = (() => {
     const START = Date.parse(CONFIG.startsAt), units = ["d", "h", "m", "s"], tiles = [], g = new THREE.Group();
-    const TW = 1.5, TH = 0.7, PITCH = 1.7, SPAN = (units.length - 1) * PITCH + TW;
+    const CW = 150, CH = 140, TW = 0.75, TH = 0.7, PITCH = 0.79, SPAN = (units.length - 1) * PITCH + TW;
     units.forEach((label, i) => {
-      const cv = document.createElement("canvas"); cv.width = 300; cv.height = 140;
+      const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH;
       const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(TW, TH), mat); m.renderOrder = 21;
@@ -967,14 +967,14 @@ export async function startWorld(profile, introDone, mobile) {
     // transparent canvas: just the number and its unit, no tile behind them
     const draw = (T, val) => {
       const x = T.cv.getContext("2d"), W = T.cv.width, H = T.cv.height;
-      const nF = "800 96px Outfit, system-ui, sans-serif", uF = "700 46px Outfit, system-ui, sans-serif";
-      x.clearRect(0, 0, W, H); x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 12; x.strokeStyle = "#04150f";
+      const nF = "800 92px Outfit, system-ui, sans-serif", uF = "700 44px Outfit, system-ui, sans-serif";
+      x.clearRect(0, 0, W, H); x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 10; x.strokeStyle = "#04150f";
       x.font = nF; const nw = x.measureText(val).width;
       x.font = uF; const uw = x.measureText(T.label).width;
-      const x0 = (W - (nw + 10 + uw)) / 2;
+      const x0 = (W - (nw + 8 + uw)) / 2;
       x.textAlign = "left";
       x.font = nF; x.strokeText(val, x0, H / 2); x.fillStyle = "#e9ff9a"; x.fillText(val, x0, H / 2);
-      x.font = uF; x.strokeText(T.label, x0 + nw + 10, H / 2 + 8); x.fillStyle = "#fbf5e7"; x.fillText(T.label, x0 + nw + 10, H / 2 + 8);
+      x.font = uF; x.strokeText(T.label, x0 + nw + 8, H / 2 + 8); x.fillStyle = "#fbf5e7"; x.fillText(T.label, x0 + nw + 8, H / 2 + 8);
       T.tex.needsUpdate = true;
     };
     let left = Infinity;
@@ -989,7 +989,7 @@ export async function startWorld(profile, introDone, mobile) {
     function place(vis, time, aspect, portrait) {
       g.visible = vis > 0.01 && left > 0; if (!g.visible) return;
       const d = 14, vh = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), vw = vh * aspect;
-      const wTot = portrait ? vw * 0.78 : Math.min(vw * 0.4, vh * 0.62), sc = wTot / SPAN;
+      const wTot = portrait ? vw * 0.82 : Math.min(vw * 0.34, vh * 0.5), sc = wTot / SPAN;
       const nx = portrait ? 0 : 0.55, ny = portrait ? 0.19 : -0.85;
       camera.getWorldDirection(_f); _r.crossVectors(_f, camera.up).normalize(); _u.crossVectors(_r, _f).normalize();
       g.position.copy(camera.position).addScaledVector(_f, d).addScaledVector(_r, nx * vw / 2).addScaledVector(_u, ny * vh / 2);
