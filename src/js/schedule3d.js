@@ -16,9 +16,10 @@ data.chapters.forEach((c, ci) => {
 });
 const N = ST.length;
 
+const sp = document.createElement("div"); sp.id = "rideSp"; sp.setAttribute("aria-hidden", "true"); document.body.append(sp);
 const sched = $("#sched3d"), rig = $("#rig"), range = $("#range"), chipsEl = $("#chips"), live = $("#live");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let VW = 0, VH = 0, SP = 560, GX = 0, CY = 0, cards = [], tiles = [], track, gondola, fall, tint, buildId = 0;
+let VW = 0, VH = 0, K = 420, SP = 560, GX = 0, CY = 0, cards = [], tiles = [], track, gondola, fall, tint, buildId = 0;
 let t = 0, tt = 0, camX = 0, active = -1, yaw = 0, pitch = 0, tyaw = 0, tpitch = 0, started = false, lastW = 0, lastH = 0;
 
 const TY = (i) => CY + 24 * Math.sin(i * .9) + 12 * Math.sin(i * 2.3);
@@ -35,7 +36,7 @@ const toUrl = (cv) => new Promise((res) => cv.toBlob((b) => res(b ? URL.createOb
 
 async function build() {
   const id = ++buildId; VW = sched.clientWidth; VH = sched.clientHeight; lastW = VW; lastH = VH;
-  const mob = VW < 820; SP = mob ? Math.max(300, VW * .84) : clamp(VW * .4, 470, 620); GX = VW * .5; CY = VH * .5;
+  const mob = VW < 820; K = clamp(Math.round(innerHeight * .5), 300, 520); SP = mob ? Math.max(300, VW * .84) : clamp(VW * .4, 470, 620); GX = VW * .5; CY = VH * .5;
   const dprBase = Math.min(devicePixelRatio || 1, mob ? 1 : 1.5);
   const addLay = (d, html = "", bleed = false) => { const l = document.createElement("div"); l.className = "lay" + (bleed ? " b" : ""); l.style.transform = `translateZ(${-d}px) scale(${(P + d) / P})`; l.innerHTML = html; return l; };
   const layers = [], newTiles = [];
@@ -56,6 +57,7 @@ async function build() {
   if (id !== buildId) return;
   const old = tiles; rig.replaceChildren(...layers); tiles = newTiles; old.forEach((o) => { const u = o.el.style.backgroundImage.slice(5, -2); if (u.startsWith("blob:")) URL.revokeObjectURL(u); });
   tint?.remove(); tint = document.createElement("div"); tint.id = "tint"; rig.parentNode.append(tint); active = -1;
+  sp.style.height = K * (N - 1) + Math.max(innerHeight, screen.height || 0) + 160 + "px"; if (document.body.classList.contains("ride")) scrollTo(0, Math.round(tt * K));
   sched.classList.add("ready"); if (!started) { started = true; requestAnimationFrame(frame); }
 }
 
@@ -87,28 +89,34 @@ function frame(ts) {
 }
 
 // ---- controls
-const go = (v) => { tt = clamp(Math.round(v), 0, N - 1); if (reduced) t = tt; };
+const toScroll = (v, smooth) => scrollTo({ top: Math.round(v * K), behavior: smooth && !reduced ? "smooth" : "auto" });
+const go = (v) => { tt = clamp(Math.round(v), 0, N - 1); if (reduced) t = tt; toScroll(tt); };
 const step = (d) => go(Math.round(tt) + d);
 data.chapters.forEach((c, ci) => { const b = document.createElement("button"); b.type = "button"; b.textContent = c.chip; b.dataset.ch = ci; chipsEl.append(b); });
 ST.forEach((s, i) => { const e = document.createElement("i"); e.style.left = (i / (N - 1)) * 100 + "%"; if (s.kind === "sign") e.className = "g"; $("#ticks").append(e); });
 range.max = N - 1;
 $("#next").onclick = () => step(1); $("#prev").onclick = () => step(-1);
 chipsEl.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(CHAPTER_START[+b.dataset.ch]); });
-range.addEventListener("input", () => { tt = +range.value; t = tt; }); range.addEventListener("change", () => go(tt));
+range.addEventListener("input", () => { tt = +range.value; t = tt; scrollTo(0, Math.round(tt * K)); }); range.addEventListener("change", () => go(tt));
 const drag = { on: false, x: 0, t0: 0, moved: false };
 sched.addEventListener("click", (e) => { const c = e.target.closest(".card"); if (c && !drag.moved) go(+c.dataset.i); });
 const hideHint = () => $("#hint").classList.add("gone"); setTimeout(hideHint, 9000);
-let wheelT; sched.addEventListener("wheel", (e) => { e.preventDefault(); hideHint(); tt = clamp(tt + (e.deltaY + e.deltaX) * .0022, 0, N - 1); clearTimeout(wheelT); wheelT = setTimeout(() => go(tt), 160); }, { passive: false });
+// the page itself scrolls: moving down the page rides the cable car forward. A short pause after scrolling settles on the nearest stop.
+let snapT; addEventListener("scroll", () => {
+  if (!document.body.classList.contains("ride") || document.body.classList.contains("listmode") || !K) return;
+  tt = clamp(scrollY / K, 0, N - 1); if (scrollY > 8) hideHint(); clearTimeout(snapT);
+  snapT = setTimeout(() => { if (drag.on) return; const target = Math.round(tt); if (Math.abs(scrollY - target * K) > 2) toScroll(target, true); }, 150);
+}, { passive: true });
 addEventListener("keydown", (e) => { if (!document.body.classList.contains("ride") || document.body.classList.contains("listmode") || e.target.matches("input,textarea,select")) return;
   const k = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key]; if (k) { e.preventDefault(); hideHint(); step(k); } if (e.key === "Home") go(0); if (e.key === "End") go(N - 1); });
-sched.addEventListener("pointerdown", (e) => { if (e.target.closest(".ctrl")) return; drag.on = true; drag.moved = false; drag.x = e.clientX; drag.t0 = tt; sched.classList.add("drag"); hideHint(); });
-addEventListener("pointermove", (e) => { if (drag.on) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 8) drag.moved = true; if (drag.moved) tt = clamp(drag.t0 - dx / SP * 1.1, 0, N - 1); }
+sched.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.target.closest(".ctrl")) return; drag.on = true; drag.moved = false; drag.x = e.clientX; drag.t0 = tt; sched.classList.add("drag"); hideHint(); });
+addEventListener("pointermove", (e) => { if (drag.on) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 8) drag.moved = true; if (drag.moved) { tt = clamp(drag.t0 - dx / SP * 1.1, 0, N - 1); scrollTo(0, Math.round(tt * K)); } }
   else if (e.pointerType === "mouse" && !reduced && document.body.classList.contains("ride")) { tyaw = (e.clientX / innerWidth - .5) * 6; tpitch = (e.clientY / innerHeight - .5) * -3; } });
 addEventListener("pointerup", () => { if (!drag.on) return; drag.on = false; sched.classList.remove("drag"); go(tt); setTimeout(() => (drag.moved = false), 0); });
 addEventListener("pointercancel", () => { drag.on = false; sched.classList.remove("drag"); go(tt); });
 
 // ---- list <-> ride
-const setList = (on) => { document.body.classList.toggle("listmode", on); $("#flip").hidden = !on; if (!on) { scrollTo(0, 0); } };
+const setList = (on) => { document.body.classList.toggle("listmode", on); $("#flip").hidden = !on; if (!on) scrollTo(0, Math.round(tt * K)); else scrollTo(0, 0); };
 $("#listBtn").onclick = () => setList(true); $("#flip").onclick = () => setList(false);
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(sched.clientWidth - lastW) > 40 || Math.abs(sched.clientHeight - lastH) > 140) build(); }, 300); });
 

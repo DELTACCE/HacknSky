@@ -838,7 +838,7 @@ export async function startWorld(profile, introDone, mobile) {
   });
   let gateHover = -1;
   function layoutGate() { // called on resize: one mast on the right in landscape, centred in portrait, always inside the frame
-    const asp = Math.max(0.3, innerWidth / innerHeight), p = pose(LAST, portrait), fwd = p.tgt.clone().sub(p.pos).normalize(), right = V3(0, 0, 0).crossVectors(fwd, V3(0, 1, 0)).normalize();
+    const asp = Math.max(0.3, innerWidth / (rH || innerHeight)), p = pose(LAST, portrait), fwd = p.tgt.clone().sub(p.pos).normalize(), right = V3(0, 0, 0).crossVectors(fwd, V3(0, 1, 0)).normalize();
     const D = 38, halfH = D * Math.tan(THREE.MathUtils.degToRad(p.fov / 2)), halfW = halfH * asp, nx = portrait ? 0 : 0.46;
     const P0 = p.pos.clone().addScaledVector(fwd, D).addScaledVector(right, nx * halfW);
     const signW = portrait ? 1.5 * halfW : 0.56 * halfW, k = signW / 16, ys = portrait ? [-0.02, -0.36, -0.7] : [0.5, 0.02, -0.46];
@@ -847,7 +847,7 @@ export async function startWorld(profile, introDone, mobile) {
     const top = o => o.y + o.H * k / 2; const topY = Math.max(...gateSigns.map(top)) + 2.2 * k;
     mast.scale.set(1.1 * k, topY + 3, 1.1 * k); mast.position.set(0, (topY - 3) / 2, 0); finial.scale.setScalar(k); finial.position.set(0, topY + 0.6 * k, 0);
   }
-  function pickGate(e) { if (!gate.visible || stage < LAST - 0.15 || !Game.started) return -1; ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(gateHits, false); return h.length ? h[0].object.userData.i : -1; }
+  function pickGate(e) { if (!gate.visible || stage < LAST - 0.15 || !Game.started) return -1; ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / (rH || innerHeight)) * 2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(gateHits, false); return h.length ? h[0].object.userData.i : -1; }
 
   // ---- totem focus: tap a totem -> camera glides in and a floating 3D detail card opens beside it ----
   let focus = -1, fk = 0, fz = 0, hoverK = -1, closeTimer;
@@ -862,7 +862,7 @@ export async function startWorld(profile, introDone, mobile) {
     focus = fk = k; const tr = TRACKS[k], q = (s) => trkbar.querySelector(s); trkbar.style.setProperty("--c", tr.col); q(".tc-pill").textContent = "Track 0" + (k + 1); q(".tc-name").textContent = tr.k; q(".tc-tag").textContent = tr.tag; q(".tc-ask").textContent = tr.ask;
     q(".tc-ico").innerHTML = tr.ico; q(".tc-ideas").innerHTML = tr.ideas.map((s) => "<li>" + s + "</li>").join(""); q(".tc-body").scrollTop = 0; syncPick(); trkbar.classList.add("on"); document.body.style.cursor = ""; }
   function closeFocus() { clearTimeout(closeTimer); if (focus < 0) return; focus = -1; trkbar.classList.remove("on"); }
-  function pickTotem(e) { if (curCh !== 4 || !Game.started) return -1; ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(hitMeshes, false); return h.length ? h[0].object.userData.k : -1; }
+  function pickTotem(e) { if (curCh !== 4 || !Game.started) return -1; ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / (rH || innerHeight)) * 2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(hitMeshes, false); return h.length ? h[0].object.userData.k : -1; }
   addEventListener("click", (e) => { if (e.target.closest("button,a,header,#tcard,input,select")) return; const gi = pickGate(e); if (gi >= 0) { const q = GATE[gi].main && Game.squad >= 0 ? "?track=" + encodeURIComponent(TRACKS[Game.squad].k) : ""; location.assign(GATE[gi].href + q); return; } const k = pickTotem(e); if (k >= 0 && k !== focus) openFocus(k); else if (focus >= 0) closeFocus(); });
   addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; const k = focus < 0 ? pickTotem(e) : -1, gi = pickGate(e); if (k !== hoverK || gi !== gateHover) { hoverK = k; gateHover = gi; document.body.style.cursor = k >= 0 || gi >= 0 ? "pointer" : ""; } }, { passive: true });
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeFocus(); });
@@ -902,13 +902,16 @@ export async function startWorld(profile, introDone, mobile) {
   addEventListener("pointermove", (e) => { pointer.x = (e.clientX / innerWidth - 0.5) * 2; pointer.y = (e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
   let capKey = "";
   let rW = 0, rH = 0;
+  // the canvas is sized to the large viewport: when a phone browser hides its toolbar nothing is left uncovered, and caption layout never depends on a transient toolbar state
+  const lvProbe = document.createElement("div"); lvProbe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none"; document.body.append(lvProbe);
+  const viewH = () => Math.max(innerHeight, lvProbe.offsetHeight || 0);
   let resScale = 1; // runtime resolution guard: only ever lowered, and only if the device genuinely can't keep up
   function applyBuffer() {
     const pixels = low ? 0.5e6 : coarse ? 2.6e6 : 4e6;
     renderer.setDrawingBufferSize(rW, rH, Math.min(devicePixelRatio, low ? 1.25 : coarse ? 1.5 : 1.75, Math.sqrt(pixels / (rW * rH))) * resScale);
   }
   function resize() {
-    const w = innerWidth, h = innerHeight; if (rW && w === rW && (h === rH || ((light || coarse) && Math.abs(h - rH) < rH * 0.22))) return; rW = w; rH = h;
+    const w = innerWidth, h = viewH(); if (rW && w === rW && (h === rH || ((light || coarse) && Math.abs(h - rH) < rH * 0.22))) return; rW = w; rH = h;
     applyBuffer();
     portrait = w / h < 0.9; aspect = Math.round((w / h) * 20) / 20 || 1;
     camera.aspect = w / h; camera.fov = portrait ? 58 : 45; camera.updateProjectionMatrix(); measure(); layoutGate();
