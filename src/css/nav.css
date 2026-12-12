@@ -75,13 +75,14 @@ header.site-nav.open .sn-menu i:nth-child(3) { transform: translateY(-6px) rotat
   header.site-nav .sn-links a { padding: .75rem 1rem; font-size: 1rem; }
 }
 
-/* slimmer bar: smaller badge, no date line, tighter padding */
-header.site-nav { padding: calc(.4rem + env(safe-area-inset-top)) clamp(.6rem, 2vw, 1.2rem) .3rem; }
-header.site-nav .sn-in { padding: .22rem .3rem .22rem .32rem; gap: .4rem; box-shadow: 0 4px 18px rgba(2, 12, 10, .22); }
+/* brand: app symbol plus cream wordmark, no pill */
+header.site-nav { padding: calc(.45rem + env(safe-area-inset-top)) clamp(.6rem, 2vw, 1.2rem) .3rem; }
+header.site-nav .sn-in { padding: .3rem .4rem .3rem .45rem; gap: .5rem; box-shadow: 0 4px 18px rgba(2, 12, 10, .22); }
 header.site-nav .sn-date { display: none; }
-header.site-nav .sn-brand { padding: .1rem .42rem; }
-header.site-nav .sn-brand img { height: 1.35rem; }
-header.site-nav .sn-links a { padding: .36rem .7rem; font-size: .84rem; }
-header.site-nav .sn-cta { padding: .4rem .95rem; font-size: .82rem; }
-header.site-nav .sn-menu { width: 2rem; height: 2rem; }
-@media (max-width: 900px) { header.site-nav .sn-brand img { height: 1.25rem; } header.site-nav .sn-cta { padding: .4rem .8rem; } }
+header.site-nav .sn-brand { background: none; padding: 0; gap: .6rem; }
+header.site-nav .sn-brand .sn-sym { height: 2.6rem; width: auto; border-radius: .6rem; }
+header.site-nav .sn-brand .sn-word { height: 1.05rem; width: auto; }
+header.site-nav .sn-links a { padding: .4rem .75rem; font-size: .86rem; }
+header.site-nav .sn-cta { padding: .45rem 1rem; font-size: .84rem; }
+@media (max-width: 900px) { header.site-nav .sn-brand .sn-sym { height: 2.35rem; } header.site-nav .sn-brand .sn-word { height: .95rem; } }
+@media (max-width: 380px) { header.site-nav .sn-brand .sn-word { display: none; } }

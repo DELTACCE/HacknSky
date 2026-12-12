@@ -101,7 +101,7 @@ export async function startWorld(profile, introDone, mobile) {
   const hemi = new THREE.HemisphereLight(0xfff1d6, 0x5f7a3a, 1.0); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffe2b0, 2.2); sun.position.set(-50, 70, 40); scene.add(sun);
   if (renderer.shadowMap.enabled) {
-    sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536);
+    sun.castShadow = true; sun.shadow.mapSize.set(coarse ? 1024 : 1536, coarse ? 1024 : 1536);
     Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 55, bottom: -55, near: 10, far: 220 });
     sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6; sun.target.position.set(0, 5, -10); scene.add(sun.target);
   }
@@ -596,7 +596,7 @@ export async function startWorld(profile, introDone, mobile) {
     const pos = curves.pos.getPoint(t), tgt = curves.tgt.getPoint(t);
     const w = sm(1.3, 1.9, stage) * (1 - sm(2.75, 3.0, stage));
     if (w > 0.001) { const C = cableAt(cabU, -3.2); tmpC.copy(C); tmpC.y -= 2.8; tgt.lerp(tmpC, w); pos.lerp(C.add(chaseOff), w); } // the camera chases the gondola wherever it is
-    if (portrait) pos.sub(tgt).multiplyScalar(1.3).add(tgt);
+    if (portrait) { const tk = sm(0, 1, 1 - Math.min(1, Math.abs(stage - 4) / 0.9)); pos.sub(tgt).multiplyScalar(1.3 + 0.75 * tk).add(tgt); } // pull back on the track plaza so all five totems fit a phone frame
     return { pos, tgt, fov: portrait ? 58 : 45 };
   }
 
@@ -670,9 +670,9 @@ export async function startWorld(profile, introDone, mobile) {
       { ...label, t: "2 DAYS  ·  2 VENUES", rel: 0.17, ls: 0.14, delay: 1.0 }] },
     trk: { ...place(P, 4, 12, { ny: -0.88, anchor: "bottom", size: 0.06, maxW: 0.4 }, { ny: 0.8, size: 0.045 }), lines: [
       { ...label, t: "TRACKS", rel: 0.26, gap: 0.1, delay: 0 },
-      { ...head, t: "Five tracks.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "Pick one.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.4 },
+      { ...head, t: "Five tracks.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "Real problems.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.4 },
       { ...body, t: "Final problem statements drop 20 January.", rel: 0.3, lh: 1.3, delay: 0.85 }] },
-    ...Object.fromEntries(TRACKS.map((t, i) => ["tot" + i, { stage: 4, at: () => V3(TOT[i].x, TOT[i].y + 8.6, TOT[i].z), anchor: "center", size: P ? 0.036 : 0.04, maxW: P ? 0.2 : 0.1, tilt: [0, 0, 0], lines: [
+    ...Object.fromEntries(TRACKS.map((t, i) => ["tot" + i, { stage: 4, at: () => V3(TOT[i].x, TOT[i].y + 8.6 + (P && i % 2 ? 3.4 : 0), TOT[i].z), anchor: "center", size: P ? 0.027 : 0.04, maxW: P ? 0.2 : 0.1, tilt: [0, 0, 0], lines: [
       { ...head, t: t.short, rel: 1, lh: 1.0, c0: "#ffffff", c1: t.col, delay: 0.3 + i * 0.18 },
       { ...label, t: "TAP TO OPEN", rel: 0.24, ls: 0.12, lh: 1.5, delay: 0.6 + i * 0.18 }] }])),
     play: { ...place(P, 5, 12, { size: 0.075 }, { size: 0.055 }), lines: [
@@ -854,7 +854,7 @@ export async function startWorld(profile, introDone, mobile) {
   const focusCenter = new THREE.Vector3(), focusGoal = new THREE.Vector3();
   const hitMeshes = totems.map((x) => x.hit);
   const trkbar = $("#tcard"), pickBtn = $("#pick"), backBtn = $("#back");
-  const syncPick = () => { pickBtn.innerHTML = Game.squad === fk ? "Track selected ✓" : "Pick " + TRACKS[fk].k + ' <span aria-hidden="true">→</span>'; };
+  const syncPick = () => { pickBtn.innerHTML = 'Full track details <span aria-hidden="true">→</span>'; };
   function openFocus(k) {
     clearTimeout(closeTimer); const tt = TOT[k]; focusGoal.set(tt.x, tt.y + 5, tt.z);
     if (fz < 0.002 || reduced) focusCenter.copy(focusGoal);
@@ -866,7 +866,7 @@ export async function startWorld(profile, introDone, mobile) {
   addEventListener("click", (e) => { if (e.target.closest("button,a,header,#tcard,input,select")) return; const gi = pickGate(e); if (gi >= 0) { const q = GATE[gi].main && Game.squad >= 0 ? "?track=" + encodeURIComponent(TRACKS[Game.squad].k) : ""; location.assign(GATE[gi].href + q); return; } const k = pickTotem(e); if (k >= 0 && k !== focus) openFocus(k); else if (focus >= 0) closeFocus(); });
   addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; const k = focus < 0 ? pickTotem(e) : -1, gi = pickGate(e); if (k !== hoverK || gi !== gateHover) { hoverK = k; gateHover = gi; document.body.style.cursor = k >= 0 || gi >= 0 ? "pointer" : ""; } }, { passive: true });
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeFocus(); });
-  backBtn.onclick = closeFocus; pickBtn.onclick = () => { if (Game.squad !== fk) { setSquad(fk); syncPick(); closeTimer = setTimeout(closeFocus, 900); } else closeFocus(); };
+  backBtn.onclick = closeFocus; pickBtn.onclick = () => { location.assign("tracks/#" + (TRACKS[fk].id || "")); };
   $("#next-track").onclick = () => openFocus((fk + 1) % TRACKS.length);
   Game.onSquad.push(() => { if (focus >= 0) syncPick(); });
 
@@ -905,7 +905,7 @@ export async function startWorld(profile, introDone, mobile) {
   let resScale = 1; // runtime resolution guard: only ever lowered, and only if the device genuinely can't keep up
   function applyBuffer() {
     const pixels = low ? 0.5e6 : coarse ? 2.6e6 : 4e6;
-    renderer.setDrawingBufferSize(rW, rH, Math.min(devicePixelRatio, low ? 1.25 : coarse ? 2 : 1.75, Math.sqrt(pixels / (rW * rH))) * resScale);
+    renderer.setDrawingBufferSize(rW, rH, Math.min(devicePixelRatio, low ? 1.25 : coarse ? 1.5 : 1.75, Math.sqrt(pixels / (rW * rH))) * resScale);
   }
   function resize() {
     const w = innerWidth, h = innerHeight; if (rW && w === rW && (h === rH || ((light || coarse) && Math.abs(h - rH) < rH * 0.22))) return; rW = w; rH = h;
@@ -1055,11 +1055,11 @@ export async function startWorld(profile, introDone, mobile) {
     perfT += elapsed; elapsed = 0;
     if (++perfN === 600) track("perf", { avgMs: Math.round(perfT / perfN * 1000), profile, dpr: renderer.getPixelRatio() });
     // resolution guard: if a device really can't hold ~30 fps, trade pixels (never effects) until it can
-    if (!light && ++settle > 90) { slowRun = raw > 0.04 && raw < 0.5 ? slowRun + 1 : Math.max(0, slowRun - 2); if (slowRun > 45 && resScale > 0.6) { resScale = Math.max(0.6, resScale * 0.85); slowRun = 0; applyBuffer(); } }
+    if (!light && ++settle > 45) { slowRun = raw > 0.04 && raw < 0.5 ? slowRun + 1 : Math.max(0, slowRun - 2); if (slowRun > 24 && resScale > 0.55) { resScale = Math.max(0.55, resScale * 0.85); slowRun = 0; applyBuffer(); } }
     tick(dt, time);
   }
 
-  // ---- warm-up: compile, upload and rehearse the whole scroll while the loader is up ----------
+  // ---- warm-up: compile shaders and upload one frame while the loader is up ----------
   const nextFrame = () => new Promise((r) => { let d = false; const f = () => { if (!d) { d = true; r(); } }; requestAnimationFrame(f); setTimeout(f, 100); });
   async function warmUp() {
     // 1) Every shader program, shadow program, texture and buffer, including everything normally culled or hidden
@@ -1072,32 +1072,14 @@ export async function startWorld(profile, introDone, mobile) {
     reveal(gate);
     camera.position.set(8, 17, 46); camera.lookAt(-2, 11, -16); camera.updateMatrixWorld();
     try { if (renderer.compileAsync && renderer.extensions.has("KHR_parallel_shader_compile")) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch (e) { console.warn("compile warm-up:", e); }
-    show(86, "Uploading the valley");
+    show(92, "Uploading the valley");
     try { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); } catch (e) { showError("Render warm-up failed: " + e.message); }
     await nextFrame();
     for (const o of culled) o.frustumCulled = true;
     for (const [o, v] of hidden) o.visible = v;
-    // 2) Rehearse the scroll for real: walk the actual page top to bottom, running the same update and draw code as the live loop,
-    //    so layout, chapter HUD, captions, falls detail, cabins and every camera angle are already warm on the first real scroll.
-    await introDone;
-    if (document.hidden || contextLost) return;
-    const y0 = scrollY, vhNow = innerHeight, maxY = Math.max(0, ROOT.scrollHeight - vhNow), n = mobile ? 24 : clamp(Math.round(maxY / (vhNow * 0.28)), 24, 90), t0 = performance.now();
-    warming = true; intro0 = -1e3; let simT = 0;
-    try {
-      for (let i = 0; i <= n; i++) {
-        scrollTo(0, Math.round(maxY * i / n)); simT += 0.12; tick(0.12, simT);
-        show(88 + 11 * i / n, "Rehearsing the scroll");
-        await nextFrame();
-        if (performance.now() - t0 > 20000 || contextLost) break; // never let a very slow device sit on the loader
-      }
-    } catch (e) { console.warn("scroll rehearsal:", e); }
-    // 3) Put everything back exactly as a fresh visit expects it
-    scrollTo(0, y0);
-    for (const cap of Object.values(captions)) for (const ln of cap.lines) { ln.vis = false; ln.t = 0; ln.lg.visible = false; for (const un of ln.units) { un.p = 0; un.g.visible = false; un.front.material.opacity = un.back.material.opacity = 0; } }
-    smooth = 0; curCh = -1; fz = 0; intro0 = -1e3; try { tick(0.016, simT); } catch (e) { /* the live loop redraws next frame */ }
-    intro0 = null; warming = false; shadowTick = 0; slowRun = 0; settle = 0; elapsed = frameBudget = 0; clock.getDelta();
-    for (const cap of Object.values(captions)) for (const ln of cap.lines) { ln.vis = false; ln.t = 0; ln.lg.visible = false; for (const un of ln.units) { un.p = 0; un.g.visible = false; un.front.material.opacity = un.back.material.opacity = 0; } }
-    smooth = 0; curCh = -1;
+    // Nothing else is rehearsed: the loader ends as soon as the shaders are compiled and one frame is uploaded,
+    // and scrolling costs only what the live loop already does.
+    smooth = 0; curCh = -1; intro0 = null; warming = false; shadowTick = 0; slowRun = 0; settle = 0; elapsed = frameBudget = 0; clock.getDelta();
   }
   try { await warmUp(); } catch (e) { warming = false; intro0 = null; console.warn("warm-up:", e); }
   show(99, "World ready"); await boot(100, "World ready"); show(100);

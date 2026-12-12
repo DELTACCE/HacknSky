@@ -64,3 +64,22 @@ body.info a{color:#0b3b30}
 .card.prose{padding:1.4rem 1.5rem}.card.prose h2{font-size:1.25rem;margin:1.6rem 0 .5rem}.card.prose h2:first-child{margin-top:0}.card.prose h2::after{display:none}
 .card.prose p,.card.prose li{color:#2c3a33}
 @media(max-width:560px){.pghead h1.outl{-webkit-text-stroke:6px #0b2b24}.pg{padding-top:5.6rem}.info .card{padding:1rem}}
+/* tracks page */
+.chips{display:flex;flex-wrap:wrap;gap:.55rem;margin:0 0 1.6rem}
+.chips a{display:inline-flex;align-items:center;gap:.45rem;padding:.45rem .95rem;border:3px solid var(--ink);border-radius:999px;background:var(--cream);color:var(--ink);font-weight:800;font-size:.9rem;text-decoration:none;box-shadow:3px 3px 0 var(--ink)}
+.chips a::before{content:"";width:.7rem;height:.7rem;border-radius:50%;background:var(--c);border:2px solid var(--ink)}
+.chips a:hover{transform:translateY(-1px)}
+.trk-list{display:grid;gap:2.2rem}
+.trk{scroll-margin-top:6.5rem}
+.trk-head{display:flex;gap:1rem;align-items:center;margin-bottom:.8rem}
+.trk-head h2{margin:0;font-size:clamp(1.35rem,3.6vw,2rem);line-height:1.1}.trk-head h2::after{display:none}
+.trk .tn{flex:none;display:grid;place-items:center;width:3.2rem;height:3.2rem;border:3px solid var(--ink);border-radius:50%;background:var(--c);color:var(--ink);font-weight:900;font-size:1.1rem;box-shadow:3px 3px 0 var(--ink)}
+.trk-sum{margin:.15rem 0 0;font-weight:700;color:#17493d}
+.trk-over{margin:0 0 1rem;font-size:1.05rem;font-weight:600;line-height:1.55;max-width:52rem;color:#0b2b24}
+.trk-cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.trk .card{border-top:10px solid var(--c)}
+.trk .card ul{margin:.3rem 0 0;padding-left:1.2rem;display:grid;gap:.45rem}
+.trk .card h3.sub{margin-top:1rem}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 0}.tags span{padding:.2rem .65rem;border:2px solid var(--ink);border-radius:999px;background:#fff9ea;font-weight:700;font-size:.82rem}
+@media(max-width:760px){.trk-cols{grid-template-columns:1fr}.trk-head{align-items:flex-start}}
+.faq details p a{color:var(--em);font-weight:800;text-underline-offset:.2em}

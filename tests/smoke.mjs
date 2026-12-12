@@ -34,9 +34,11 @@ try {
       assert(!requests.some((url) => /\/assets\/(?:world|three|intro)-/.test(url)), "Plain mode loaded a 3D bundle");
     }
     if (p === "register/") {
-      // Settings are stubbed so the check does not depend on a live Supabase project.
-      await pg.locator(".pill-soon").waitFor();
-      assert.equal(await pg.locator("form input").count(), 0);
+      // Both registration routes and the boarding pass render without any backend.
+      await pg.locator(".route-card").first().waitFor();
+      assert.equal(await pg.locator(".route-card").count(), 2);
+      await pg.fill('#pass-form [name="name"]', "Test Name");
+      assert.equal((await pg.locator("#pass-name").textContent()).trim(), "Test Name");
     }
     const h1 = p.startsWith("?") || p === "" ? true : await pg.locator("h1").count();
     if (errs.length || !h1) { bad++; console.log("FAIL", p || "/", errs.join(" | ")); } else console.log("ok  ", p || "/");
@@ -95,8 +97,8 @@ try {
   await animated.locator("#loadout.gone").waitFor({ state: "attached", timeout: 90000 });
   const timing = await animated.evaluate(() => window.introTiming);
   assert(timing.build - timing.play >= 4400, "Mobile valley build interrupted the intro flight");
-  assert(!timing.earlyScroll && timing.steps > 0 && timing.steps <= 24, "Mobile rehearsal ran early or exceeded its budget");
-  console.log(`ok   Mobile build started ${Math.round(timing.build - timing.play)} ms after intro reveal; ${timing.steps} scroll steps`);
+  assert(timing.steps === 0, "The loader must not simulate scrolling");
+  console.log(`ok   Mobile build started ${Math.round(timing.build - timing.play)} ms after intro reveal; no simulated scrolling`);
 } finally {
   await b?.close();
   await new Promise((resolve) => server.httpServer.close(resolve));

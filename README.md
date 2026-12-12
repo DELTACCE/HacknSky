@@ -19,7 +19,7 @@ src/js/   config.js (edit me) · api.js (Supabase REST + auth) · register.js (h
 src/css/  style.css (3D) · pages.css · register.css · admin.css · footer.css
 data/event.json   single source of truth for the info pages (run `npm run pages` after editing)
 backend/supabase/ schema.sql (tables, rules, functions) · README · tests/ (SQL tests)
-tests/    smoke.mjs (every page of dist/) · e2e/ (browser + real Postgres: registration, admin, MFA, security)
+tests/    smoke.mjs (every page of dist/)
 ```
 
 ## Everyday tasks
@@ -29,7 +29,6 @@ tests/    smoke.mjs (every page of dist/) · e2e/ (browser + real Postgres: regi
 | Check internal links | `npm run links` |
 | Build + smoke-test every page | `npm test` |
 | SQL tests (throwaway local Postgres) | `npm run test:sql` |
-| Browser end-to-end tests | `npm run test:e2e` |
 
 Dates, registration window and the on/off switch are controlled from the **admin console → Settings**, not by redeploying.
 
