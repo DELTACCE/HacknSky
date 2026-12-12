@@ -1,8 +1,6 @@
 // /schedule/: ride the cable car through the whole timeline. Data comes from data/event.json via the build (#sched-data).
 // The plain list in the page stays as the no-JS / screen-reader / reduced-motion version.
 import { INK, P, TW, SK, LAYERS, mixc, bandedSky, makeTile, cloudTile, bushTile, drawFall } from "./toonscene.js";
-import { downloadIcs } from "./calendar.js";
-import { share } from "./share.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -112,8 +110,6 @@ addEventListener("pointercancel", () => { drag.on = false; sched.classList.remov
 // ---- list <-> ride
 const setList = (on) => { document.body.classList.toggle("listmode", on); $("#flip").hidden = !on; if (!on) { scrollTo(0, 0); } };
 $("#listBtn").onclick = () => setList(true); $("#flip").onclick = () => setList(false);
-$("#calBtn").onclick = () => downloadIcs();
-$("#shareBtn").onclick = async (e) => { const r = await share({ title: "HACKnSKY", text: "HACKnSKY at DATARA '27, 22–23 January 2027. See the schedule." }); e.currentTarget.textContent = r === "copied" ? "Link copied" : "Share"; };
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(sched.clientWidth - lastW) > 40 || Math.abs(sched.clientHeight - lastH) > 140) build(); }, 300); });
 
 // ---- start

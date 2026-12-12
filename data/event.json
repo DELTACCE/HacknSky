@@ -6,132 +6,507 @@
   "fest": "DATARA ’27",
   "institution": "Department of Computer Science and Engineering (Data Science), Christ College of Engineering (Autonomous), Irinjalakuda, Thrissur",
   "siteUrl": "https://www.hacknsky.in/",
-  "dates": { "label": "22–23 January 2027", "short": "22–23 Jan 2027", "start": "2027-01-22", "end": "2027-01-23" },
+  "dates": {
+    "label": "22–23 January 2027",
+    "short": "22–23 Jan 2027",
+    "start": "2027-01-22",
+    "end": "2027-01-23"
+  },
   "venues": [
-    { "name": "RiverEdge Resort, Athirapilly", "role": "Venue Partner", "day": "Day 1", "motto": "Build", "text": "Arrival, overnight hacking, mentoring, development and two checkpoint evaluations." },
-    { "name": "Sky Storm, Chalakudy", "role": "Adventure Partner", "day": "Day 2", "motto": "Rise. Reach beyond.", "text": "The top ten teams ride the cable car for the final phase, then present to the jury. Winners are announced at the venue." }
+    {
+      "name": "RiverEdge Resort, Athirapilly",
+      "role": "Venue Partner",
+      "day": "Day 1",
+      "motto": "Build",
+      "text": "Arrival, overnight hacking, mentoring, development and two checkpoint evaluations."
+    },
+    {
+      "name": "Sky Storm, Chalakudy",
+      "role": "Adventure Partner",
+      "day": "Day 2",
+      "motto": "Rise. Reach beyond.",
+      "text": "The top ten teams ride the cable car for the final phase, then present to the jury. Winners are announced at the venue."
+    }
   ],
   "contact": {
     "email": "delta@cce.edu.in",
     "website": "https://deltacce.vercel.app",
-    "faculty": { "name": "Ms. Noufala T S", "role": "Faculty Coordinator", "phone": "+91 81294 03042" },
+    "faculty": {
+      "name": "Ms. Noufala T S",
+      "role": "Faculty Coordinator",
+      "phone": "+91 81294 03042"
+    },
     "students": [
-      { "name": "Tharun Krishna C U", "role": "Student Coordinator", "phone": "+91 97785 85423" },
-      { "name": "George J K", "role": "Student Coordinator", "phone": "+91 94005 20933" },
-      { "name": "Anoop Danimon", "role": "Student Coordinator", "phone": "+91 62350 95205" },
-      { "name": "Alan Jaison", "role": "Student Coordinator", "phone": "+91 99957 39890" }
+      {
+        "name": "Tharun Krishna C U",
+        "role": "Student Coordinator",
+        "phone": "+91 97785 85423"
+      },
+      {
+        "name": "George J K",
+        "role": "Student Coordinator",
+        "phone": "+91 94005 20933"
+      },
+      {
+        "name": "Anoop Danimon",
+        "role": "Student Coordinator",
+        "phone": "+91 62350 95205"
+      },
+      {
+        "name": "Alan Jaison",
+        "role": "Student Coordinator",
+        "phone": "+91 99957 39890"
+      }
     ]
   },
-  "registration": { "opens": "14 December 2026", "internalCloses": "2 January 2027", "externalCloses": "10 January 2027" },
-  "format": { "teamSize": 2, "teams": 20, "participants": 40, "internalTeams": 5, "externalTeams": 15, "internalShortlist": 10, "finalists": 10, "prizePool": "₹50,000" },
+  "registration": {
+    "opens": "14 December 2026",
+    "internalCloses": "2 January 2027",
+    "externalCloses": "10 January 2027",
+    "internalVia": "Luma",
+    "externalVia": "Unstop"
+  },
+  "format": {
+    "teamSize": 2,
+    "teams": 20,
+    "participants": 40,
+    "internalTeams": 5,
+    "externalTeams": 15,
+    "internalShortlist": 10,
+    "finalists": 10,
+    "prizePool": "₹50,000"
+  },
   "eligibility": "Open to engineering students. Each team has two members from the same institution.",
-
   "numbers": [
-    { "n": "₹50,000", "l": "Prize pool" },
-    { "n": "20", "l": "Teams selected" },
-    { "n": "40", "l": "Innovators" },
-    { "n": "2", "l": "Members per team" },
-    { "n": "10", "l": "Finalist teams" }
+    {
+      "n": "₹50,000",
+      "l": "Prize pool"
+    },
+    {
+      "n": "20",
+      "l": "Teams selected"
+    },
+    {
+      "n": "40",
+      "l": "Innovators"
+    },
+    {
+      "n": "2",
+      "l": "Members per team"
+    },
+    {
+      "n": "10",
+      "l": "Finalist teams"
+    }
   ],
-
   "selection": [
-    { "n": "5", "t": "Internal teams", "text": "Christ College teams that clear the internal qualifying hackathon on 9 January." },
-    { "n": "15", "t": "External teams", "text": "Teams from other colleges, chosen by screening Luma applications." },
-    { "n": "20", "t": "Overnight hackathon", "text": "Twenty teams build at RiverEdge Resort on 22 January." },
-    { "n": "10", "t": "Cable-car final", "text": "Ten teams are announced at 7:00 AM on 23 January and move on to Sky Storm." }
+    {
+      "n": "5",
+      "t": "Internal teams",
+      "text": "Christ College teams that clear the internal qualifying hackathon on 9 January."
+    },
+    {
+      "n": "15",
+      "t": "External teams",
+      "text": "Teams from other colleges, chosen by screening Unstop applications."
+    },
+    {
+      "n": "20",
+      "t": "Overnight hackathon",
+      "text": "Twenty teams build at RiverEdge Resort on 22 January."
+    },
+    {
+      "n": "10",
+      "t": "Cable-car final",
+      "text": "Ten teams are announced at 7:00 AM on 23 January and move on to Sky Storm."
+    }
   ],
-
   "tracks": [
-    { "name": "Artificial Intelligence & Data Science", "text": "Machine learning, analytics and intelligent applications." },
-    { "name": "Sustainability & Climate Tech", "text": "Energy, environment and resource efficiency." },
-    { "name": "Healthcare & Wellbeing", "text": "Care, accessibility and wellbeing." },
-    { "name": "Smart Systems & Automation", "text": "IoT, embedded systems, robotics and automation." },
-    { "name": "Open Innovation", "text": "Any idea that solves a real problem." }
+    {
+      "id": "ai",
+      "name": "Artificial Intelligence & Data Science",
+      "short": "AI & Data",
+      "text": "Machine learning, analytics and intelligent applications.",
+      "overview": "Data is only worth something once it changes a decision. This track is for teams that can take messy, real-world data and turn it into a model, a tool or an interface that someone actually uses, from forecasting and anomaly detection to language and vision tools built for local needs.",
+      "problems": [
+        "Forecasting and anomaly detection for services people depend on, such as power, water or transport",
+        "Language and vision tools for local needs: regional-language assistants, document and form readers",
+        "Dashboards that let a public service see what is happening and act on it"
+      ],
+      "strong": "A strong entry works on real or realistic data, is honest about where the model fails, and ends with a clear action for a named user.",
+      "tools": [
+        "Python",
+        "scikit-learn",
+        "PyTorch",
+        "Hosted language and vision models",
+        "Vector search",
+        "Notebooks and dashboards"
+      ]
+    },
+    {
+      "id": "climate",
+      "name": "Sustainability & Climate Tech",
+      "short": "Climate",
+      "text": "Energy, environment and resource efficiency.",
+      "overview": "Energy, water, waste and land are what every campus, village and city runs on. Build tools that measure how much is being used, and make it easy to use less. The event itself is held along the Chalakudy river, in forest country, so there is no shortage of local problems to start from.",
+      "problems": [
+        "Energy and water monitoring for homes, campuses and small businesses",
+        "Waste sorting and recycling aids that work at household scale",
+        "Biodiversity and forest tracking, from sensor traps to citizen reporting"
+      ],
+      "strong": "A strong entry shows a measurable saving or a measurement that did not exist before, with before and after numbers, not just an idea.",
+      "tools": [
+        "Microcontrollers and sensors",
+        "Open weather and satellite data",
+        "Time-series storage",
+        "Mobile-first apps",
+        "Computer vision"
+      ]
+    },
+    {
+      "id": "health",
+      "name": "Healthcare & Wellbeing",
+      "short": "Health",
+      "text": "Care, accessibility and wellbeing.",
+      "overview": "Good care fails less often because of medicine than because of access: distance, cost, language, paperwork, follow-up. This track is for tools that make care easier to reach, understand or deliver, for patients, caregivers and the people who support them, including mental and physical wellbeing.",
+      "problems": [
+        "Triage and symptom guidance that knows when to send someone to a doctor",
+        "Tools for caregivers and patients: reminders, records and follow-ups",
+        "Accessibility aids for visual, hearing, speech and motor impairments"
+      ],
+      "strong": "A strong entry is clear about what it does not do, protects health data by design, and has been tried by at least one person who is not on your team.",
+      "tools": [
+        "Web and mobile apps",
+        "Speech and vision APIs",
+        "Low-cost sensors and wearables",
+        "Privacy-first storage",
+        "Offline-capable design"
+      ]
+    },
+    {
+      "id": "systems",
+      "name": "Smart Systems & Automation",
+      "short": "Systems",
+      "text": "IoT, embedded systems, robotics and automation.",
+      "overview": "Connect sensors, software and machines into something that keeps running without anyone watching it. This track covers embedded systems, IoT, robotics and process automation, from a controller that costs a few hundred rupees to a workflow that removes an hour of repetitive work every day.",
+      "problems": [
+        "Sensor networks with alerts that people can trust",
+        "Workflow and process automation for labs, offices and small industry",
+        "Low-cost embedded controllers for farms, buildings and classrooms"
+      ],
+      "strong": "A strong entry runs live on the table, handles failure gracefully when a sensor drops or a network disappears, and can be set up again by someone else.",
+      "tools": [
+        "ESP32 and Arduino",
+        "Raspberry Pi",
+        "MQTT",
+        "Edge machine learning",
+        "Simulation and digital twins"
+      ]
+    },
+    {
+      "id": "open",
+      "name": "Open Innovation",
+      "short": "Open",
+      "text": "Any idea that solves a real problem.",
+      "overview": "Not every good idea fits a category. If you have run into a problem yourself and you can show why it matters, bring it here. Judging looks at the size of the problem, the quality of the solution and how well you present it, not at which technology you picked.",
+      "problems": [
+        "A problem you have seen first-hand and can describe in one sentence",
+        "A tool for students, teachers or institutions",
+        "Anything judged on impact and execution"
+      ],
+      "strong": "A strong entry names who has the problem, shows evidence that they do, and demonstrates a working answer to it by Sunday morning.",
+      "tools": [
+        "Whatever fits the problem"
+      ]
+    }
   ],
   "tracksNote": "Tracks are used for initial shortlisting. Final problem statements are released on 20 January 2027.",
-
   "benefits": [
-    { "t": "Food and stay", "text": "Meals and accommodation at RiverEdge Resort for every participant." },
-    { "t": "Exclusive merch", "text": "A registration kit and goodies for every participant." },
-    { "t": "Certification", "text": "A certificate for every participant." },
-    { "t": "Cable-car experience", "text": "The ten finalist teams ride the Sky Storm cable car before they present." },
-    { "t": "Mentorship", "text": "Mentors work with teams through the night." },
-    { "t": "Networking", "text": "Meet students, mentors and the jury from across institutions." }
+    {
+      "t": "Food and stay",
+      "text": "Meals and accommodation at RiverEdge Resort for every participant."
+    },
+    {
+      "t": "Exclusive merch",
+      "text": "A registration kit and goodies for every participant."
+    },
+    {
+      "t": "Certification",
+      "text": "A certificate for every participant."
+    },
+    {
+      "t": "Cable-car experience",
+      "text": "The ten finalist teams ride the Sky Storm cable car before they present."
+    },
+    {
+      "t": "Mentorship",
+      "text": "Mentors work with teams through the night."
+    },
+    {
+      "t": "Networking",
+      "text": "Meet students, mentors and the jury from across institutions."
+    }
   ],
-
   "schedule": [
-    { "day": "Day 1 · Friday 22 January 2027 · RiverEdge Resort, Athirapilly", "items": [
-      { "time": "3:00 PM", "title": "Arrival", "what": "Registration, workspace setup and kickoff." },
-      { "time": "Overnight", "title": "Build", "what": "Mentoring, prototyping and two progress checkpoints." } ] },
-    { "day": "Day 2 · Saturday 23 January 2027 · Sky Storm, Chalakudy", "items": [
-      { "time": "7:00 AM", "title": "Top ten announced", "what": "Finalists are announced at RiverEdge. Other teams may leave." },
-      { "time": "10:00 AM", "title": "Cable-car phase", "what": "Finalists transfer to Sky Storm. Cable car 10:00–10:45, final submission by 11:00." },
-      { "time": "11:10 AM", "title": "Final presentations", "what": "Ten teams present to the jury." },
-      { "time": "12:45 PM", "title": "Results", "what": "Winners announced and closing." } ] }
+    {
+      "day": "Day 1 · Friday 22 January 2027 · RiverEdge Resort, Athirapilly",
+      "items": [
+        {
+          "time": "3:00 PM",
+          "title": "Arrival",
+          "what": "Registration, workspace setup and kickoff."
+        },
+        {
+          "time": "Overnight",
+          "title": "Build",
+          "what": "Mentoring, prototyping and two progress checkpoints."
+        }
+      ]
+    },
+    {
+      "day": "Day 2 · Saturday 23 January 2027 · Sky Storm, Chalakudy",
+      "items": [
+        {
+          "time": "7:00 AM",
+          "title": "Top ten announced",
+          "what": "Finalists are announced at RiverEdge. Other teams may leave."
+        },
+        {
+          "time": "10:00 AM",
+          "title": "Cable-car phase",
+          "what": "Finalists transfer to Sky Storm. Cable car 10:00–10:45, final submission by 11:00."
+        },
+        {
+          "time": "11:10 AM",
+          "title": "Final presentations",
+          "what": "Ten teams present to the jury."
+        },
+        {
+          "time": "12:45 PM",
+          "title": "Results",
+          "what": "Winners announced and closing."
+        }
+      ]
+    }
   ],
   "milestones": [
-    { "when": "14 Dec 2026", "title": "Registration opens", "text": "Christ College teams register on this site, other colleges on Luma." },
-    { "when": "2 Jan 2027", "title": "Internal registration closes", "text": "Last day for Christ College teams." },
-    { "when": "6 Jan 2027", "title": "Internal shortlist announced", "text": "Ten Christ College teams are shortlisted for the qualifier." },
-    { "when": "9 Jan 2027", "title": "Internal qualifying hackathon", "text": "The ten shortlisted teams compete. Five advance." },
-    { "when": "10 Jan 2027", "title": "External registration closes", "text": "Last day for teams from other colleges." },
-    { "when": "16 Jan 2027", "title": "Selected teams announced", "text": "Twenty teams, fifteen external and five internal." },
-    { "when": "20 Jan 2027", "title": "Problem statements released", "text": "Two days before the event." }
+    {
+      "when": "14 Dec 2026",
+      "title": "Registration opens",
+      "text": "Christ College teams register on Luma, other colleges on Unstop."
+    },
+    {
+      "when": "2 Jan 2027",
+      "title": "Internal registration closes",
+      "text": "Last day for Christ College teams."
+    },
+    {
+      "when": "6 Jan 2027",
+      "title": "Internal shortlist announced",
+      "text": "Ten Christ College teams are shortlisted for the qualifier."
+    },
+    {
+      "when": "9 Jan 2027",
+      "title": "Internal qualifying hackathon",
+      "text": "The ten shortlisted teams compete. Five advance."
+    },
+    {
+      "when": "10 Jan 2027",
+      "title": "External registration closes",
+      "text": "Last day for teams from other colleges."
+    },
+    {
+      "when": "16 Jan 2027",
+      "title": "Selected teams announced",
+      "text": "Twenty teams, fifteen external and five internal."
+    },
+    {
+      "when": "20 Jan 2027",
+      "title": "Problem statements released",
+      "text": "Two days before the event."
+    }
   ],
   "prizes": [
-    { "title": "₹50,000 prize pool", "text": "Awarded to the winning teams." },
-    { "title": "Certificates", "text": "Every participant receives a certificate, a registration kit and goodies." },
-    { "title": "Cable-car finale", "text": "The ten finalist teams ride the Sky Storm cable car before they present." }
+    {
+      "title": "₹50,000 prize pool",
+      "text": "Awarded to the winning teams."
+    },
+    {
+      "title": "Certificates",
+      "text": "Every participant receives a certificate, a registration kit and goodies."
+    },
+    {
+      "title": "Cable-car finale",
+      "text": "The ten finalist teams ride the Sky Storm cable car before they present."
+    }
   ],
-
   "sponsorNote": "Partnership amounts and promotional deliverables are negotiable and can be customised based on the nature of the contribution.",
   "sponsorBenefits": [
-    { "t": "Brand visibility", "text": "In front of a tech audience of engineering students, mentors and a jury." },
-    { "t": "On-ground and digital exposure", "text": "Presence at both venues, on the website and across event communications." },
-    { "t": "A flagship association", "text": "Be part of the signature event of DATARA ’27." }
+    {
+      "t": "Brand visibility",
+      "text": "In front of a tech audience of engineering students, mentors and a jury."
+    },
+    {
+      "t": "On-ground and digital exposure",
+      "text": "Presence at both venues, on the website and across event communications."
+    },
+    {
+      "t": "A flagship association",
+      "text": "Be part of the signature event of DATARA ’27."
+    }
   ],
   "sponsorTiers": [
-    { "name": "Title Partner", "text": "Premier branding and overall event association.", "amount": "₹50,000" },
-    { "name": "Powered By Partner", "text": "Prominent brand presence across event communications and venues.", "amount": "₹30,000" },
-    { "name": "Prize Pool Partner", "text": "Association with the winners and prize distribution.", "amount": "₹50,000" },
-    { "name": "Merchandise Partner", "text": "Branding on event merchandise (T-shirts, kits, etc.).", "amount": "₹20,000" },
-    { "name": "Food & Hospitality Partner", "text": "Brand visibility at dining and accommodation areas.", "amount": "₹25,000" },
-    { "name": "Technology Partner", "text": "Product exposure and technical engagement with participants.", "amount": "₹15,000" },
-    { "name": "Adventure Experience Partner", "text": "Brand association with the signature cable-car final.", "amount": "₹30,000" },
-    { "name": "Branding & Printing Partner", "text": "Recognition across selected printed materials and on-ground branding.", "amount": "₹7,500" },
-    { "name": "Transportation Partner", "text": "Brand association for event transportation.", "amount": "₹5,000" },
-    { "name": "Associate Partner", "text": "Brand visibility on website, social media and selected event spaces.", "amount": "₹10,000" },
-    { "name": "Supporting Partner", "text": "Sponsor acknowledgement and selected digital promotions.", "amount": "₹5,000" }
+    {
+      "name": "Title Partner",
+      "text": "Premier branding and overall event association.",
+      "amount": "₹50,000"
+    },
+    {
+      "name": "Powered By Partner",
+      "text": "Prominent brand presence across event communications and venues.",
+      "amount": "₹30,000"
+    },
+    {
+      "name": "Prize Pool Partner",
+      "text": "Association with the winners and prize distribution.",
+      "amount": "₹50,000"
+    },
+    {
+      "name": "Merchandise Partner",
+      "text": "Branding on event merchandise (T-shirts, kits, etc.).",
+      "amount": "₹20,000"
+    },
+    {
+      "name": "Food & Hospitality Partner",
+      "text": "Brand visibility at dining and accommodation areas.",
+      "amount": "₹25,000"
+    },
+    {
+      "name": "Technology Partner",
+      "text": "Product exposure and technical engagement with participants.",
+      "amount": "₹15,000"
+    },
+    {
+      "name": "Adventure Experience Partner",
+      "text": "Brand association with the signature cable-car final.",
+      "amount": "₹30,000"
+    },
+    {
+      "name": "Branding & Printing Partner",
+      "text": "Recognition across selected printed materials and on-ground branding.",
+      "amount": "₹7,500"
+    },
+    {
+      "name": "Transportation Partner",
+      "text": "Brand association for event transportation.",
+      "amount": "₹5,000"
+    },
+    {
+      "name": "Associate Partner",
+      "text": "Brand visibility on website, social media and selected event spaces.",
+      "amount": "₹10,000"
+    },
+    {
+      "name": "Supporting Partner",
+      "text": "Sponsor acknowledgement and selected digital promotions.",
+      "amount": "₹5,000"
+    }
   ],
-
   "faq": [
-    { "q": "Who can take part?", "a": "Engineering students in teams of exactly two from the same college. Mixed-college teams are not allowed, and a student can join only one team." },
-    { "q": "How do I register?", "a": "Christ College students register on this website: one person creates a team and shares the team code, and the partner joins with it. Students from other colleges apply on Luma." },
-    { "q": "How are teams selected?", "a": "Twenty teams take part: five from Christ College after an internal qualifying hackathon on 9 January, and fifteen from other colleges through screening of Luma applications. Registration does not guarantee a place." },
-    { "q": "Does it cost anything?", "a": "Registration is free. Shortlisted teams pay a refundable confirmation deposit to secure their place. Never pay anything during registration." },
-    { "q": "What is provided?", "a": "Food and accommodation, a registration kit, goodies and a certificate for every participant. Teams arrange their own travel, except the finalist transfer from RiverEdge to Sky Storm." },
-    { "q": "How do the tracks work?", "a": "There are five tracks: Artificial Intelligence & Data Science, Sustainability & Climate Tech, Healthcare & Wellbeing, Smart Systems & Automation, and Open Innovation. You pick one when you register. Tracks are used for initial shortlisting, and the final problem statements are released on 20 January 2027." },
-    { "q": "What happens if I register alone?", "a": "Your team stays open until a partner joins with your code. To change a partner, contact the organisers." },
-    { "q": "Who goes to the final?", "a": "Ten teams, chosen from the overnight checkpoints and the morning status review. Teams that do not advance may leave RiverEdge after the announcement at 7:00 AM." },
-    { "q": "Can we use AI tools?", "a": "Yes. You must be able to explain your solution and technical decisions to the jury." },
-    { "q": "What should I bring?", "a": "A laptop, charger, college ID and personal items for one night." },
-    { "q": "Who do I contact?", "a": "Email delta@cce.edu.in or call any coordinator listed on the Contact page." }
+    {
+      "q": "Who can take part?",
+      "a": "Engineering students in teams of exactly two from the same college. Mixed-college teams are not allowed, and a student can be part of only one team. The full list of conditions is on the [rules](rules/) page."
+    },
+    {
+      "q": "How do I register?",
+      "a": "Christ College students register on Luma and students from other colleges apply on Unstop. Both links are on the [register](register/) page."
+    },
+    {
+      "q": "How are teams selected?",
+      "a": "Twenty teams take part: five from Christ College, who qualify through an internal hackathon on 9 January, and fifteen from other colleges, chosen by screening applications. Registration alone does not guarantee a place. Every date is on the [schedule](schedule/) page, and the process is explained under [About](about/)."
+    },
+    {
+      "q": "Does it cost anything?",
+      "a": "Registration is free. Shortlisted teams pay a refundable confirmation deposit to secure their place. We never ask for payment during registration, and we only ask for the deposit by email from the organisers listed on the [contact](contact/) page."
+    },
+    {
+      "q": "What do we get?",
+      "a": "Food and accommodation for the event, a registration kit, goodies and a certificate for every participant, plus a share of the ₹50,000 prize pool for the winning teams. Teams arrange their own travel, except the finalist transfer from RiverEdge to Sky Storm. See [prizes](prizes/) and [venues](venue/) for the details."
+    },
+    {
+      "q": "What are the tracks?",
+      "a": "There are five: Artificial Intelligence & Data Science, Sustainability & Climate Tech, Healthcare & Wellbeing, Smart Systems & Automation, and Open Innovation. Each one has example problems and a description of what a strong entry looks like on the [tracks](tracks/) page. Final problem statements are released on 20 January 2027."
+    },
+    {
+      "q": "Where and when is it?",
+      "a": "22–23 January 2027. Day 1 is an overnight build at RiverEdge Resort, Athirapilly. Day 2 is the final at Sky Storm, Chalakudy, for the top ten teams. Directions and travel notes are on the [venues](venue/) page."
+    },
+    {
+      "q": "Who goes to the final?",
+      "a": "Ten teams, chosen from the two overnight checkpoints and the morning status review. Teams that do not advance may leave RiverEdge after the announcement at 7:00 AM. The hour-by-hour plan is on the [schedule](schedule/) page."
+    },
+    {
+      "q": "Can we use AI tools?",
+      "a": "Yes. You must be able to explain your solution and every technical decision behind it to the jury. Other conduct expectations are in the [rules](rules/) and the [code of conduct](code-of-conduct/)."
+    },
+    {
+      "q": "What should I bring?",
+      "a": "A laptop, charger, college ID and personal items for one night. Food and accommodation are provided."
+    },
+    {
+      "q": "Can my company or institution sponsor the event?",
+      "a": "Yes. Categories, benefits and approach amounts are on the [sponsors](sponsors/) page, and you can write to us directly from there."
+    },
+    {
+      "q": "Who do I contact?",
+      "a": "Email delta@cce.edu.in, or call any coordinator listed on the [contact](contact/) page."
+    }
   ],
   "rules": [
-    { "h": "Teams", "items": [
-      "Two engineering students from the same college. A student can join one team only.",
-      "Registration does not guarantee selection." ] },
-    { "h": "Build and judging", "items": [
-      "AI tools are allowed. You must be able to explain your solution to the jury.",
-      "Checkpoints and a status review at 7:00 AM decide the ten finalists.",
-      "Final presentations and the jury decide the winners." ] },
-    { "h": "Safety", "items": [
-      "Follow organiser and venue instructions at all times, including on the cable car.",
-      "Cable-car operation depends on venue safety and weather.",
-      "Anyone who endangers others may be asked to leave." ] }
+    {
+      "h": "Teams",
+      "items": [
+        "Two engineering students from the same college. A student can join one team only.",
+        "Registration does not guarantee selection."
+      ]
+    },
+    {
+      "h": "Build and judging",
+      "items": [
+        "AI tools are allowed. You must be able to explain your solution to the jury.",
+        "Checkpoints and a status review at 7:00 AM decide the ten finalists.",
+        "Final presentations and the jury decide the winners."
+      ]
+    },
+    {
+      "h": "Safety",
+      "items": [
+        "Follow organiser and venue instructions at all times, including on the cable car.",
+        "Cable-car operation depends on venue safety and weather.",
+        "Anyone who endangers others may be asked to leave."
+      ]
+    }
   ],
   "venue_notes": [
     "Teams arrange their own travel to RiverEdge Resort and home from the final venue.",
     "The organisers transfer the ten finalist teams from RiverEdge Resort to Sky Storm."
+  ],
+  "tracksHow": [
+    {
+      "t": "Shortlisting",
+      "text": "Applications are screened by track, so describe your idea in terms of the problem it solves."
+    },
+    {
+      "t": "Problem statements",
+      "text": "The final problem statements for every track are released on 20 January 2027, two days before the event."
+    },
+    {
+      "t": "The build",
+      "text": "Teams of two build overnight at RiverEdge Resort, with mentors and two checkpoint evaluations."
+    },
+    {
+      "t": "The final",
+      "text": "The top ten teams ride the cable car to Sky Storm to present to the jury."
+    }
   ]
 }

@@ -220,7 +220,12 @@ body.home:not(.toon) main#main{padding-top:0}
 .hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1rem}
 .hero-ask{font-size:.9rem;font-weight:600;color:#fff;text-shadow:0 1px 6px #071c18}.hero-ask a{color:var(--lime);text-underline-offset:.25em}
 @media(max-width:899px){.timer{left:max(var(--gx),var(--sal));right:auto;bottom:calc(.85rem + var(--sab));max-width:calc(100% - 2 * var(--gx));font-size:.85rem;line-height:1.3;letter-spacing:.02em}}
-@media(max-width:560px){.hero-facts{display:grid;grid-template-columns:auto auto;justify-content:start;gap:.3rem 1.6rem;font-size:.86rem}.hero-facts li+li::before{display:none}.hero-cta .btn-lg{flex:1 1 100%}.hero-ask{flex-basis:100%}}
+@media(max-width:560px){
+  .hero-tag{font-size:1.05rem;margin-bottom:.55rem}
+  .hero-facts{font-size:.82rem;margin-bottom:.9rem;gap:0}.hero-facts li:nth-child(n+3){display:none}.hero-facts li:nth-child(2){display:none}
+  .hero-cta{gap:.5rem}.hero-cta .btn-lg{flex:1 1 100%;padding-block:.78rem}.hero-cta .btn-ghost{flex:0 0 auto;background:none;border:0;box-shadow:none;color:#fff;text-decoration:underline;text-underline-offset:.3em;padding:.2rem 0;min-height:0;font-size:.9rem;text-shadow:0 1px 6px #071c18}
+  .hero-ask{display:none}
+}
 /* the 3D signpost replaces the on-screen buttons while the valley is running */
 html:not(.nogl) .ascend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html:not(.nogl) .ascend:focus-within{width:auto;height:auto;overflow:visible;clip:auto;bottom:calc(1rem + var(--sab))}

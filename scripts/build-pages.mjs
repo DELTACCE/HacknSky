@@ -12,6 +12,8 @@ const venueLine = E.venues.map((v) => v.name).join(" and ");
 const F = E.format, C = E.contact;
 const tel = (p) => `tel:${p.replace(/\s/g, "")}`;
 const person = (p) => `<div class="card person"><p class="kicker">${esc(p.role)}</p><h3>${esc(p.name)}</h3><p><a href="${tel(p.phone)}">${esc(p.phone)}</a></p></div>`;
+// [label](path) in event.json text becomes a link; internal paths resolve from /<page>/
+const rich = (t) => esc(t).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, l, h) => `<a href="${/^https?:/.test(h) ? h : "../" + h}">${l}</a>`);
 const cta = (label, href, ghost) => `<a class="btn${ghost ? " ghost" : ""}" href="${href}">${label}</a>`;
 const TRACK_COL = ["#5ec2ff", "#4bd17a", "#ff8a8a", "#27d1d8", "#c6f04e"];
 
@@ -23,9 +25,14 @@ const PAGES = {
     <p class="note">${esc(E.eligibility)} Registration is free. Shortlisted teams pay a refundable confirmation deposit.</p>
     <h2>What you get</h2><div class="cards">${E.benefits.map((b) => `<div class="card"><h3>${esc(b.t)}</h3><p>${esc(b.text)}</p></div>`).join("")}</div>
     <div class="actions">${cta("Register your team", "../register/")}${cta("See the tracks", "../tracks/", true)}</div>` },
-  tracks: { title: "Tracks", eyebrow: "Choose your domain", lead: "Challenge the ordinary. Build solutions that matter.", body: () =>
-    `<div class="cards tracks">${E.tracks.map((t, i) => `<div class="card track" style="--c:${TRACK_COL[i % 5]}"><span class="tn">0${i + 1}</span><h3>${esc(t.name)}</h3><p>${esc(t.text)}</p></div>`).join("")}</div>
-    <p class="note">${esc(E.tracksNote)}</p><div class="actions">${cta("Register your team", "../register/")}</div>` },
+  tracks: { title: "Tracks", eyebrow: "Five areas, one weekend", lead: "Real problems, grouped into five areas. Find the one your team wants to work on.", body: () =>
+    `<nav class="chips" aria-label="Jump to a track">${E.tracks.map((t, i) => `<a href="#${t.id}" style="--c:${TRACK_COL[i % 5]}">${esc(t.short)}</a>`).join("")}</nav>
+    <div class="trk-list">${E.tracks.map((t, i) => `<section class="trk" id="${t.id}" style="--c:${TRACK_COL[i % 5]}"><div class="trk-head"><span class="tn">0${i + 1}</span><div><h2>${esc(t.name)}</h2><p class="trk-sum">${esc(t.text)}</p></div></div>
+      <p class="trk-over">${esc(t.overview)}</p>
+      <div class="trk-cols"><div class="card"><h3>Problems worth solving</h3><ul>${t.problems.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="card"><h3>What a strong entry looks like</h3><p>${esc(t.strong)}</p><h3 class="sub">Tools you might reach for</h3><p class="tags">${t.tools.map((x) => `<span>${esc(x)}</span>`).join("")}</p></div></div></section>`).join("")}</div>
+    <h2>How tracks work</h2><div class="flow">${E.tracksHow.map((x, i) => `<div class="step"><b>0${i + 1}</b><h3>${esc(x.t)}</h3><p>${esc(x.text)}</p></div>`).join("")}</div>
+    <div class="actions">${cta("Register your team", "../register/")}${cta("See the schedule", "../schedule/", true)}${cta("Read the FAQ", "../faq/", true)}</div>` },
   prizes: { title: "Prizes", eyebrow: "Rewarding innovation and excellence", lead: `${esc(F.prizePool)} in prizes, and an experience no other hackathon offers.`, body: () =>
     `<div class="card wide pool"><span class="k">Total prize pool</span><b class="amt">${esc(F.prizePool)}</b><p>Awarded to the winning teams after the final presentations at Sky Storm.</p></div>
     <h2>Every participant receives</h2><div class="cards">${E.benefits.map((b) => `<div class="card"><h3>${esc(b.t)}</h3><p>${esc(b.text)}</p></div>`).join("")}</div>
@@ -33,8 +40,8 @@ const PAGES = {
   rules: { title: "Rules", eyebrow: "Ground rules", lead: "What teams agree to when they take part.", body: () =>
     `<div class="cards">${E.rules.map((r) => `<div class="card"><h3>${esc(r.h)}</h3><ul>${r.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div><p class="note">The <a href="../code-of-conduct/">code of conduct</a> applies throughout.</p>` },
   faq: { title: "FAQ", eyebrow: "Questions", lead: "Everything teams ask before they apply.", body: () =>
-    `<div class="faq">${E.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>
-    <p class="note">Still have a question? Write to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a>.</p>` },
+    `<div class="faq">${E.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${rich(f.a)}</p></details>`).join("")}</div>
+    <div class="card wide join"><h3>Still have a question?</h3><p>Write to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> or call a coordinator, and we will get back to you.</p><div class="actions">${cta("Contact the organisers", "../contact/")}${cta("Register", "../register/", true)}</div></div>` },
   venue: { title: "Venues", eyebrow: "Two days, two destinations", lead: esc(venueLine), body: () =>
     `<div class="cards">${E.venues.map((v) => `<div class="card"><p class="kicker">${esc(v.day)} · ${esc(v.role)}</p><h3>${esc(v.name)}</h3><p>${esc(v.text)}</p></div>`).join("")}</div>
     <h2>Travel</h2><div class="card"><ul>${E.venue_notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` },
@@ -80,24 +87,24 @@ function scheduleBody() {
   return `<section id="sched3d" class="sched3d" aria-label="Interactive schedule: ride the cable car through the timeline" hidden>
   <div id="stage"><div id="sky"><div id="stars"></div><div id="sun"></div><div id="moon"></div><img class="bird" style="top:16%" src="/assets/brand/bird.webp" alt=""><img class="bird b2" style="top:27%" src="/assets/brand/bird.webp" alt=""></div><div id="rig"></div></div>
   <div class="hud"><p class="hint" id="hint">Drag or scroll to ride</p>
-    <div class="ctrl"><div class="row1"><div class="chips" id="chips" role="group" aria-label="Jump to"></div><button class="btn ghost sm" id="calBtn" type="button">＋ Calendar</button><button class="btn ghost sm" id="shareBtn" type="button">Share</button><button class="btn ghost sm" id="listBtn" type="button">☰ List</button></div>
+    <div class="ctrl"><div class="row1"><div class="chips" id="chips" role="group" aria-label="Jump to"></div><button class="btn ghost sm" id="listBtn" type="button">☰ List</button></div>
       <div class="scrub"><button class="nav" id="prev" type="button" aria-label="Previous stop">←</button><div class="rail"><input id="range" type="range" min="0" max="1" step="0.001" value="0" aria-label="Timeline position"><div class="ticks" id="ticks"></div></div><button class="nav" id="next" type="button" aria-label="Next stop">→</button></div>
       <div class="readout" id="readout"></div></div></div>
   <p class="sr" id="live" aria-live="polite"></p></section>
 <button class="btn ghost sm" id="flip" type="button" hidden>◇ Back to the ride</button>
 <div class="sl" id="sched-list"><h1 class="outl">Schedule</h1><p class="lead">${E.dates.label} · ${esc(venueLine)}</p><p class="tbc">Changes to the programme are announced to registered teams.</p>${plain(E.schedule)}
 <h2>Road to the sprint</h2><ol class="tl">${E.milestones.map((m) => `<li><time>${esc(m.when)}</time><span><b>${esc(m.title)}.</b> ${esc(m.text)}</span></li>`).join("")}</ol>
-<p><button class="btn" data-ics type="button">Add to calendar</button> <button class="btn ghost" data-share type="button">Share</button></p></div>
+</div>
 ${jsonScript("sched-data", rideData())}`;
 }
 function registerBody() {
   return `<div id="regsky" aria-hidden="true"></div><canvas id="regbg" aria-hidden="true"></canvas>
-<div class="wrap"><div class="hero"><h1 class="outl">Register</h1><div class="hero-r"><div class="hub-status" id="hub-status" aria-live="polite"></div></div></div>
-<div id="reg-mount" data-base="../" data-full><noscript><p class="lede">Write to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> to register.</p></noscript></div></div>`;
+<div class="wrap"><div class="hero"><h1 class="outl">Register</h1><div class="hero-r"><p class="lede">Teams of two from the same college. Registration is free. Christ College students register on Luma, students from other colleges apply on Unstop.</p></div></div>
+<div id="reg-mount" data-base="../"><noscript><p class="lede">Christ College students register on Luma, other colleges on Unstop. Write to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> if you need help.</p></noscript></div></div>`;
 }
 const NAV = [["tracks", "Tracks"], ["schedule", "Schedule"], ["sponsors", "Sponsors"], ["faq", "FAQ"], ["contact", "Contact"]];
 const siteNav = (depth, slug) => `<header class="site-nav"><div class="sn-in">
-<a class="sn-brand" href="${depth}" aria-label="HACKnSKY home"><img src="/assets/logo-badge.webp" width="360" height="157" alt="HACKnSKY"></a>
+<a class="sn-brand" href="${depth}" aria-label="HACKnSKY home"><img class="sn-sym" src="/assets/brand/hacknsky-symbol-clean.webp" width="420" height="442" alt=""><img class="sn-word" src="/assets/brand/hacknsky-wordmark-cream.webp" width="900" height="159" alt="HACKnSKY"></a>
 <span class="sn-date">22–23 Jan 2027 · DATARA ’27</span>
 <nav class="sn-links" id="sn-links" aria-label="Pages">${NAV.map(([s, l]) => `<a href="${depth}${s}/"${slug === s ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
 <div class="sn-actions"><a class="sn-cta" href="${depth}register/"${slug === "register" ? ' aria-current="page"' : ""}>Register</a><button class="sn-menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sn-links"><i></i><i></i><i></i></button></div>
