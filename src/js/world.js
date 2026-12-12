@@ -904,7 +904,8 @@ export async function startWorld(profile, introDone, mobile) {
   let rW = 0, rH = 0;
   // the canvas is sized to the large viewport: when a phone browser hides its toolbar nothing is left uncovered, and caption layout never depends on a transient toolbar state
   const lvProbe = document.createElement("div"); lvProbe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none"; document.body.append(lvProbe);
-  const viewH = () => Math.max(innerHeight, lvProbe.offsetHeight || 0);
+  // Phone browsers can hide their toolbar without resizing the page, which left an empty strip under the canvas. On a phone in portrait the canvas is the full screen height, fixed for the whole visit.
+  const viewH = () => { const h = Math.max(innerHeight, lvProbe.offsetHeight || 0); if (coarse && innerWidth < innerHeight) { const sh = Math.max(screen.width, screen.height); if (sh > h && sh < h * 1.35) return sh; } return h; };
   let resScale = 1; // runtime resolution guard: only ever lowered, and only if the device genuinely can't keep up
   function applyBuffer() {
     const pixels = low ? 0.5e6 : coarse ? 2.6e6 : 4e6;

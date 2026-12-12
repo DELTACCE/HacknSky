@@ -75,21 +75,21 @@ const plain = (arr) => arr.map((d) => `<h2>${esc(d.day)}</h2><ol class="tl">${d.
 function rideData() {
   const rideMs = E.milestones.filter((m) => m.ride !== false), strip = (w) => w.replace(/ 20\d\d$/, "");
   const skyRoad = (i, n) => (i < Math.ceil(n * .6) ? "morning" : "golden"), sky1 = ["golden", "night"], sky2 = ["dawn", "day", "day", "golden"];
-  const chapters = [{ chip: "Road to the sprint", sign: [`${strip(rideMs[0].when)} – ${rideMs.at(-1).when.replace(/ 20\d\d$/, "")}`, "Road to the sprint"], text: "Registration and selection.",
+  const chapters = [{ chip: "Road to the sprint", short: "Sprint", sign: [`${strip(rideMs[0].when)} – ${rideMs.at(-1).when.replace(/ 20\d\d$/, "")}`, "Road to the sprint"], text: "Registration and selection.",
     items: rideMs.map((m, i) => ({ when: m.when.replace(/ 20\d\d$/, ""), title: m.title, text: m.text || "", tba: !!m.tba, sky: skyRoad(i, rideMs.length) })) }];
   E.schedule.forEach((d, di) => { const parts = d.day.split(" · "), venue = (E.venues[di]?.name || parts[2] || "").split(",")[0], short = venue.replace(/ Resort$/, "");
-    chapters.push({ chip: `${parts[0]} · ${short}`, sign: [parts[1], `${parts[0]} · ${venue}`], text: E.venues[di]?.text || "",
+    chapters.push({ chip: `${parts[0]} · ${short}`, short: parts[0], sign: [parts[1], `${parts[0]} · ${venue}`], text: E.venues[di]?.text || "",
       items: d.items.map((it, i) => ({ when: it.time.replace(/ \(planned\)$/, ""), title: it.title || it.what, text: it.title ? it.what.replace(new RegExp("^" + it.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ":\\s*", "i"), "").replace(/^./, (c) => c.toUpperCase()) : "", tba: !!it.tba, place: E.venues[di]?.name, sky: (di === 0 ? sky1 : sky2)[Math.min(i, (di === 0 ? sky1 : sky2).length - 1)] })) }); });
   return { chapters };
 }
 const jsonScript = (id, obj) => `<script type="application/json" id="${id}">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
 function scheduleBody() {
   return `<section id="sched3d" class="sched3d" aria-label="Interactive schedule: ride the cable car through the timeline" hidden>
-  <div id="stage"><div id="sky"><div id="stars"></div><div id="sun"></div><div id="moon"></div><img class="bird" style="top:16%" src="/assets/brand/bird.webp" alt=""><img class="bird b2" style="top:27%" src="/assets/brand/bird.webp" alt=""></div><div id="rig"></div></div>
+  <div id="sky"><div id="stars"></div><div id="sun"></div><div id="moon"></div><img class="bird" style="top:16%" src="/assets/brand/bird.webp" alt=""><img class="bird b2" style="top:27%" src="/assets/brand/bird.webp" alt=""></div>
+  <div class="bg" id="bg-far"></div><img id="fall" src="/assets/schedule/fall.webp" alt=""><div class="bg" id="bg-mid"></div><div class="bg" id="bg-near"></div>
+  <div id="track"></div><div id="gondola"><img src="/assets/brand/gondola.webp" alt=""></div><div class="bg" id="bg-fore"></div><div id="tint"></div>
   <div class="hud"><p class="hint" id="hint">Scroll to ride the cable car</p>
-    <div class="ctrl"><div class="row1"><div class="chips" id="chips" role="group" aria-label="Jump to"></div><button class="btn ghost sm" id="listBtn" type="button">☰ List</button></div>
-      <div class="scrub"><button class="nav" id="prev" type="button" aria-label="Previous stop">←</button><div class="rail"><input id="range" type="range" min="0" max="1" step="0.001" value="0" aria-label="Timeline position"><div class="ticks" id="ticks"></div></div><button class="nav" id="next" type="button" aria-label="Next stop">→</button></div>
-      <div class="readout" id="readout"></div></div></div>
+    <div class="ctrl"><div class="chips" id="chips" role="group" aria-label="Jump to"></div><button class="btn ghost sm" id="listBtn" type="button">☰ List</button><i class="prog" id="prog"></i></div></div>
   <p class="sr" id="live" aria-live="polite"></p></section>
 <button class="btn ghost sm" id="flip" type="button" hidden>◇ Back to the ride</button>
 <div class="sl" id="sched-list"><h1 class="outl">Schedule</h1><p class="lead">${E.dates.label} · ${esc(venueLine)}</p><p class="tbc">Changes to the programme are announced to registered teams.</p>${plain(E.schedule)}
