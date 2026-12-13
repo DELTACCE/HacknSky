@@ -1097,8 +1097,15 @@ export async function startWorld(profile, introDone, mobile) {
     // and scrolling costs only what the live loop already does.
     smooth = 0; curCh = -1; intro0 = null; warming = false; shadowTick = 0; slowRun = 0; settle = 0; elapsed = frameBudget = 0; clock.getDelta();
   }
+  // The schedule page's artwork and code load alongside the shaders, so opening the schedule from here is instant.
+  const warmSchedule = () => {
+    const imgs = ["far", "mid", "near", "fore", "fall"].map((n) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = `/assets/schedule/${n}.webp`; i.decode?.().then(r, r); }));
+    const code = fetch("/schedule/").then((r) => r.text()).then((h) => { for (const u of new Set(h.match(/\/assets\/[\w.-]+\.(?:js|css)/g) || [])) { const l = document.createElement("link"); l.rel = u.endsWith(".js") ? "modulepreload" : "prefetch"; l.href = u; if (l.rel === "prefetch") l.as = "style"; document.head.append(l); } }).catch(() => {});
+    return Promise.race([Promise.all([...imgs, code]), new Promise((r) => setTimeout(r, 5000))]);
+  };
+  const schedWarm = warmSchedule();
   try { await warmUp(); } catch (e) { warming = false; intro0 = null; console.warn("warm-up:", e); }
-  show(99, "World ready"); await boot(100, "World ready"); show(100);
+  await schedWarm; show(99, "World ready"); await boot(100, "World ready"); show(100);
 
   frame();
   await new Promise((r) => setTimeout(r, Math.max(0, 950 - (performance.now() - bootT0)))); // storybook intro minimum hold

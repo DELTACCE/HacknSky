@@ -59,6 +59,7 @@ async function build() {
   sp.replaceChildren(...Array.from({ length: N }, (_, i) => { const e = document.createElement("div"); e.className = "rs"; e.style.height = (i === N - 1 ? Math.max(innerHeight, screen.height || 0) + 160 : K) + "px"; return e; }));
   active = -1; dirty = true; if (ride()) scrollTo(0, Math.round(tt * K));
   await Promise.race([Promise.all([...bgs.map((b) => b.el), fallEl].map(preload)), new Promise((r) => setTimeout(r, 3500))]);
+  dirty = false; draw(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); // paint the first frame before revealing
   sched.classList.add("ready"); if (!started) { started = true; requestAnimationFrame(frame); }
 }
 const preload = (el) => new Promise((res) => { const u = el.tagName === "IMG" ? el.currentSrc || el.src : (getComputedStyle(el).backgroundImage.match(/url\("?([^")]+)/) || [])[1]; if (!u) return res(); const im = new Image(); im.onload = im.onerror = () => res(); im.src = u; im.decode?.().then(res, res); });
