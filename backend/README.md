@@ -1,4 +1,5 @@
 # Backend
 
-The only backend is **Supabase** (managed Postgres + Auth). See [`supabase/README.md`](supabase/README.md) for the 10-minute setup.
-The old Google Apps Script receiver was removed.
+The site has no server of its own. Registration happens on Luma and Unstop.
+
+`ticket/` is an optional template for filling the boarding pass from a confirmed Luma registration. It is not deployed.

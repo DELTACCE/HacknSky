@@ -39,7 +39,9 @@ const ride = () => document.body.classList.contains("ride") && !document.body.cl
 history.scrollRestoration = "manual";
 
 // the scene is sized to the whole screen, so a phone browser hiding its toolbar never exposes an empty strip
-const fullH = () => { const h = innerHeight; if (matchMedia("(pointer:coarse)").matches && innerWidth < h) { const sh = Math.max(screen.width, screen.height); if (sh > h && sh < h * 1.35) return sh; } return h; };
+let seenW = 0, seenH = 0;
+const fullH = () => { const h = Math.max(innerHeight, (window.visualViewport && visualViewport.height) || 0); if (!matchMedia("(pointer:coarse)").matches) return h;
+  if (innerWidth !== seenW) { seenW = innerWidth; seenH = 0; } let m = h; if (innerWidth < innerHeight) { const sh = Math.max(screen.width, screen.height); if (sh > h && sh < h * 1.35) m = sh; } return (seenH = Math.max(seenH, m)); };
 
 async function build() {
   VW = innerWidth; VH = fullH(); lastW = VW; lastH = innerHeight; sched.style.height = VH + "px";
@@ -106,7 +108,8 @@ addEventListener("keydown", (e) => { if (!ride() || e.target.matches("input,text
 const setList = (on) => { document.body.classList.toggle("listmode", on); document.documentElement.classList.toggle("rideon", !on); $("#flip").hidden = !on;
   const y = on ? 0 : Math.round(tt * K); scrollTo(0, y); requestAnimationFrame(() => { scrollTo(0, y); dirty = true; }); };
 $("#listBtn").onclick = () => setList(true); $("#flip").onclick = () => setList(false);
-let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40 || Math.abs(innerHeight - lastH) > 140) build(); }, 250); });
+let rz; const kick = () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40 || Math.abs(innerHeight - lastH) > 140 || fullH() > VH + 8) build(); }, 250); };
+addEventListener("resize", kick); addEventListener("orientationchange", kick); if (window.visualViewport) visualViewport.addEventListener("resize", kick);
 
 // ---- start
 sched.hidden = false; document.body.classList.add("ride"); document.documentElement.classList.add("rideon");

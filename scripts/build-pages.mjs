@@ -57,14 +57,13 @@ const PAGES = {
     <div class="card wide"><p class="kicker">General enquiries</p><h3><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></h3><p>DELTA website: <a href="${esc(C.website)}" rel="noopener">${esc(C.website.replace("https://", ""))}</a></p></div>` },
   schedule: { title: "Schedule", toon: "schedule", lead: `${E.dates.label} · ${esc(venueLine)}`, body: () => scheduleBody() },
   register: { title: "Register", toon: "register", lead: "", body: () => registerBody() },
-  privacy: { title: "Privacy notice", eyebrow: "Legal", lead: "How registration data is used.", body: () => `<div class="card prose">
-    <h2>What we collect</h2><p>Only what the registration form asks for. For each team member: name, email, phone, department, year, college roll number, GitHub profile and an optional LinkedIn profile. For the team: name, project title, track, abstract and the time you accepted these terms.</p>
-    <h2>Why</h2><p>To run selection, contact you about the event, and arrange travel and safety.</p>
-    <h2>Storage and access</h2><p>Registrations are stored in a managed database (Supabase) behind access rules. The website can only submit a registration or look up a team’s status with its code and one member’s email. Only the organising team and event staff can view entries, and their access is logged. We do not sell data or publish phone numbers or emails.</p>
-    <h2>Analytics</h2><p>If enabled, we count page views without cookies and respect Do Not Track and Global Privacy Control.</p>
+  privacy: { title: "Privacy notice", eyebrow: "Legal", lead: "How your registration details are used.", body: () => `<div class="card prose">
+    <h2>What we collect</h2><p>This website does not collect registration details. You register on Luma (Christ College students) or Unstop (other colleges), and those platforms collect your name, email and the other details their forms ask for, under their own privacy policies.</p>
+    <h2>How the organisers use it</h2><p>The organising team uses the details you submit there to run selection, contact you about the event, and arrange travel and safety. We do not sell data or publish phone numbers or emails.</p>
+    <h2>This website</h2><p>The boarding pass on the register page is built in your browser from what you type and is never sent to us. If analytics are enabled, we count page views without cookies and respect Do Not Track and Global Privacy Control.</p>
     <h2>Your rights</h2><p>To see, correct or delete your data, <a href="../contact/">contact the organisers</a>.</p>
     <h2>Retention</h2><p>Registration data is deleted after the event unless you agree to hear about future editions.</p></div>` },
-  terms: { title: "Terms of participation", eyebrow: "Legal", lead: "What you agree to when you register.", body: () => `<div class="card prose"><p>By registering you agree to the <a href="../rules/">rules</a>, the <a href="../code-of-conduct/">code of conduct</a> and the <a href="../privacy/">privacy notice</a>. You confirm that the details you submit are true, that you and your partner are engineering students of the same college, and that your partner has agreed to join your team. Participation is subject to selection and to venue safety rules. The organisers will announce any change to the programme.</p></div>` },
+  terms: { title: "Terms of participation", eyebrow: "Legal", lead: "What you agree to when you register.", body: () => `<div class="card prose"><p>By registering you agree to the <a href="../rules/">rules</a>, the <a href="../code-of-conduct/">code of conduct</a> and the <a href="../privacy/">privacy notice</a>. You confirm that the details you submit are true, that you meet the eligibility conditions on the register page, and that your teammate has agreed to join you. Participation is subject to selection and to venue safety rules. The organisers will announce any change to the programme.</p></div>` },
   "code-of-conduct": { title: "Code of conduct", eyebrow: "Legal", lead: "Conduct and safety for everyone at the event.", body: () => `<div class="card prose"><ul><li>Be respectful. No harassment, discrimination or intimidation.</li><li>Credit other people’s work.</li><li>Leave the venues clean and stay out of restricted areas.</li><li>Follow staff instructions, especially around water, heights and the cable car.</li><li>Report concerns to any organiser. Anyone breaking the code may be asked to leave.</li></ul></div>` },
 };
 
@@ -92,8 +91,9 @@ function scheduleBody() {
     <div class="ctrl"><div class="chips" id="chips" role="group" aria-label="Jump to"></div><button class="btn ghost sm" id="listBtn" type="button">☰ List</button><i class="prog" id="prog"></i></div></div>
   <p class="sr" id="live" aria-live="polite"></p></section>
 <button class="btn ghost sm" id="flip" type="button" hidden>◇ Back to the ride</button>
-<div class="sl" id="sched-list"><h1 class="outl">Schedule</h1><p class="lead">${E.dates.label} · ${esc(venueLine)}</p><p class="tbc">Changes to the programme are announced to registered teams.</p>${plain(E.schedule)}
+<div class="sl" id="sched-list"><h1 class="outl">Schedule</h1><p class="lead">${E.dates.label} · ${esc(venueLine)}</p><p class="tbc">Changes to the programme are announced to registered teams.</p>
 <h2>Road to the sprint</h2><ol class="tl">${E.milestones.map((m) => `<li><time>${esc(m.when)}</time><span><b>${esc(m.title)}.</b> ${esc(m.text)}</span></li>`).join("")}</ol>
+${plain(E.schedule)}
 </div>
 ${jsonScript("sched-data", rideData())}`;
 }

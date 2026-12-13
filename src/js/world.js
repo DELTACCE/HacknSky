@@ -905,20 +905,31 @@ export async function startWorld(profile, introDone, mobile) {
   // the canvas is sized to the large viewport: when a phone browser hides its toolbar nothing is left uncovered, and caption layout never depends on a transient toolbar state
   const lvProbe = document.createElement("div"); lvProbe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none"; document.body.append(lvProbe);
   // Phone browsers can hide their toolbar without resizing the page, which left an empty strip under the canvas. On a phone in portrait the canvas is the full screen height, fixed for the whole visit.
-  const viewH = () => { const h = Math.max(innerHeight, lvProbe.offsetHeight || 0); if (coarse && innerWidth < innerHeight) { const sh = Math.max(screen.width, screen.height); if (sh > h && sh < h * 1.35) return sh; } return h; };
+  // Phone browsers hide and show their toolbar while you scroll, and some do not resize the page when they do. On touch devices the canvas therefore only ever grows: it takes the tallest viewport seen (and the full screen height in portrait), so no strip is ever left uncovered.
+  const touch = matchMedia("(pointer: coarse)").matches; let seenW = 0, seenH = 0;
+  const viewH = () => {
+    const h = Math.max(innerHeight, lvProbe.offsetHeight || 0, (window.visualViewport && visualViewport.height) || 0);
+    if (!touch) return h;
+    if (innerWidth !== seenW) { seenW = innerWidth; seenH = 0; }
+    let m = h; if (innerWidth < innerHeight) { const sh = Math.max(screen.width, screen.height); if (sh > h && sh < h * 1.35) m = sh; }
+    return (seenH = Math.max(seenH, m));
+  };
   let resScale = 1; // runtime resolution guard: only ever lowered, and only if the device genuinely can't keep up
   function applyBuffer() {
     const pixels = low ? 0.5e6 : coarse ? 2.6e6 : 4e6;
     renderer.setDrawingBufferSize(rW, rH, Math.min(devicePixelRatio, low ? 1.25 : coarse ? 1.5 : 1.75, Math.sqrt(pixels / (rW * rH))) * resScale);
+    canvas.style.width = rW + "px"; canvas.style.height = rH + "px"; // CSS size always equals the drawing size, so nothing is stretched
   }
   function resize() {
-    const w = innerWidth, h = viewH(); if (rW && w === rW && (h === rH || ((light || coarse) && Math.abs(h - rH) < rH * 0.22))) return; rW = w; rH = h;
+    const w = innerWidth, h = viewH(); if (rW && w === rW && (h === rH || (touch && Math.abs(h - rH) < 8))) return; rW = w; rH = h;
     applyBuffer();
     portrait = w / h < 0.9; aspect = Math.round((w / h) * 20) / 20 || 1;
     camera.aspect = w / h; camera.fov = portrait ? 58 : 45; camera.updateProjectionMatrix(); measure(); layoutGate();
     const key = portrait + "|" + aspect; if (fam && key !== capKey) { capKey = key; buildCaptions(); }
   }
-  let rzT; addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(resize, 120); });
+  let rzT; const kick = () => { clearTimeout(rzT); rzT = setTimeout(resize, 120); };
+  addEventListener("resize", kick); addEventListener("orientationchange", kick); if (window.visualViewport) visualViewport.addEventListener("resize", kick);
+  if (touch) { let st = 0; addEventListener("scroll", () => { const n = performance.now(); if (n - st > 300) { st = n; kick(); } }, { passive: true }); }
   addEventListener("load", measure);
   new ResizeObserver(measure).observe(document.body);
   Game.onStart = () => {
@@ -938,9 +949,10 @@ export async function startWorld(profile, introDone, mobile) {
   show(78, "Detailing the landmarks");
   const motion = { time: 0, stage: 0, cablePosition: .5, quality: low ? 5 : light ? 1 : 0, reduced, coarse: light };
   const landmarks = await mountValleyDetails({
-    canvas, renderer, scene, camera, motion, cabins: [cabinA, cabinB],
+    canvas, renderer, scene, camera, motion, cabins: [cabinA, cabinB], size: { width: rW, height: rH },
     falls: { curtain, ground, riverX, waterY, fallZ: FALL_Z, gradientMap: gradMap },
   });
+  applyBuffer(); // Fiber sizes the canvas from the window at mount; put it back on the measured size
   let contextLost = false;
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();

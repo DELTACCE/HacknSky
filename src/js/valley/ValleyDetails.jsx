@@ -31,12 +31,12 @@ function Landmarks({ falls, cabins, motion, onReady }) {
 
 // Use the existing canvas, camera and scene. The scroll runtime advances Fiber
 // only on frames it would already draw, after moving the camera and cabins.
-export async function mountValleyDetails({ canvas, renderer, scene, camera, ...props }) {
+export async function mountValleyDetails({ canvas, renderer, scene, camera, size, ...props }) {
   const root = createRoot(canvas);
   try {
     await root.configure({
       gl: renderer, scene, camera, flat: true, shadows: renderer.shadowMap.enabled,
-      dpr: renderer.getPixelRatio(), size: { width: innerWidth, height: innerHeight },
+      dpr: renderer.getPixelRatio(), size: size || { width: innerWidth, height: innerHeight },
       frameloop: "never",
     });
     let state;

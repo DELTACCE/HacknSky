@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /admin/
 Sitemap: https://www.hacknsky.in/sitemap.xml
