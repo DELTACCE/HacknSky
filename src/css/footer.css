@@ -10,3 +10,7 @@
 .partner-marks .partner-text small{font:700 .6rem/1 Outfit,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-top:.35rem;opacity:.75}
 
 .footer-inner .footer-contact{margin:.6rem 0 0}
+.footer-inner .footer-org-h{margin-top:1.6rem}
+.footer-org{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
+.footer-org a{display:flex;align-items:center;min-height:44px;background:#fff;border:1px solid #9bac9c;border-radius:10px;padding:.4rem .7rem}
+.footer-org img{display:block;height:1.9rem;width:auto}
