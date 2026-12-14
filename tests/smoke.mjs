@@ -34,11 +34,10 @@ try {
       assert(!requests.some((url) => /\/assets\/(?:world|three|intro)-/.test(url)), "Plain mode loaded a 3D bundle");
     }
     if (p === "register/") {
-      // Both registration routes and the boarding pass render without any backend.
+      // Both registration routes render without any backend, and the boarding pass is gone.
       await pg.locator(".route-card").first().waitFor();
       assert.equal(await pg.locator(".route-card").count(), 2);
-      await pg.fill('#pass-form [name="name"]', "Test Name");
-      assert.equal((await pg.locator("#pass-name").textContent()).trim(), "Test Name");
+      assert.equal(await pg.locator("#pass-form, .pass-sec").count(), 0);
     }
     const h1 = p.startsWith("?") || p === "" ? true : await pg.locator("h1").count();
     if (errs.length || !h1) { bad++; console.log("FAIL", p || "/", errs.join(" | ")); } else console.log("ok  ", p || "/");

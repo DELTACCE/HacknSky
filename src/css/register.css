@@ -1,4 +1,4 @@
-/* /register/: two-seat wizard with a live boarding pass. Same toon look as the 3D page (see toon.css). */
+/* /register/: the two registration routes. Same toon look as the 3D page (see toon.css). */
 body.toon-register{background:#9db7c9}
 #regsky{position:fixed;inset:0;z-index:-2}#regbg{position:fixed;left:0;right:0;bottom:0;height:44vh;width:100%;z-index:-1;pointer-events:none}
 .toon-register .wrap{position:relative;max-width:74rem;margin:0 auto;padding:6.2rem clamp(1rem,4vw,3rem) 22vh}
@@ -27,37 +27,4 @@ body.toon-register{background:#9db7c9}
 .btn.is-disabled{background:#cfd6c8;color:#33413a;cursor:not-allowed;box-shadow:3px 3px 0 var(--ink)}
 .luma-embed{margin:1rem 0 0}.luma-embed summary{cursor:pointer;font-weight:800;color:var(--lime);text-underline-offset:.25em;text-decoration:underline;min-height:2.4rem;display:flex;align-items:center}.luma-embed iframe{display:block;width:100%;height:450px;border:0;border-radius:12px;background:#fff;margin-top:.6rem}
 @media(max-width:640px){.luma-embed iframe{height:430px}}
-/* boarding pass section */
-.pass-sec{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(1.4rem,3.4vw,3rem);align-items:start;margin-top:clamp(2rem,5vw,3.4rem)}
-@media(max-width:940px){.pass-sec{grid-template-columns:1fr}}
-.ps-form{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--ink);padding:clamp(1.1rem,3vw,1.8rem)}
-.ps-form h2{margin:0 0 .2rem;font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.03em;font-weight:900}.ps-lede{margin:0 0 1rem;color:#2c3a33;font-weight:600}
-.ps-form form{display:grid;gap:.8rem}.ps-form label{display:grid;gap:.3rem;font-weight:800;font-size:.86rem}
-.ps-form input,.ps-form select{width:100%;padding:.7rem .85rem;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:12px;font:inherit;font-weight:600;min-height:2.9rem}
-.ps-form input:focus,.ps-form select:focus{outline:0;box-shadow:0 0 0 3px var(--lime),3px 3px 0 3px var(--ink)}
-.ps-form .msg{min-height:1.3rem;margin:0;font-weight:700;color:#0b3b30}
-.ps-form .actions{margin:.2rem 0 0}
-/* boarding pass */
-.passcol{position:sticky;top:5.8rem}@media(max-width:940px){.passcol{position:static}}
-.pass{position:relative;filter:drop-shadow(7px 8px 0 var(--ink));--cut:9.6rem;transition:transform .5s cubic-bezier(.2,.8,.2,1);color:var(--ink)}
-.pass:hover{transform:rotate(-1deg) translateY(-3px)}
-.ticket{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:20px;position:relative;overflow:hidden;
-  -webkit-mask:radial-gradient(circle 15px at 0 calc(100% - var(--cut)),#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 15px at 100% calc(100% - var(--cut)),#0000 97%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 15px at 0 calc(100% - var(--cut)),#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 15px at 100% calc(100% - var(--cut)),#0000 97%,#000) 100% 0/51% 100% no-repeat}
-.ring{position:absolute;width:32px;height:32px;box-sizing:border-box;border:3px solid var(--ink);border-radius:50%;top:calc(100% - var(--cut) - 16px)}.ring.l{left:-16px;clip-path:inset(0 0 0 50%)}.ring.r{right:-16px;clip-path:inset(0 50% 0 0)}
-.band{display:flex;align-items:center;gap:.6rem;background:var(--lime);border-bottom:3px solid var(--ink);padding:.4rem 1.1rem;font-weight:900;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase}.band img{height:1.7rem;width:auto;margin:-.2rem 0}.band span:last-child{margin-left:auto;opacity:.7}
-.pmain{padding:1rem 1.3rem .9rem;position:relative}
-.pmain h3{margin:0 0 .6rem;font-size:clamp(1.8rem,3.8vw,2.6rem);line-height:1;letter-spacing:-.045em;font-weight:900;word-break:break-word;min-height:2.05em;display:flex;align-items:flex-end;color:var(--em)}.pmain h3.ph{color:#b5ae98}
-.route{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.7rem}.route b{display:block;font-weight:900;letter-spacing:.06em;font-size:.95rem}.route small{font-size:.72rem;font-weight:600;color:#5b5a4a}.route .r{text-align:right}
-.route .line{position:relative;height:4.4rem}.route .line::before{content:"";position:absolute;left:0;right:0;top:.5rem;border-top:3px solid var(--ink);transform:rotate(4deg);transform-origin:0 0}
-.route .line img{position:absolute;left:50%;top:.55rem;width:2.8rem;height:auto;transform:translateX(-50%) rotate(2deg);transform-origin:50% 0;animation:sway 3.2s ease-in-out infinite}@keyframes sway{50%{transform:translateX(-50%) rotate(-3deg)}}
-.trk{position:absolute;right:1.1rem;top:.9rem;font-weight:900;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;padding:.1rem .65rem;background:var(--c,var(--lime));border:2.5px solid var(--ink);border-radius:999px;opacity:0;transform:scale(.6) rotate(-6deg);transition:.3s}.trk.on{opacity:1;transform:rotate(3deg)}
-.stub{padding:.9rem 1.3rem 1.2rem;border-top:3px dashed var(--ink);background:#f2e9cf}.stub .eb{font-weight:900;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:#6c6a55;margin:0}
-.codeb{font:900 clamp(1.55rem,3.4vw,2.2rem)/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;margin:.2rem 0 .7rem;color:var(--ink);user-select:all;word-break:break-all}
-.seats{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.seat{padding:.4rem .7rem;border:2.5px dashed #8b866c;border-radius:10px;font-weight:700;font-size:.9rem;min-height:3rem;transition:.3s;word-break:break-word}
-.seat small{display:block;font-weight:900;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;opacity:.6}.seat.on{background:var(--em);color:var(--lime);border:3px solid var(--ink)}
-/* BOARDED only when both seats are filled; one seat = "SEAT 1 BOOKED" (amber) */
-.stamp{position:absolute;right:1.1rem;bottom:5.4rem;font:900 1.7rem ui-monospace,monospace;letter-spacing:.1em;color:var(--red);border:4px solid var(--red);border-radius:8px;padding:.05rem .7rem;transform:rotate(-12deg) scale(2.2);opacity:0;pointer-events:none;mix-blend-mode:multiply;white-space:nowrap}
-.pass.reserved .stamp{font-size:1.05rem;color:#a86a00;border-color:#a86a00}
-.pass.boarded .stamp,.pass.reserved .stamp{animation:stamp .45s .1s cubic-bezier(.2,.8,.2,1) forwards}@keyframes stamp{to{opacity:.9;transform:rotate(-12deg) scale(1)}}
-.sidenote{margin:1.2rem 0 0;color:var(--ink);font-size:.86rem;font-weight:600;background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:.4rem .8rem;box-shadow:3px 3px 0 var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}

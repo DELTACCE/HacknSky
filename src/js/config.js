@@ -11,10 +11,6 @@ export const CONFIG = {
   },
   // Luma event id behind the embedded registration frame on /register/.
   luma: { eventId: "evt-hNnXZvRnJfnQ1Ol" },
-  // Optional: URL of the serverless function that looks up a confirmed registration by email
-  // (see backend/ticket/README.md). Leave "" and the boarding pass is filled in by hand.
-  ticketApi: "",
-
   analyticsEndpoint: "",  // optional: receives anonymous events and real-phone performance numbers
   contactEmail: "delta@cce.edu.in",
   community: { label: "", url: "" },
