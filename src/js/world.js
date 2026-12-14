@@ -970,7 +970,7 @@ export async function startWorld(profile, introDone, mobile) {
   // ---- countdown to the start: 3D text only (no boxes), bottom-right of the hero on desktop ----
   const COUNT = (() => {
     const START = Date.parse(CONFIG.startsAt), units = ["d", "h", "m", "s"], tiles = [], g = new THREE.Group();
-    const CW = 150, CH = 140, TW = 0.75, TH = 0.7, PITCH = 0.79, SPAN = (units.length - 1) * PITCH + TW;
+    const CW = 180, CH = 140, TW = 0.9, TH = 0.7, PITCH = 0.96, SPAN = (units.length - 1) * PITCH + TW;
     units.forEach((label, i) => {
       const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH;
       const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -983,10 +983,13 @@ export async function startWorld(profile, introDone, mobile) {
     // transparent canvas: just the number and its unit, no tile behind them
     const draw = (T, val) => {
       const x = T.cv.getContext("2d"), W = T.cv.width, H = T.cv.height;
-      const nF = "800 92px Outfit, system-ui, sans-serif", uF = "700 44px Outfit, system-ui, sans-serif";
-      x.clearRect(0, 0, W, H); x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 10; x.strokeStyle = "#04150f";
-      x.font = nF; const nw = x.measureText(val).width;
-      x.font = uF; const uw = x.measureText(T.label).width;
+      let k = 1, nF, uF, nw, uw; // shrink to fit so the stroke never touches the canvas edge or the next unit
+      for (let i = 0; i < 4; i++) {
+        nF = `800 ${Math.round(88 * k)}px Outfit, system-ui, sans-serif`; uF = `700 ${Math.round(42 * k)}px Outfit, system-ui, sans-serif`;
+        x.font = nF; nw = x.measureText(val).width; x.font = uF; uw = x.measureText(T.label).width;
+        const need = nw + 8 + uw + 18; if (need <= W - 16) break; k *= (W - 16) / need;
+      }
+      x.clearRect(0, 0, W, H); x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 9; x.strokeStyle = "#04150f";
       const x0 = (W - (nw + 8 + uw)) / 2;
       x.textAlign = "left";
       x.font = nF; x.strokeText(val, x0, H / 2); x.fillStyle = "#e9ff9a"; x.fillText(val, x0, H / 2);
@@ -1005,8 +1008,8 @@ export async function startWorld(profile, introDone, mobile) {
     function place(vis, time, aspect, portrait) {
       g.visible = vis > 0.01 && left > 0 && !portrait; if (!g.visible) return; // no countdown on phones
       const d = 14, vh = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), vw = vh * aspect;
-      const wTot = portrait ? vw * 0.82 : Math.min(vw * 0.34, vh * 0.5), sc = wTot / SPAN;
-      const nx = portrait ? 0 : 0.55, ny = portrait ? 0.19 : -0.85;
+      const wTot = portrait ? vw * 0.82 : Math.min(vw * 0.36, vh * 0.54), sc = wTot / SPAN;
+      const nx = portrait ? 0 : 0.62, ny = portrait ? 0.19 : -0.84;
       camera.getWorldDirection(_f); _r.crossVectors(_f, camera.up).normalize(); _u.crossVectors(_r, _f).normalize();
       g.position.copy(camera.position).addScaledVector(_f, d).addScaledVector(_r, nx * vw / 2).addScaledVector(_u, ny * vh / 2);
       _e.set(-0.06 + Math.sin(time * 0.8) * 0.02, portrait ? 0 : -0.16 + Math.sin(time * 0.6) * 0.04, 0); _q.setFromEuler(_e);
