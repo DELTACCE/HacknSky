@@ -32,14 +32,16 @@ async function start() {
   let finishFlight, finishIntro;
   const flightDone = new Promise((resolve) => { finishFlight = resolve; });
   const introDone = new Promise((resolve) => { finishIntro = resolve; });
-  let ready = false;
-  const world = Promise.all([import("./world.js"), mobile && flightDone]).then(([m]) => m.startWorld(profile, introDone, mobile)).then(() => { ready = true; })
-    .catch((e) => failWorld("Couldn’t load the 3D scene: " + e.message));
+  let ready = false, world = null;
+  // The engine import, the terrain build and the shader compile all compete for the main
+  // thread, so nothing heavy runs until the intro animation has finished playing.
+  const beginWorld = () => (world ||= Promise.all([import("./world.js"), mobile && flightDone]).then(([m]) => m.startWorld(profile, introDone, mobile)).then(() => { ready = true; })
+    .catch((e) => failWorld("Couldn’t load the 3D scene: " + e.message)));
   const waitForWorld = () => {
     finishFlight(); // Static fallback and safety timeout can skip the animation.
     finishIntro();
     if (!ready) $("#loadout").classList.add("waiting");
-    return world;
+    return beginWorld();
   };
   const { playIntro } = await import("./intro.js").catch(() => ({}));
   const revealValley = () => {
