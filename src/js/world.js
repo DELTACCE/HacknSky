@@ -522,7 +522,7 @@ export async function startWorld(profile, introDone, mobile) {
       c.fillStyle = "#c6f04e"; c.fillRect(0, 0, 1024, 18); c.fillRect(0, 662, 1024, 18);
       c.textAlign = "center"; c.fillStyle = "#c6f04e"; c.font = `800 44px ${F}`; c.fillText("DATARA ’27 PRESENTS", 512, 92);
       c.fillStyle = "#fbf5e7"; c.font = `900 168px ${F}`; c.fillText("HACKnSKY", 512, 262);
-      c.fillStyle = "#fbf5e7"; c.font = `600 40px ${F}`; c.fillText("National-level overnight hackathon", 512, 332);
+      c.fillStyle = "#fbf5e7"; c.font = `600 40px ${F}`; c.fillText("National-level destination hackathon", 512, 332);
       c.fillStyle = "#c6f04e"; c.beginPath(); c.roundRect(212, 372, 600, 130, 26); c.fill();
       c.fillStyle = "#06261f"; c.font = `900 84px ${F}`; c.fillText("₹50,000", 512, 456); c.font = `800 30px ${F}`; c.fillText("PRIZE POOL", 512, 492);
       c.fillStyle = "#fbf5e7"; c.font = `800 44px ${F}`; c.fillText("22–23 JANUARY 2027", 512, 576); c.fillStyle = "#b6d9c9"; c.font = `600 32px ${F}`; c.fillText("Athirapilly  →  Chalakudy", 512, 624);
@@ -667,7 +667,7 @@ export async function startWorld(profile, introDone, mobile) {
     exp: { ...place(P, 3, 12, { nx: 0.12, size: 0.075, maxW: 0.38 }, { size: 0.055 }, T1), lines: [
       { ...label, t: "FORMAT", rel: 0.26, gap: 0.1, delay: 0 },
       { ...head, t: "20 teams", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "of two.", rel: 1, lh: 1.0, gap: 0.16, delay: 0.5 },
-      { ...label, t: "2 DAYS  ·  2 VENUES", rel: 0.17, ls: 0.14, delay: 1.0 }] },
+      { ...label, t: "24 HOURS  ·  2 DESTINATIONS", rel: 0.17, ls: 0.14, delay: 1.0 }] },
     trk: { ...place(P, 4, 12, { ny: -0.88, anchor: "bottom", size: 0.06, maxW: 0.4 }, { ny: 0.8, size: 0.045 }), lines: [
       { ...label, t: "TRACKS", rel: 0.26, gap: 0.1, delay: 0 },
       { ...head, t: "Five tracks.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "Real problems.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.4 },
@@ -1003,7 +1003,7 @@ export async function startWorld(profile, introDone, mobile) {
     const _f = V3(0, 0, 0), _r = V3(0, 0, 0), _u = V3(0, 0, 0), _q = new THREE.Quaternion(), _e = new THREE.Euler();
     // anchored to the camera so it stays in the same corner of the hero at any size
     function place(vis, time, aspect, portrait) {
-      g.visible = vis > 0.01 && left > 0; if (!g.visible) return;
+      g.visible = vis > 0.01 && left > 0 && !portrait; if (!g.visible) return; // no countdown on phones
       const d = 14, vh = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), vw = vh * aspect;
       const wTot = portrait ? vw * 0.82 : Math.min(vw * 0.34, vh * 0.5), sc = wTot / SPAN;
       const nx = portrait ? 0 : 0.55, ny = portrait ? 0.19 : -0.85;

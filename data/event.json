@@ -1,7 +1,7 @@
 {
   "name": "HACKnSKY",
-  "tagline": "An overnight destination hackathon with a signature cable-car final.",
-  "about": "HACKnSKY is a destination-based hackathon under DATARA ’27, organised by DELTA, Department of Computer Science and Engineering (Data Science), Christ College of Engineering (Autonomous), Irinjalakuda. It pairs an overnight build with a cable-car final, and takes technology, creativity and collaboration beyond the classroom.",
+  "tagline": "A 24-hour national-level destination hackathon with a signature cable-car final.",
+  "about": "HACKnSKY is a national-level destination hackathon under DATARA ’27, organised by DELTA, Department of Computer Science and Engineering (Data Science), Christ College of Engineering (Autonomous), Irinjalakuda. It runs 25 hours across two destinations: an overnight build at RiverEdge Resort, Athirapilly, and a cable-car final at Sky Storm, Chalakudy, where the top ten teams present and the prizes are given away.",
   "organiser": "DELTA, the Data Oriented Thinkers’ Association",
   "fest": "DATARA ’27",
   "institution": "Department of Computer Science and Engineering (Data Science), Christ College of Engineering (Autonomous), Irinjalakuda, Thrissur",
@@ -18,14 +18,14 @@
       "role": "Venue Partner",
       "day": "Day 1",
       "motto": "Build",
-      "text": "Arrival, overnight hacking, mentoring, development and two checkpoint evaluations."
+      "text": "Reporting from 2:00 PM, inauguration at 3:00 PM and hacking from 4:00 PM, followed by an overnight build, mentoring and two checkpoint reviews."
     },
     {
       "name": "Sky Storm, Chalakudy",
       "role": "Adventure Partner",
       "day": "Day 2",
       "motto": "Rise. Reach beyond.",
-      "text": "The top ten teams ride the cable car for the final phase, then present to the jury. Winners are announced at the venue."
+      "text": "Finalists arrive at 1:00 PM, ride the cable car for the final phase, then present to the jury. The valedictory ceremony and prize distribution close the event at 4:00 PM."
     }
   ],
   "contact": {
@@ -83,16 +83,20 @@
       "l": "Prize pool"
     },
     {
+      "n": "24 hours",
+      "l": "Hackathon"
+    },
+    {
+      "n": "2",
+      "l": "Destinations"
+    },
+    {
       "n": "20",
       "l": "Teams selected"
     },
     {
       "n": "40",
       "l": "Innovators"
-    },
-    {
-      "n": "2",
-      "l": "Members per team"
     },
     {
       "n": "10",
@@ -118,7 +122,7 @@
     {
       "n": "10",
       "t": "Cable-car final",
-      "text": "Ten teams are announced at 7:00 AM on 23 January and move on to Sky Storm."
+      "text": "Ten teams are announced at 10:00 AM on 23 January and move on to Sky Storm."
     }
   ],
   "tracks": [
@@ -250,43 +254,247 @@
   "schedule": [
     {
       "day": "Day 1 · Friday 22 January 2027 · RiverEdge Resort, Athirapilly",
+      "venue": "RiverEdge Resort, Athirapilly",
+      "chip": "Day 1 · Build",
+      "text": "Reporting, inauguration and the overnight build.",
       "items": [
         {
-          "time": "3:00 PM",
-          "title": "Arrival",
-          "what": "Registration, workspace setup and kickoff."
+          "time": "2:00 – 3:00 PM",
+          "title": "Reporting and check-in",
+          "what": "Reporting and check-in: registration, workspace allotment and participant check-in."
         },
         {
-          "time": "Overnight",
-          "title": "Build",
-          "what": "Mentoring, prototyping and two progress checkpoints."
+          "time": "3:00 – 3:30 PM",
+          "title": "Inauguration",
+          "what": "Inauguration and welcome ceremony."
+        },
+        {
+          "time": "3:30 – 4:00 PM",
+          "title": "Briefing",
+          "what": "Briefing: hackathon rules, tracks and evaluation guidelines."
+        },
+        {
+          "time": "4:00 PM",
+          "title": "Hacking begins",
+          "what": "Hacking begins: the official commencement of the hackathon."
+        },
+        {
+          "time": "4:00 – 6:30 PM",
+          "title": "Development Phase I",
+          "what": "Development Phase I.",
+          "ride": false
+        },
+        {
+          "time": "6:30 – 7:00 PM",
+          "title": "Evening refreshments",
+          "what": "Evening refreshments.",
+          "ride": false
+        },
+        {
+          "time": "7:00 – 8:30 PM",
+          "title": "Development and mentorship",
+          "what": "Development and mentorship, with mentors on the floor.",
+          "ride": false
+        },
+        {
+          "time": "8:30 – 9:15 PM",
+          "title": "Checkpoint Review I",
+          "what": "Checkpoint Review I: 45 minutes, with parallel panels across all twenty teams."
+        },
+        {
+          "time": "9:15 – 10:00 PM",
+          "title": "Dinner",
+          "what": "Dinner break.",
+          "ride": false
+        },
+        {
+          "time": "10:00 PM onwards",
+          "title": "Overnight development",
+          "what": "Overnight development: teams build through the night with mentors."
+        }
+      ]
+    },
+    {
+      "day": "Day 2 · Saturday 23 January 2027 · RiverEdge Resort, Athirapilly",
+      "venue": "RiverEdge Resort, Athirapilly",
+      "chip": "Day 2 · Rise",
+      "text": "The night build, the second checkpoint and the shortlist.",
+      "items": [
+        {
+          "time": "12:00 – 3:00 AM",
+          "title": "Overnight development",
+          "what": "Overnight development and mentorship.",
+          "ride": false
+        },
+        {
+          "time": "3:00 – 4:00 AM",
+          "title": "Checkpoint Review II",
+          "what": "Checkpoint Review II: 60 minutes, with parallel panels across all twenty teams."
+        },
+        {
+          "time": "4:00 – 7:00 AM",
+          "title": "Continued development",
+          "what": "Continued development.",
+          "ride": false
+        },
+        {
+          "time": "7:00 – 8:00 AM",
+          "title": "Breakfast",
+          "what": "Breakfast and refreshments."
+        },
+        {
+          "time": "8:00 – 9:30 AM",
+          "title": "Final review",
+          "what": "Final review of all twenty teams: 90 minutes, with parallel panels."
+        },
+        {
+          "time": "9:30 – 10:00 AM",
+          "title": "Jury deliberation",
+          "what": "Jury deliberation and score consolidation.",
+          "ride": false
+        },
+        {
+          "time": "10:00 AM",
+          "title": "Top ten announced",
+          "what": "Top ten announced: the ten finalist teams are declared. Teams that do not advance conclude at RiverEdge."
+        },
+        {
+          "time": "10:00 – 11:30 AM",
+          "title": "Extended development",
+          "what": "Extended development phase for the finalists: 90 extra minutes before lunch."
+        },
+        {
+          "time": "11:30 AM",
+          "title": "Development ends",
+          "what": "End of the regular development phase.",
+          "ride": false
+        },
+        {
+          "time": "11:30 AM – 12:15 PM",
+          "title": "Lunch",
+          "what": "Lunch break.",
+          "ride": false
+        },
+        {
+          "time": "12:15 – 12:30 PM",
+          "title": "Finalist briefing",
+          "what": "Finalist briefing and departure preparations.",
+          "ride": false
+        },
+        {
+          "time": "12:30 PM",
+          "title": "Departure to Sky Storm",
+          "what": "Departure to Sky Storm: the finalists board for Chalakudy."
         }
       ]
     },
     {
       "day": "Day 2 · Saturday 23 January 2027 · Sky Storm, Chalakudy",
+      "venue": "Sky Storm, Chalakudy",
+      "chip": "Day 2 · Final",
+      "text": "The cable-car final, the presentations and the valedictory ceremony.",
       "items": [
         {
-          "time": "7:00 AM",
-          "title": "Top ten announced",
-          "what": "Finalists are announced at RiverEdge. Other teams may leave."
+          "time": "12:30 – 1:00 PM",
+          "title": "Travel to Sky Storm",
+          "what": "Travel to Sky Storm: a 30 minute transfer from RiverEdge Resort."
         },
         {
-          "time": "10:00 AM",
-          "title": "Cable-car phase",
-          "what": "Finalists transfer to Sky Storm. Cable car 10:00–10:45, final submission by 11:00."
+          "time": "1:00 – 1:15 PM",
+          "title": "Arrival and safety briefing",
+          "what": "Arrival, safety briefing and cable-car allocation."
         },
         {
-          "time": "11:10 AM",
+          "time": "1:15 – 2:15 PM",
+          "title": "Cable-car final",
+          "what": "Cable-car final phase: the signature round, 60 minutes on the cable car."
+        },
+        {
+          "time": "2:15 PM",
+          "title": "Submission deadline",
+          "what": "Final project submission deadline."
+        },
+        {
+          "time": "2:15 – 2:25 PM",
+          "title": "Presentation setup",
+          "what": "Presentation setup.",
+          "ride": false
+        },
+        {
+          "time": "2:25 – 3:25 PM",
           "title": "Final presentations",
-          "what": "Ten teams present to the jury."
+          "what": "Final presentations: the top ten teams present, six minutes each, four to present and two for jury questions."
         },
         {
-          "time": "12:45 PM",
-          "title": "Results",
-          "what": "Winners announced and closing."
+          "time": "3:25 – 3:40 PM",
+          "title": "Jury deliberation",
+          "what": "Jury deliberation and result compilation."
+        },
+        {
+          "time": "3:40 – 4:00 PM",
+          "title": "Valedictory ceremony",
+          "what": "Valedictory ceremony, winner announcement and prize distribution."
+        },
+        {
+          "time": "4:00 PM",
+          "title": "Event concludes",
+          "what": "HACKnSKY 2027 officially concludes."
         }
       ]
+    }
+  ],
+  "durations": [
+    {
+      "n": "25 hours",
+      "l": "Official event duration",
+      "s": "22 Jan, 3 PM – 23 Jan, 4 PM"
+    },
+    {
+      "n": "22h 15m",
+      "l": "Hacking to final submission",
+      "s": "Including reviews, breaks and travel"
+    },
+    {
+      "n": "18 hours",
+      "l": "Initial development window",
+      "s": "Until the top 10 announcement"
+    },
+    {
+      "n": "90 minutes",
+      "l": "Extra finalist development",
+      "s": "Before lunch and the cable-car phase"
+    }
+  ],
+  "evaluation": [
+    {
+      "stage": "Checkpoint Review I",
+      "teams": "20",
+      "duration": "45 minutes"
+    },
+    {
+      "stage": "Checkpoint Review II",
+      "teams": "20",
+      "duration": "60 minutes"
+    },
+    {
+      "stage": "Final Shortlisting Review",
+      "teams": "20",
+      "duration": "90 minutes"
+    },
+    {
+      "stage": "Jury Deliberation",
+      "teams": "—",
+      "duration": "30 minutes"
+    },
+    {
+      "stage": "Cable-Car Final",
+      "teams": "10",
+      "duration": "60 minutes"
+    },
+    {
+      "stage": "Final Presentations",
+      "teams": "10",
+      "duration": "60 minutes"
     }
   ],
   "milestones": [
@@ -439,11 +647,15 @@
     },
     {
       "q": "Where and when is it?",
-      "a": "22–23 January 2027. Day 1 is an overnight build at RiverEdge Resort, Athirapilly. Day 2 is the final at Sky Storm, Chalakudy, for the top ten teams. Directions and travel notes are on the [venues](venue/) page."
+      "a": "22–23 January 2027, from 3:00 PM on Friday to 4:00 PM on Saturday. Day 1 and the overnight build are at RiverEdge Resort, Athirapilly. On Day 2 the top ten teams move to Sky Storm, Chalakudy for the cable-car final, the presentations and the valedictory ceremony. Directions and travel notes are on the [venues](venue/) page."
+    },
+    {
+      "q": "What is the running order?",
+      "a": "Reporting from 2:00 PM and hacking from 4:00 PM on 22 January, with checkpoint reviews at 8:30 PM and 3:00 AM. The final review of all twenty teams starts at 8:00 AM on 23 January, the top ten are announced at 10:00 AM, and finalists get 90 more minutes before travelling to Sky Storm. The cable-car final runs 1:15–2:15 PM, presentations from 2:25 PM and the valedictory ceremony closes the event at 4:00 PM. The full plan is on the [schedule](schedule/) page."
     },
     {
       "q": "Who goes to the final?",
-      "a": "Ten teams, chosen from the two overnight checkpoints and the morning status review. Teams that do not advance may leave RiverEdge after the announcement at 7:00 AM. The hour-by-hour plan is on the [schedule](schedule/) page."
+      "a": "Ten teams, chosen from the two checkpoint reviews and the final review of all twenty teams. The shortlist is announced at 10:00 AM on 23 January; teams that do not advance conclude their participation at RiverEdge after that. The hour-by-hour plan is on the [schedule](schedule/) page."
     },
     {
       "q": "Can we use AI tools?",
@@ -474,7 +686,7 @@
       "h": "Build and judging",
       "items": [
         "AI tools are allowed. You must be able to explain your solution to the jury.",
-        "Checkpoints and a status review at 7:00 AM decide the ten finalists.",
+        "Two checkpoint reviews and the final review of all twenty teams decide the ten finalists; the shortlist is announced at 10:00 AM on 23 January.",
         "Final presentations and the jury decide the winners."
       ]
     },
@@ -489,7 +701,7 @@
   ],
   "venue_notes": [
     "Teams arrange their own travel to RiverEdge Resort and home from the final venue.",
-    "The organisers transfer the ten finalist teams from RiverEdge Resort to Sky Storm."
+    "The organisers transfer the ten finalist teams from RiverEdge Resort to Sky Storm at 12:30 PM on 23 January."
   ],
   "tracksHow": [
     {
@@ -502,11 +714,11 @@
     },
     {
       "t": "The build",
-      "text": "Teams of two build overnight at RiverEdge Resort, with mentors and two checkpoint evaluations."
+      "text": "Teams of two build at RiverEdge Resort from 4:00 PM on 22 January, through the night, with mentors and two checkpoint reviews."
     },
     {
       "t": "The final",
-      "text": "The top ten teams ride the cable car to Sky Storm to present to the jury."
+      "text": "The top ten teams travel to Sky Storm at 12:30 PM on 23 January for the cable-car final, then present to the jury."
     }
   ]
 }

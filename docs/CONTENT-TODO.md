@@ -6,7 +6,7 @@ Leave these off the site until confirmed.
 - [ ] Internal qualifier (9 Jan): venue and rules.
 - [ ] Problem-statement release time and channel (20 Jan).
 - [ ] Detailed guidelines, submission format, judging criteria and prize split.
-- [ ] Checkpoint times, reporting and accommodation instructions.
+- [ ] Accommodation instructions (checkpoint times and reporting are on the schedule page).
 - [ ] RiverEdge Resort logo file (a text mark stands in; add it under `public/assets/`).
 - [ ] Jury, mentors and speakers.
 - [ ] Social media links, if any, for the footer.

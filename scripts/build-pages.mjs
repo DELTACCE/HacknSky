@@ -73,12 +73,22 @@ const footer = (depth) => `<footer class="event-footer"><div class="footer-inner
 const plain = (arr) => arr.map((d) => `<h2>${esc(d.day)}</h2><ol class="tl">${d.items.map((i) => `<li><time>${esc(i.time)}</time><span>${esc(i.what)}</span></li>`).join("")}</ol>`).join("");
 function rideData() {
   const rideMs = E.milestones.filter((m) => m.ride !== false), strip = (w) => w.replace(/ 20\d\d$/, "");
-  const skyRoad = (i, n) => (i < Math.ceil(n * .6) ? "morning" : "golden"), sky1 = ["golden", "night"], sky2 = ["dawn", "day", "day", "golden"];
+  const skyRoad = (i, n) => (i < Math.ceil(n * .6) ? "morning" : "golden");
+  // sky per stop: day 1 runs afternoon into night, day 2 breaks at breakfast, the final ends in golden hour
+  const skies = [
+    ["golden", "golden", "golden", "golden", "golden", "golden", "night", "night", "night", "night"],
+    ["night", "night", "night", "dawn", "day", "day", "day", "day", "day", "day", "day", "golden"],
+    ["day", "day", "day", "day", "day", "day", "golden", "golden", "golden"],
+  ];
   const chapters = [{ chip: "Road to the sprint", short: "Sprint", sign: [`${strip(rideMs[0].when)} – ${rideMs.at(-1).when.replace(/ 20\d\d$/, "")}`, "Road to the sprint"], text: "Registration and selection.",
     items: rideMs.map((m, i) => ({ when: m.when.replace(/ 20\d\d$/, ""), title: m.title, text: m.text || "", tba: !!m.tba, sky: skyRoad(i, rideMs.length) })) }];
-  E.schedule.forEach((d, di) => { const parts = d.day.split(" · "), venue = (E.venues[di]?.name || parts[2] || "").split(",")[0], short = venue.replace(/ Resort$/, "");
-    chapters.push({ chip: `${parts[0]} · ${short}`, short: parts[0], sign: [parts[1], `${parts[0]} · ${venue}`], text: E.venues[di]?.text || "",
-      items: d.items.map((it, i) => ({ when: it.time.replace(/ \(planned\)$/, ""), title: it.title || it.what, text: it.title ? it.what.replace(new RegExp("^" + it.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ":\\s*", "i"), "").replace(/^./, (c) => c.toUpperCase()) : "", tba: !!it.tba, place: E.venues[di]?.name, sky: (di === 0 ? sky1 : sky2)[Math.min(i, (di === 0 ? sky1 : sky2).length - 1)] })) }); });
+  E.schedule.forEach((d, di) => {
+    const parts = d.day.split(" · "), venue = d.venue || E.venues[di]?.name || parts[2] || "";
+    const short = venue.split(",")[0].replace(/ Resort$/, ""), sky = skies[di] || skies.at(-1);
+    const chip = d.chip || `${parts[0]} · ${short}`;
+    chapters.push({ chip, short: chip.split(" · ").at(-1) || parts[0], sign: [parts[1], `${parts[0]} · ${venue}`], text: d.text || E.venues[di]?.text || "",
+      items: d.items.map((it, i) => ({ it, i })).filter(({ it }) => it.ride !== false).map(({ it, i }) => ({ when: it.time.replace(/ \(planned\)$/, ""), title: it.title || it.what, text: it.title ? it.what.replace(new RegExp("^" + it.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ":\\s*", "i"), "").replace(/^./, (c) => c.toUpperCase()) : "", tba: !!it.tba, place: venue, sky: sky[Math.min(i, sky.length - 1)] })) });
+  });
   return { chapters };
 }
 const jsonScript = (id, obj) => `<script type="application/json" id="${id}">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`;
@@ -94,12 +104,17 @@ function scheduleBody() {
 <div class="sl" id="sched-list"><h1 class="outl">Schedule</h1><p class="lead">${E.dates.label} · ${esc(venueLine)}</p><p class="tbc">Changes to the programme are announced to registered teams.</p>
 <h2>Road to the sprint</h2><ol class="tl">${E.milestones.map((m) => `<li><time>${esc(m.when)}</time><span><b>${esc(m.title)}.</b> ${esc(m.text)}</span></li>`).join("")}</ol>
 ${plain(E.schedule)}
+<h2>How long it runs</h2>
+<div class="cards">${E.durations.map((d) => `<div class="card"><p class="kicker">${esc(d.l)}</p><h3>${esc(d.n)}</h3><p>${esc(d.s)}</p></div>`).join("")}</div>
+<h2>How it is judged</h2>
+<table><thead><tr><th>Evaluation stage</th><th>Teams</th><th>Duration</th></tr></thead><tbody>${E.evaluation.map((x) => `<tr><td><b>${esc(x.stage)}</b></td><td>${esc(x.teams)}</td><td>${esc(x.duration)}</td></tr>`).join("")}</tbody></table>
+<p class="tbc">Checkpoint and shortlisting reviews run on parallel panels so that every team gets its time. Final presentations are six minutes per team: four minutes to present and demonstrate, then two minutes of jury questions.</p>
 </div>
 ${jsonScript("sched-data", rideData())}`;
 }
 function registerBody() {
   return `<div id="regsky" aria-hidden="true"></div><canvas id="regbg" aria-hidden="true"></canvas>
-<div class="wrap"><div class="hero"><h1 class="outl">Register</h1><div class="hero-r"><p class="lede">Teams of two from the same college. Registration is free. Christ College students register on Luma, students from other colleges apply on Unstop.</p></div></div>
+<div class="wrap"><div class="hero"><h1 class="outl">Register</h1><div class="hero-r"><p class="lede">Teams of two from the same college. Registration is free. Christ College students register on Luma, students from other colleges apply on Unstop. Reporting is at 2:00 PM on 22 January at RiverEdge Resort; the event closes at 4:00 PM on 23 January at Sky Storm.</p></div></div>
 <div id="reg-mount" data-base="../"><noscript><p class="lede">Christ College students register on Luma, other colleges on Unstop. Write to <a href="mailto:${esc(C.email)}">${esc(C.email)}</a> if you need help.</p></noscript></div></div>`;
 }
 const NAV = [["tracks", "Tracks"], ["schedule", "Schedule"], ["sponsors", "Sponsors"], ["faq", "FAQ"], ["contact", "Contact"]];

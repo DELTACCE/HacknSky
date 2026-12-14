@@ -1,7 +1,7 @@
 // Site settings: dates, registration, backend connection and tracks. Event content lives in data/event.json.
 export const CONFIG = {
   startsAt: "2027-01-22T15:00:00+05:30",
-  endsAt: "2027-01-23T12:45:00+05:30",
+  endsAt: "2027-01-23T16:00:00+05:30",
 
   // ---- Registration: Christ College students use Luma, other colleges use Unstop. ------------------
   // Set `url` once each page is live. Both routes are plain links, so no keys or secrets belong here.
