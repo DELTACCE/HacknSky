@@ -74,3 +74,14 @@ body.toon-schedule{background:linear-gradient(#9db7c9 0 420px,#f0dcb8 420px)}
 body.ride:not(.listmode) .sl,body.ride:not(.listmode) footer{display:none}
 body.ride.listmode .sched3d{display:none}
 #flip{position:fixed;right:1rem;top:4.9rem;z-index:61}
+/* list view: duration cards and the evaluation table (the ride's .card rules must not apply here) */
+.sl .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:.9rem;margin:.7rem 0 0}
+.sl .card{cursor:auto;position:static;transform:none;width:auto;opacity:1;pointer-events:auto;padding:.95rem 1.1rem 1.05rem;box-shadow:var(--hard)}
+.sl .card .kicker{margin:0 0 .35rem;font-weight:800;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+.sl .card h3{margin:0 0 .3rem;font-size:1.7rem;letter-spacing:-.03em}
+.sl .card p{max-height:none;opacity:1;overflow:visible;color:#cfe3d5}
+.sl table{width:100%;margin:.7rem 0 1rem;border-collapse:separate;border-spacing:0;background:var(--em);color:var(--cream);border:3px solid var(--ink);border-radius:var(--r);box-shadow:var(--hard);overflow:hidden;text-align:left}
+.sl th{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);padding:.7rem 1rem;border-bottom:2px solid var(--lime)}
+.sl td{padding:.65rem 1rem;color:#dbe9df;border-top:2px dashed #2b5b4b}.sl tbody tr:first-child td{border-top:0}
+.sl td b{color:var(--cream)}
+@media(max-width:560px){.sl th,.sl td{padding:.6rem .7rem;font-size:.88rem}.sl .card h3{font-size:1.45rem}}
