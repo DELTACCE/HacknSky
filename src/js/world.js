@@ -690,7 +690,7 @@ export async function startWorld(profile, introDone, mobile) {
     reg: { ...place(P, 8, 16, { size: 0.09, maxW: 0.46 }, { size: 0.05, nx: -0.8, ny: 0.6, maxW: 0.76 }, P ? [0, 0, 0] : T0), lines: [
       { ...label, t: "REGISTER", rel: 0.26, gap: 0.1, delay: 0 },
       { ...head, t: "Claim your", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "place.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.4 },
-      { ...body, t: "20 teams. Applications open 14 December.", rel: 0.3, lh: 1.3, delay: 0.85 }] },
+      { ...body, t: "20 teams. Applications open 16 December.", rel: 0.3, lh: 1.3, delay: 0.85 }] },
   });
   const caps = {}; // beat id -> "out" | "in" | "gone"
   const OCCLUDE = false, ENTER = 0.8, EXIT = 0.42, QGEO = new THREE.PlaneGeometry(1, 1);

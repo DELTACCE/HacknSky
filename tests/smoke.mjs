@@ -15,7 +15,7 @@ try {
     pg.on("request", (r) => requests.push(r.url()));
     pg.on("response", (r) => { if (r.status() >= 400) errs.push(r.status() + " " + r.url()); });
     if (p === "") pg.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
-    await pg.route("**/rest/v1/rpc/hns_settings", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ state: "soon", opens_at: "2026-12-14T00:00:00+05:30", closes_at: "2027-01-02T23:59:59+05:30", registration_open: false, announcement: null }) }));
+    await pg.route("**/rest/v1/rpc/hns_settings", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ state: "soon", opens_at: "2026-12-16T00:00:00+05:30", closes_at: "2027-01-02T23:59:59+05:30", registration_open: false, announcement: null }) }));
     await pg.goto(`${base}/${p}`);
     if (p === "") {
       assert.equal(await pg.locator("#intro-skip").count(), 0);

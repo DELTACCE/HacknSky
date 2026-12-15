@@ -60,7 +60,7 @@
     ]
   },
   "registration": {
-    "opens": "14 December 2026",
+    "opens": "16 December 2026",
     "internalCloses": "2 January 2027",
     "externalCloses": "10 January 2027",
     "internalVia": "Luma",
@@ -499,7 +499,7 @@
   ],
   "milestones": [
     {
-      "when": "14 Dec 2026",
+      "when": "16 Dec 2026",
       "title": "Registration opens",
       "text": "Christ College teams register on Luma, other colleges on Unstop."
     },
