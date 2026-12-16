@@ -37,7 +37,7 @@ const boot = async (p, m) => { show(38 + p * 0.34, m); await new Promise((r) => 
 const showError = (m) => { const t = $("#toast"); t.textContent = m; t.style.display = "block"; setTimeout(() => (t.style.display = "none"), 6000); console.error(m); };
 const failWorld = (m) => { ROOT.classList.add("nogl"); bootmsg.textContent = m; skip.style.display = "inline-flex"; const rt = $("#retry"); if (rt) { rt.style.display = "inline-flex"; rt.onclick = () => location.reload(); } console.error(m); };
 function enter(plain) {
-  loadout.classList.add("gone"); ROOT.style.overflow = ""; Game.started = true;
+  loadout.classList.add("gone"); ROOT.classList.add("entered"); ROOT.style.overflow = ""; Game.started = true;
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
   if (!plain && Game.onStart) Game.onStart();
 }

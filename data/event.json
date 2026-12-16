@@ -61,8 +61,7 @@
   },
   "registration": {
     "opens": "16 December 2026",
-    "internalCloses": "2 January 2027",
-    "externalCloses": "10 January 2027",
+    "closes": "6 January 2027",
     "internalVia": "Luma",
     "externalVia": "Unstop"
   },
@@ -224,7 +223,7 @@
       ]
     }
   ],
-  "tracksNote": "Tracks are used for initial shortlisting. Final problem statements are released on 20 January 2027.",
+  "tracksNote": "Tracks are used for initial shortlisting. Final problem statements are released on 21 January 2027.",
   "benefits": [
     {
       "t": "Food and stay",
@@ -504,14 +503,14 @@
       "text": "Christ College teams register on Luma, other colleges on Unstop."
     },
     {
-      "when": "2 Jan 2027",
-      "title": "Internal registration closes",
-      "text": "Last day for Christ College teams."
+      "when": "6 Jan 2027",
+      "title": "Registration closes",
+      "text": "Last day to register, on Luma or Unstop."
     },
     {
-      "when": "6 Jan 2027",
-      "title": "Internal shortlist announced",
-      "text": "Ten Christ College teams are shortlisted for the qualifier."
+      "when": "8 Jan 2027",
+      "title": "Shortlisted teams announced",
+      "text": "Ten Christ College teams are shortlisted for the qualifier, and shortlisted teams from other colleges are notified."
     },
     {
       "when": "9 Jan 2027",
@@ -519,19 +518,14 @@
       "text": "The ten shortlisted teams compete. Five advance."
     },
     {
-      "when": "10 Jan 2027",
-      "title": "External registration closes",
-      "text": "Last day for teams from other colleges."
-    },
-    {
       "when": "16 Jan 2027",
       "title": "Selected teams announced",
       "text": "Twenty teams, fifteen external and five internal."
     },
     {
-      "when": "20 Jan 2027",
+      "when": "21 Jan 2027",
       "title": "Problem statements released",
-      "text": "Two days before the event."
+      "text": "The day before the event."
     }
   ],
   "prizes": [
@@ -643,7 +637,7 @@
     },
     {
       "q": "What are the tracks?",
-      "a": "There are five: Artificial Intelligence & Data Science, Sustainability & Climate Tech, Healthcare & Wellbeing, Smart Systems & Automation, and Open Innovation. Each one has example problems and a description of what a strong entry looks like on the [tracks](tracks/) page. Final problem statements are released on 20 January 2027."
+      "a": "There are five: Artificial Intelligence & Data Science, Sustainability & Climate Tech, Healthcare & Wellbeing, Smart Systems & Automation, and Open Innovation. Each one has example problems and a description of what a strong entry looks like on the [tracks](tracks/) page. Final problem statements are released on 21 January 2027."
     },
     {
       "q": "Where and when is it?",
@@ -710,7 +704,7 @@
     },
     {
       "t": "Problem statements",
-      "text": "The final problem statements for every track are released on 20 January 2027, two days before the event."
+      "text": "The final problem statements for every track are released on 21 January 2027, the day before the event."
     },
     {
       "t": "The build",

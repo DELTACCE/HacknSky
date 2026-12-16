@@ -14,3 +14,7 @@
 .footer-org{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
 .footer-org a{display:flex;align-items:center;min-height:44px;padding:.2rem 0}
 .footer-org img{display:block;height:2.6rem;width:auto}.footer-org a:last-child img{height:2.2rem}
+.footer-inner a.footer-fest-link{display:inline-block;min-height:44px}
+.footer-org a,.footer-fest-link{transition:opacity .2s,transform .2s}
+.footer-org a:hover,.footer-fest-link:hover{opacity:.82;transform:translateY(-1px)}
+.footer-org a:focus-visible,.footer-fest-link:focus-visible{outline:2px solid #153c31;outline-offset:4px}

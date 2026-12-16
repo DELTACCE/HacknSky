@@ -6,8 +6,8 @@ export const CONFIG = {
   // ---- Registration: Christ College students use Luma, other colleges use Unstop. ------------------
   // Set `url` once each page is live. Both routes are plain links, so no keys or secrets belong here.
   routes: {
-    christ: { url: "https://luma.com/23sooypm", opens: "2026-12-16T00:00:00+05:30", closes: "2027-01-02T23:59:59+05:30" },
-    external: { url: "https://unstop.com/hackathons/hacknsky-2027-christ-college-of-engineering-irinjalakuda-1863289", opens: "2026-12-16T00:00:00+05:30", closes: "2027-01-10T23:59:59+05:30" },
+    christ: { url: "https://luma.com/23sooypm", opens: "2026-12-16T00:00:00+05:30", closes: "2027-01-06T23:59:59+05:30" },
+    external: { url: "https://unstop.com/hackathons/hacknsky-2027-christ-college-of-engineering-irinjalakuda-1863289", opens: "2026-12-16T00:00:00+05:30", closes: "2027-01-06T23:59:59+05:30" },
   },
   // Luma event id behind the embedded registration frame on /register/.
   luma: { eventId: "evt-hNnXZvRnJfnQ1Ol" },

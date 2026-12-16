@@ -27,7 +27,7 @@ export function mountHub(mount) {
       <div class="actions">${lumaLink}</div>${lumaEmbed()}</section>
     <section class="route-card ext" aria-labelledby="rc-ex"><p class="kicker">Other colleges</p><h2 id="rc-ex">Apply on Unstop</h2>
       <p class="rc-state">${esc(state(RT.external))}</p>
-      <p>Teams of two from the same college. Fifteen teams are selected by screening applications, and results are announced on 16 January.</p>
+      <p>Teams of two from the same college. Fifteen teams are selected by screening applications, and shortlisted teams are announced on 8 January and the final twenty on 16 January.</p>
       <div class="actions">${unstopLink}</div></section>
   </div>`;
   wireEmbed(mount);

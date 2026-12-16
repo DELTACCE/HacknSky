@@ -245,3 +245,9 @@ html:not(.nogl) .ascend:focus-within{width:auto;height:auto;overflow:visible;cli
 .hp-points b{font-size:1.05rem}.hp-points span{font-size:.9rem;color:#cfe0d6}
 
 @media(max-width:899px){#count{display:none}}
+
+/* ---------- hold the landing copy back until the loader is done ---------- */
+html:not(.nogl):not(.entered) #top > *{opacity:0;visibility:hidden}
+html.entered #top > *{animation:heroIn .6s ease backwards}
+@keyframes heroIn{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){html.entered #top > *{animation:none}}

@@ -671,7 +671,7 @@ export async function startWorld(profile, introDone, mobile) {
     trk: { ...place(P, 4, 12, { ny: -0.88, anchor: "bottom", size: 0.06, maxW: 0.4 }, { ny: 0.8, size: 0.045 }), lines: [
       { ...label, t: "TRACKS", rel: 0.26, gap: 0.1, delay: 0 },
       { ...head, t: "Five tracks.", rel: 1, lh: 1.0, delay: 0.12 }, { ...head, t: "Real problems.", rel: 1, lh: 1.0, gap: 0.14, delay: 0.4 },
-      { ...body, t: "Final problem statements drop 20 January.", rel: 0.3, lh: 1.3, delay: 0.85 }] },
+      { ...body, t: "Final problem statements drop 21 January.", rel: 0.3, lh: 1.3, delay: 0.85 }] },
     ...Object.fromEntries(TRACKS.map((t, i) => ["tot" + i, { stage: 4, at: () => V3(TOT[i].x, TOT[i].y + 8.6 + (P && i % 2 ? 3.4 : 0), TOT[i].z), anchor: "center", size: P ? 0.027 : 0.04, maxW: P ? 0.2 : 0.1, tilt: [0, 0, 0], lines: [
       { ...head, t: t.short, rel: 1, lh: 1.0, c0: "#ffffff", c1: t.col, delay: 0.3 + i * 0.18 },
       { ...label, t: "TAP TO OPEN", rel: 0.24, ls: 0.12, lh: 1.5, delay: 0.6 + i * 0.18 }] }])),

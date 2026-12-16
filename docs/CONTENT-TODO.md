@@ -4,7 +4,7 @@ Leave these off the site until confirmed.
 - [ ] Domain: confirm www.hacknsky.in is live (canonical URL, sitemap and preview image use it).
 - [ ] Refundable deposit: amount, payment method, deadline, refund terms.
 - [ ] Internal qualifier (9 Jan): venue and rules.
-- [ ] Problem-statement release time and channel (20 Jan).
+- [ ] Problem-statement release time and channel (21 Jan).
 - [ ] Detailed guidelines, submission format, judging criteria and prize split.
 - [ ] Accommodation instructions (checkpoint times and reporting are on the schedule page).
 - [ ] RiverEdge Resort logo file (a text mark stands in; add it under `public/assets/`).
