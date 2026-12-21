@@ -1,10 +1,22 @@
-# HACKnSKY
+<p align="center">
+  <img src="public/assets/hacknsky-lockup.webp" alt="HACKnSKY" width="460">
+</p>
 
-**A 24-hour national-level destination hackathon with a signature cable-car final.**
+<p align="center"><b>A 24-hour national-level destination hackathon with a signature cable-car final.</b></p>
+
+<p align="center">
+  <a href="https://www.hacknsky.in">www.hacknsky.in</a> ·
+  <a href="https://luma.com/23sooypm">Register (Christ College)</a> ·
+  <a href="https://unstop.com/hackathons/hacknsky-2027-christ-college-of-engineering-irinjalakuda-1863289">Register (other colleges)</a>
+</p>
+
+<p align="center">
+  <img src="docs/posters/hacknsky-poster.jpg" alt="HACKnSKY poster: DATARA ’27 presents HACKnSKY, 22 and 23 January 2027, ₹50k+ prize pool" width="400">
+  &nbsp;
+  <img src="docs/posters/hacknsky-highlights.jpg" alt="HACKnSKY highlights: ₹50,000 prize pool, free registration, overnight hackathon, RiverEdge Resort and Sky Storm" width="400">
+</p>
 
 The flagship hackathon of DATARA ’27, organised by DELTA, Department of Computer Science and Engineering (Data Science), Christ College of Engineering (Autonomous), Irinjalakuda.
-
-Website: https://www.hacknsky.in
 
 | | |
 |---|---|
@@ -208,6 +220,10 @@ Example problems:
 ## Partner with HACKnSKY
 
 Partnership amounts and promotional deliverables are negotiable and can be customised based on the nature of the contribution.
+
+<p align="center">
+  <img src="docs/posters/hacknsky-sponsorship.jpg" alt="HACKnSKY sponsorship opportunities and partnership tiers" width="460">
+</p>
 
 - **Brand visibility.** In front of a tech audience of engineering students, mentors and a jury.
 - **On-ground and digital exposure.** Presence at both venues, on the website and across event communications.
