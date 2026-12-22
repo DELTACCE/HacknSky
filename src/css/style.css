@@ -102,57 +102,67 @@ form{display:grid;gap:.8rem;margin-top:1rem;max-width:30rem}
 input,select{font:inherit;padding:.8rem 1rem;border:1px solid rgba(11,59,48,.3);background:#fff8;color:inherit;border-radius:0;min-height:3rem;width:100%}
 #fmsg{min-height:1.4rem;font-size:.9rem}
 
-/* ---------- intro loading status ---------- */
+/* ---------- loading status: only if the valley is still loading once the logo animation has finished ---------- */
 .loader {
+  --p: 0;
   position: fixed;
-  inset: calc(50% + min(25svh, 18vw)) 0 auto;
+  inset: min(calc(50% + min(25svh, 18vw)), calc(100% - 9.5rem)) 0 auto;
   z-index: 10000;
-  display: none;
-  place-items: center;
-}
-.loader.waiting:not(.gone), .nogl .loader:not(.gone) { display: grid; }
-.nogl .loader:not(.gone) {
-  inset: 0;
-  background: var(--paper);
-}
-/* Return visits: solid cover from first paint so the scroll rehearsal stays hidden — not a second intro. */
-html.seen-intro:not(.nogl) .loader {
   display: grid;
-  inset: 0;
-  background: var(--paper);
-  transition: opacity .35s ease, visibility .35s;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  translate: 0 14px;
+  transition: opacity .5s ease, visibility .5s, translate .5s ease;
 }
-html.seen-intro:not(.nogl) .loader.gone { opacity: 0; visibility: hidden; pointer-events: none; }
-.loader-inner {
-  width: min(340px, 74vw);
-  text-align: center;
-  color: var(--emerald);
-}
+.loader.waiting:not(.gone), .nogl .loader:not(.gone) { opacity: 1; visibility: visible; pointer-events: auto; translate: 0; }
+.nogl .loader:not(.gone) { inset: 0; background: var(--paper); }
+.nogl .ropeway { display: none; }
+.loader-inner { width: min(420px, 74vw); text-align: center; color: #06261f; }
+.ropeway { position: relative; padding-top: .4rem; }
 .loader-bar {
-  height: 4px;
-  margin-top: 1rem;
+  position: relative;
+  height: 5px;
   border-radius: 999px;
-  background: rgba(11, 43, 36, 0.18);
+  background: rgba(6, 38, 31, .25);
   overflow: hidden;
+  box-shadow: 0 3px 0 rgba(6, 38, 31, .18);
 }
 .loader-bar span {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--emerald);
+  background: #06261f;
   transform-origin: left center;
-  transition: transform 0.3s ease;
+  transition: transform .6s ease;
 }
+/* the trolley is as wide as the line, so translating it by --p of its own width is compositor-only and keeps moving while the main thread is busy */
+.trolley { position: absolute; left: 0; top: .4rem; width: 100%; height: 0; transform: translateX(calc(var(--p) * 100%)); transition: transform .6s ease; }
+.car { position: absolute; left: -19px; top: 0; width: 38px; height: 48px; transform-origin: 50% 2px; animation: sway 1.8s ease-in-out infinite alternate; }
+.car::before { content: ""; position: absolute; left: 11px; top: -2px; width: 16px; height: 8px; border-radius: 3px; background: #06261f; }
+.car i { position: absolute; left: 17px; top: 4px; width: 4px; height: 14px; background: #06261f; }
+.car b {
+  position: absolute; left: 1px; top: 16px; width: 36px; height: 30px; border-radius: 9px;
+  background: linear-gradient(#e5483b, #c22f2a);
+  border: 2px solid #06261f;
+  box-shadow: 3px 4px 0 #7d1d1a;
+}
+.car b::before { content: ""; position: absolute; left: 4px; right: 4px; top: 5px; height: 11px; border-radius: 3px; background: linear-gradient(90deg, #cdeff5 46%, #c22f2a 46% 54%, #cdeff5 54%); }
+.car b::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: 4px; height: 3px; background: #c6f04e; }
+@keyframes sway { from { rotate: -7deg; } to { rotate: 7deg; } }
+.stops { display: flex; justify-content: space-between; margin-top: 2.9rem; font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .loader-pct {
-  margin-top: 0.6rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  margin: .5rem 0 0;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
   text-transform: uppercase;
-  opacity: 0.7;
+  opacity: .8;
+  font-variant-numeric: tabular-nums;
 }
 @media (prefers-reduced-motion: reduce) {
-  .loader-bar span { transition: none; }
+  .loader-bar span, .trolley { transition: none; }
+  .car { animation: none; }
 }
 
 /* ---------- phones: no backdrop blur over the live canvas, readable fine print ---------- */
@@ -259,3 +269,10 @@ html:not(.nogl):not(.entered) #top > *{opacity:0;visibility:hidden}
 html.entered #top > *{animation:heroIn .6s ease backwards}
 @keyframes heroIn{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){html.entered #top > *{animation:none}}
+
+/* ---------- 3D hero: the HTML keeps layout, clicks and focus, the WebGL overlay does the painting ---------- */
+html.hero3d:not(.nogl) :is(.hero-tag, .hero-facts, .hero-facts li, .hero-facts li::before, .hero-cta .btn, .hero-ask, .hero-ask a, .cue) {
+  color: transparent; text-shadow: none; text-decoration-color: transparent; transition: none;
+}
+html.hero3d:not(.nogl) .hero-cta .btn { background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; filter: none; transform: none; }
+html.hero3d:not(.nogl) .cue i { visibility: hidden; }

@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { $, $$, ROOT, CH, CONFIG, TRACKS, Game, bootT0, show, boot, showError, failWorld, setSquad, pad, track } from "./ui.js";
 import { mountValleyDetails } from "./valley/ValleyDetails.jsx";
+import { createHero3D } from "./valley/hero3d.js";
 
 export async function startWorld(profile, introDone, mobile) {
   show(30, "Loading fonts");
@@ -978,7 +979,12 @@ export async function startWorld(profile, introDone, mobile) {
       const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(TW, TH), mat); m.renderOrder = 21;
-      const t = new THREE.Group(); t.add(m); t.position.x = (i - (units.length - 1) / 2) * PITCH; g.add(t);
+      const t = new THREE.Group(); t.add(m);
+      for (let k = 1; k <= 6; k++) { // darker copies stepped back and down, so each number reads as an extruded block
+        const side = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ map: tex, color: 0x1c4a36, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+        side.position.set(k * 0.0045, -k * 0.0075, -k * 0.012); side.renderOrder = 21 - k / 10; t.add(side);
+      }
+      t.position.x = (i - (units.length - 1) / 2) * PITCH; g.add(t);
       tiles.push({ cv, tex, t, last: "", label });
     });
     g.visible = false; scene.add(g);
@@ -1022,6 +1028,8 @@ export async function startWorld(profile, introDone, mobile) {
     return { place };
   })();
 
+  const hero = createHero3D({ renderer, reduced, light });
+
   function tick(dt, time) {
     const sy = scrollY; updateBeats(sy);
     const target = stageAt(sy); smooth = reduced || warming ? target : smooth + (target - smooth) * (1 - Math.exp(-dt * 5.5)); stage = smooth; cabU = reduced ? .42 : cabinU(stage, time);
@@ -1064,6 +1072,8 @@ export async function startWorld(profile, introDone, mobile) {
     motion.stage = stage;
     motion.cablePosition = u;
     landmarks.render(time);
+    hero.update(dt, time, sy, heroReady && sy < vh * 0.16 && focus < 0, rW, rH);
+    hero.render();
   }
   function frame() {
     if (contextLost || ROOT.classList.contains("nogl")) return;
@@ -1118,6 +1128,8 @@ export async function startWorld(profile, introDone, mobile) {
     camera.position.set(8, 17, 46); camera.lookAt(-2, 11, -16); camera.updateMatrixWorld();
     try { if (renderer.compileAsync && renderer.extensions.has("KHR_parallel_shader_compile")) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch (e) { console.warn("compile warm-up:", e); }
     show(92, "Uploading the valley");
+    hero.update(0, 0, scrollY, false, rW, rH); // build the hero's 3D words and buttons behind the loader
+    renderer.compile(hero.scene, hero.camera);
     try { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); } catch (e) { showError("Render warm-up failed: " + e.message); }
     await nextFrame();
     for (const o of culled) o.frustumCulled = true;

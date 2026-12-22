@@ -86,3 +86,9 @@ header.site-nav .sn-links a { padding: .4rem .75rem; font-size: .86rem; }
 header.site-nav .sn-cta { padding: .45rem 1rem; font-size: .84rem; }
 @media (max-width: 900px) { header.site-nav .sn-brand .sn-sym { height: 2.35rem; } header.site-nav .sn-brand .sn-word { height: .95rem; } }
 @media (max-width: 380px) { header.site-nav .sn-brand .sn-word { display: none; } }
+
+/* landing page only: the bar matches the 3D valley with real-looking depth */
+body.home header.site-nav .sn-in { box-shadow: 0 1px 0 #0d2a22, 0 2px 0 #0b241d, 0 3px 0 #091f19, 0 4px 0 #071a15, 0 5px 0 #05140f, 0 12px 22px rgba(2, 12, 10, .38); }
+body.home header.site-nav .sn-links a { text-shadow: 0 1px 0 #06201a, 0 2px 0 #06201a, 0 3px 4px rgba(2, 12, 10, .6); }
+body.home header.site-nav .sn-cta { box-shadow: 0 1px 0 #86a82f, 0 2px 0 #7b9b2a, 0 3px 0 #6f8d24, 0 4px 0 #637f1f, 0 7px 10px rgba(2, 12, 10, .35); transform: translateY(-2px); transition: transform .12s, box-shadow .12s; }
+body.home header.site-nav .sn-cta:active { transform: translateY(1px); box-shadow: 0 1px 0 #637f1f; }

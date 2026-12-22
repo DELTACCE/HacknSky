@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="/seen.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HACKnSKY | 24-hour national-level destination hackathon · DATARA ’27</title>
 <meta name="description" content="HACKnSKY: a 24-hour national-level destination hackathon with a signature cable-car final. 22–23 January 2027, RiverEdge Resort, Athirapilly and Sky Storm, Chalakudy. Teams of two, ₹50,000 prize pool, free registration.">
@@ -40,7 +39,11 @@
 
 <div id="loadout" class="loader" role="status" aria-live="polite" aria-label="Loading HACKnSKY">
   <div class="loader-inner">
-    <div class="loader-bar" aria-hidden="true"><span id="barfill" style="transform:scaleX(0)"></span></div>
+    <div class="ropeway" aria-hidden="true">
+      <div class="loader-bar"><span id="barfill" style="transform:scaleX(0)"></span></div>
+      <div class="trolley"><div class="car"><i></i><b></b></div></div>
+      <div class="stops"><span>RiverEdge</span><span>Sky Storm</span></div>
+    </div>
     <p class="loader-pct" id="bootmsg">0%</p>
     <button class="btn" id="retry" style="display:none">Try again</button>
     <button class="btn btn-ghost" id="skip" style="display:none">Open the text version</button>
