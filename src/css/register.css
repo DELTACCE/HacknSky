@@ -25,6 +25,4 @@ body.toon-register{background:#9db7c9}
 .route-card .btn-lg{width:auto}
 .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 .4rem}
 .btn.is-disabled{background:#cfd6c8;color:#33413a;cursor:not-allowed;box-shadow:3px 3px 0 var(--ink)}
-.luma-embed{margin:1rem 0 0}.luma-embed summary{cursor:pointer;font-weight:800;color:var(--lime);text-underline-offset:.25em;text-decoration:underline;min-height:2.4rem;display:flex;align-items:center}.luma-embed iframe{display:block;width:100%;height:450px;border:0;border-radius:12px;background:#fff;margin-top:.6rem}
-@media(max-width:640px){.luma-embed iframe{height:430px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
