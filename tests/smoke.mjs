@@ -63,13 +63,13 @@ try {
   await phone.goto(base, { waitUntil: "domcontentloaded" });
   assert.equal(await phone.locator("#entry-choice").count(), 0);
   await phone.locator("#brand-intro.is-playing").waitFor({ timeout: 90000 });
-  assert.equal(await phone.locator("#loadout").isVisible(), false);
+  assert.equal(await phone.locator("#loadout").isVisible(), false); // nothing over the animation while it plays
   await phone.locator("#loadout.waiting").waitFor();
   assert.match(await phone.locator("#bootmsg").textContent(), /^4%/);
   assert(await phone.locator("#brand-intro").isVisible());
   resume();
   await phone.locator("#brand-intro").waitFor({ state: "hidden", timeout: 90000 });
-  assert.equal(await phone.locator("#loadout").isVisible(), false);
+  await phone.locator("#loadout").waitFor({ state: "hidden" });
   await phone.locator("#gl[data-valley=ready]").waitFor();
   console.log("ok   Mobile intro holds with progress until the valley is ready");
   await phone.close();

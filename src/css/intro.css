@@ -75,6 +75,3 @@ body.intro-open {
     max-height: 28px !important;
   }
 }
-
-/* returning visitors in the same session skip the brand animation */
-html.seen-intro #brand-intro{display:none!important}

@@ -413,19 +413,20 @@ export function createIntroScene(host, { onReady, onFlightEnd, onComplete, onFai
       fail();
       return;
     }
-    if (!completed && elapsed >= 6.6) {
-      completed = true;
-      onComplete?.();
-      return;
-    }
     if (onFlightEnd && elapsed >= 4.5) {
       onFlightEnd();
       onFlightEnd = null;
     }
+    // Keep drawing after completion: the logo stays alive while the valley finishes loading.
+    if (!completed && elapsed >= 6.6) {
+      completed = true;
+      onComplete?.();
+      if (disposed) return;
+    }
     raf = requestAnimationFrame(frame);
   };
   const start = () => {
-    if (disposed || failed || completed || !loaded || raf || document.hidden) return;
+    if (disposed || failed || !loaded || raf || document.hidden) return;
     last = performance.now();
     raf = requestAnimationFrame(frame);
   };

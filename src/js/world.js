@@ -1,9 +1,11 @@
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 // HacknSky 3D world: procedural terrain, river, waterfall, forests, lodge, cable car, totems,
 // in-world 3D captions and camera journey. three.js comes from npm and is tree-shaken by the bundler.
 import * as THREE from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { $, $$, ROOT, CH, CONFIG, TRACKS, Game, bootT0, show, boot, showError, failWorld, setSquad, pad, track } from "./ui.js";
 import { mountValleyDetails } from "./valley/ValleyDetails.jsx";
+import { createHero3D } from "./valley/hero3d.js";
 
 export async function startWorld(profile, introDone, mobile) {
   show(30, "Loading fonts");
@@ -57,7 +59,7 @@ export async function startWorld(profile, introDone, mobile) {
   const outlineMat = (th, color = INK) => { const m = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide });
     m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed = position + normalize(normal) * " + th.toFixed(3) + ";"); };
     m.customProgramCacheKey = () => "ink" + th; return m; };
-  const addOutline = (mesh, th = 0.07) => { if (!low) mesh.add(new THREE.Mesh(smoothGeo(mesh.geometry), outlineMat(th))); };
+  const addOutline = (mesh, th = 0.07) => { if (!low) { mesh.userData.ink = th; mesh.add(new THREE.Mesh(smoothGeo(mesh.geometry), outlineMat(th))); } };
 
   // ---- world layout -----------------------------------------------------
   const FALL_Z = -34, PLATEAU = 22, VALLEY = 3.5;
@@ -567,7 +569,8 @@ export async function startWorld(profile, introDone, mobile) {
       L.push({ g, m: M4(x, h / 2 - 8, z), c: ["#a29c88", "#b5ac94", "#948f80"][i % 3] }); }
     const m = new THREE.Mesh(merge(L), toonMat({ vertexColors: true, flatShading: true })); scene.add(m); }
   const clouds = []; { const cg = new THREE.IcosahedronGeometry(1, 1), cm = toonMat({ color: 0xf7e8cd, flatShading: true, emissive: 0x3a3020 });
-    for (let i = 0; i < 9; i++) { const g = new THREE.Group(); const n = 4 + Math.floor(rand() * 3); for (let k = 0; k < n; k++) { const b = new THREE.Mesh(cg, cm); const s = 5 + rand() * 6; b.scale.set(s * 1.6, s * 0.65, s); b.position.set((k - n / 2) * 7 + rand() * 3, rand() * 2, rand() * 4); g.add(b); }
+    for (let i = 0; i < 9; i++) { const puffs = []; const n = 4 + Math.floor(rand() * 3); for (let k = 0; k < n; k++) { const b = new THREE.Object3D(); const s = 5 + rand() * 6; b.scale.set(s * 1.6, s * 0.65, s); b.position.set((k - n / 2) * 7 + rand() * 3, rand() * 2, rand() * 4); b.updateMatrix(); puffs.push(cg.clone().applyMatrix4(b.matrix)); }
+      const g = new THREE.Mesh(mergeGeometries(puffs), cm); puffs.forEach((x) => x.dispose());
       g.position.set(-130 + i * 32 + rand() * 10, 62 + rand() * 18, -90 - rand() * 90); clouds.push(g); scene.add(g); } }
   const birds = []; { const bm = new THREE.MeshBasicMaterial({ color: 0x2b2a26, side: THREE.DoubleSide });
     for (let i = 0; i < 6; i++) { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, -1.2, 0.2, 0.4, -0.2, 0, 0.1, 0, 0, 0, 1.2, 0.2, 0.4, 0.2, 0, 0.1], 3)); const b = new THREE.Mesh(g, bm); b.userData = { r: 24 + rand() * 20, s: 0.15 + rand() * 0.12, p: rand() * 6.28, y: 30 + rand() * 12, cx: rand() * 30 - 15, cz: -34 + rand() * 20 }; birds.push(b); scene.add(b); } }
@@ -976,7 +979,12 @@ export async function startWorld(profile, introDone, mobile) {
       const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
       const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(TW, TH), mat); m.renderOrder = 21;
-      const t = new THREE.Group(); t.add(m); t.position.x = (i - (units.length - 1) / 2) * PITCH; g.add(t);
+      const t = new THREE.Group(); t.add(m);
+      for (let k = 1; k <= 6; k++) { // darker copies stepped back and down, so each number reads as an extruded block
+        const side = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ map: tex, color: 0x1c4a36, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+        side.position.set(k * 0.0045, -k * 0.0075, -k * 0.012); side.renderOrder = 21 - k / 10; t.add(side);
+      }
+      t.position.x = (i - (units.length - 1) / 2) * PITCH; g.add(t);
       tiles.push({ cv, tex, t, last: "", label });
     });
     g.visible = false; scene.add(g);
@@ -1020,6 +1028,8 @@ export async function startWorld(profile, introDone, mobile) {
     return { place };
   })();
 
+  const hero = createHero3D({ renderer, reduced, light });
+
   function tick(dt, time) {
     const sy = scrollY; updateBeats(sy);
     const target = stageAt(sy); smooth = reduced || warming ? target : smooth + (target - smooth) * (1 - Math.exp(-dt * 5.5)); stage = smooth; cabU = reduced ? .42 : cabinU(stage, time);
@@ -1062,6 +1072,8 @@ export async function startWorld(profile, introDone, mobile) {
     motion.stage = stage;
     motion.cablePosition = u;
     landmarks.render(time);
+    hero.update(dt, time, sy, heroReady && sy < vh * 0.16 && focus < 0, rW, rH);
+    hero.render();
   }
   function frame() {
     if (contextLost || ROOT.classList.contains("nogl")) return;
@@ -1080,7 +1092,31 @@ export async function startWorld(profile, introDone, mobile) {
 
   // ---- warm-up: compile shaders and upload one frame while the loader is up ----------
   const nextFrame = () => new Promise((r) => { let d = false; const f = () => { if (!d) { d = true; r(); } }; requestAnimationFrame(f); setTimeout(f, 100); });
+  // Scenery that never moves (the root meshes using litMat) is merged per 40-unit patch,
+  // so there are fewer draw calls while off-screen patches can still be culled.
+  function mergeStatic() {
+    const patches = new Map();
+    for (const m of scene.children) {
+      if (!m.isMesh || m.isInstancedMesh || m.material !== litMat) continue;
+      m.updateMatrix(); m.geometry.computeBoundingBox();
+      const c = m.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(m.matrix);
+      const key = [Math.floor(c.x / 40), Math.floor(c.z / 40), m.castShadow, m.receiveShadow, m.userData.ink || 0].join();
+      if (!patches.has(key)) patches.set(key, []); patches.get(key).push(m);
+    }
+    const bake = (list, pick) => {
+      const geos = list.map((m) => { const g = pick(m).geometry; return (g.index ? g.toNonIndexed() : g.clone()).applyMatrix4(m.matrix); });
+      const out = mergeGeometries(geos); geos.forEach((g) => g.dispose()); return out;
+    };
+    for (const list of patches.values()) {
+      if (list.length < 2) continue;
+      const a = list[0], geo = bake(list, (m) => m); if (!geo) continue;
+      const mesh = new THREE.Mesh(geo, litMat); mesh.castShadow = a.castShadow; mesh.receiveShadow = a.receiveShadow;
+      if (a.userData.ink) { const hull = bake(list, (m) => m.children[0]); if (!hull) continue; mesh.add(new THREE.Mesh(hull, a.children[0].material)); }
+      list.forEach((m) => scene.remove(m)); scene.add(mesh);
+    }
+  }
   async function warmUp() {
+    mergeStatic();
     // 1) Every shader program, shadow program, texture and buffer, including everything normally culled or hidden
     //    (off-screen forests, caption letters, track beams), so nothing is first-used while the reader scrolls.
     show(82, "Compiling shaders");
@@ -1088,16 +1124,23 @@ export async function startWorld(profile, introDone, mobile) {
     scene.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
     const reveal = (o) => { hidden.push([o, o.visible]); o.visible = true; };
     for (const cap of Object.values(captions)) for (const ln of cap.lines) { reveal(ln.lg); for (const un of ln.units) reveal(un.g); }
-    reveal(gate);
+    scene.traverse((o) => { if (!o.visible) reveal(o); });
     camera.position.set(8, 17, 46); camera.lookAt(-2, 11, -16); camera.updateMatrixWorld();
     try { if (renderer.compileAsync && renderer.extensions.has("KHR_parallel_shader_compile")) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch (e) { console.warn("compile warm-up:", e); }
     show(92, "Uploading the valley");
+    hero.update(0, 0, scrollY, false, rW, rH); // build the hero's 3D words and buttons behind the loader
+    renderer.compile(hero.scene, hero.camera);
     try { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); } catch (e) { showError("Render warm-up failed: " + e.message); }
     await nextFrame();
     for (const o of culled) o.frustumCulled = true;
     for (const [o, v] of hidden) o.visible = v;
-    // Nothing else is rehearsed: the loader ends as soon as the shaders are compiled and one frame is uploaded,
-    // and scrolling costs only what the live loop already does.
+    // Scroll rehearsal: draw the valley along the camera path while the loader still covers it.
+    show(94, "Rehearsing the ride");
+    for (let st = 0; st <= LAST; st += 0.5) {
+      const p = pose(st, portrait, 0); camera.position.copy(p.pos); camera.lookAt(p.tgt); camera.updateMatrixWorld();
+      renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
+      await nextFrame();
+    }
     smooth = 0; curCh = -1; intro0 = null; warming = false; shadowTick = 0; slowRun = 0; settle = 0; elapsed = frameBudget = 0; clock.getDelta();
   }
   // The schedule page's artwork and code load alongside the shaders, so opening the schedule from here is instant.
