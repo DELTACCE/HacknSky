@@ -115,6 +115,17 @@ input,select{font:inherit;padding:.8rem 1rem;border:1px solid rgba(11,59,48,.3);
   inset: 0;
   background: var(--paper);
 }
+/* Return visits (no brand intro): opaque cover from first paint so the scroll rehearsal stays hidden. */
+html.seen-intro:not(.nogl) .loader {
+  display: grid;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 35%, #1d5a47, var(--emerald) 45%, var(--ink));
+  transition: opacity .5s ease, visibility .5s;
+}
+html.seen-intro:not(.nogl) .loader.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+html.seen-intro:not(.nogl) .loader-inner { color: var(--cream); }
+html.seen-intro:not(.nogl) .loader-bar { background: rgba(251, 245, 231, .18); }
+html.seen-intro:not(.nogl) .loader-bar span { background: var(--lime); }
 .loader-inner {
   width: min(340px, 74vw);
   text-align: center;
