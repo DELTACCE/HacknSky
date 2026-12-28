@@ -1,0 +1,38 @@
+body.toon.cp{background:linear-gradient(#1f6f9f,#7fc4d8 40%,#fdf0c8 75%) fixed;--ink:#1b1712;--cream:#fbf5e7}
+.cp-scene{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.cp-scene i{position:absolute;inset:auto 0 0;height:max(75vh,420px);background:url(/assets/schedule/far.webp) center bottom/auto 100% repeat-x}
+.cp-scene .cp-m{background-image:url(/assets/schedule/mid.webp)}.cp-scene .cp-n{background-image:url(/assets/schedule/near.webp)}
+.cp-wire{position:absolute;left:-5%;width:110%;top:18vh;height:3px;background:var(--ink);rotate:4deg}
+.cp-car{position:absolute;top:18vh;left:4vw;animation:cp-ride 40s ease-in-out infinite alternate}
+.cp-car img{position:absolute;left:-6px;width:clamp(60px,7vw,108px);max-width:none;translate:0 -8%}
+@keyframes cp-ride{from{translate:0 -2.6vw}to{translate:88vw 3.4vw}}
+body.cp footer{position:relative;z-index:1}
+body.cp #main{position:relative;z-index:1;max-width:64rem;margin:auto;padding:6rem 1.2rem 3rem;display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;min-height:100vh}
+#main *{box-sizing:border-box}
+#main h1{font-size:clamp(3.2rem,9vw,6rem);margin:0}
+#main .cp-lead{margin:1.2rem 0 0;max-width:26rem;font-weight:700;font-size:1.15rem;color:var(--ink);background:var(--cream);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:.8rem 1rem;text-shadow:none}
+.cp-stage{perspective:1100px;display:flex;justify-content:center}
+.cp-phone{position:relative;width:min(310px,86vw);height:630px;padding:10px;background:#0b3b30;border:4px solid var(--ink);border-radius:52px;transform:rotateY(var(--y,-14deg)) rotateX(var(--x,4deg));transition:transform .2s;box-shadow:3px 2px 0 var(--ink),9px 6px 0 #082a22,12px 8px 0 var(--ink),24px 30px 30px #0b2b2455}
+.cp-screen{position:relative;height:100%;overflow:hidden;border-radius:40px;color:var(--ink);text-align:left;font:500 16px/1.45 Outfit,system-ui,sans-serif}
+.cp-island{position:absolute;z-index:3;top:10px;left:50%;translate:-50%;width:90px;height:26px;border-radius:20px;background:var(--ink)}
+.cp-island::after{content:"";position:absolute;right:9px;top:7px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#9dc0ff 0 12%,#1d3270 32%,#05060c 68%);box-shadow:0 0 0 2px #34343f}
+.cp-time{position:absolute;z-index:3;top:13px;left:24px;font-weight:700;font-size:.85rem}
+.cp-view{position:absolute;inset:0;padding:50px 14px 30px;overflow-y:auto;background:linear-gradient(#fbf5e7ee,#fbf5e7aa),url(/assets/contact/wallpaper.webp) center bottom/cover}
+.cp-view[hidden]{display:none}
+#cp-home{display:flex;flex-direction:column;gap:12px;background:url(/assets/contact/wallpaper.webp) center bottom/cover}
+#main .cp-card{display:block;margin:0 0 10px;background:var(--cream);border:3px solid var(--ink);border-radius:18px;box-shadow:3px 3px 0 var(--ink);padding:.7rem .85rem;color:var(--ink);text-decoration:none}
+#main #cp-home .cp-card{margin:0}
+.cp-card b{display:block;font-weight:900}.cp-card small{display:block;font-size:.8rem}
+#main .cp-date{background:#0b3b30;color:var(--cream);min-height:112px}.cp-date b{font-size:2rem;color:#c6f04e}
+.cp-apps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.cp-social{margin-top:auto}.cp-dock{background:#fbf5e7cc;border:3px solid var(--ink);border-radius:24px;padding:10px 4px 6px}
+#main .cp-app{display:block;background:none;border:0;padding:0;font:700 .75rem Outfit,sans-serif;color:var(--ink);text-decoration:none;cursor:pointer}
+.cp-app i{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 5px;border:3px solid var(--ink);border-radius:18px;box-shadow:3px 3px 0 var(--ink)}
+.cp-app svg{width:34px;height:34px;fill:#fff}
+.cp-social span{background:var(--cream);border-radius:9px;padding:0 6px}
+.cp-in{background:radial-gradient(circle at 30% 107%,#fdf497 0 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}.cp-li{background:#0a66c2}.cp-we{background:#0f4a3c}.cp-ph{background:#2fbf4f}.cp-ml{background:#1b7fe0}.cp-mp{background:#e8352e}
+#main .cp-back{background:none;border:0;font:700 .95rem Outfit,sans-serif;color:#0b3b30;cursor:pointer;padding:.3rem 0}
+#main .cp-view h2{font-size:2rem;font-weight:900;margin:.2rem 0 .8rem;color:var(--ink);text-align:left}
+.cp-bar{position:absolute;z-index:3;bottom:8px;left:50%;translate:-50%;width:110px;height:6px;border:0;border-radius:6px;background:var(--ink);cursor:pointer}
+@media(max-width:760px){body.cp #main{grid-template-columns:1fr;text-align:center}#main .cp-lead{margin-inline:auto}.cp-car,.cp-wire{display:none}}
+@media(prefers-reduced-motion:reduce){.cp-car,.cp-view,.cp-phone{animation:none;transition:none}}
