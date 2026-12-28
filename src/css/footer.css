@@ -27,3 +27,4 @@
 .footer-org a,.footer-fest-link{transition:opacity .2s,transform .2s}
 .footer-org a:hover,.footer-fest-link:hover{opacity:.82;transform:translateY(-1px)}
 .footer-org a:focus-visible,.footer-fest-link:focus-visible{outline:2px solid #153c31;outline-offset:4px}
+.footer-partners .tech-h{display:block;margin-top:1.1rem}.tech-mark{display:inline-block;padding:.8rem 0}.tech-mark img,.card.partners .partner-marks .tech-mark img{display:block;width:9rem;height:auto}
