@@ -1,13 +1,20 @@
 // Generates the static info pages from data/event.json. Run: node scripts/build-pages.mjs
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const repo = join(dirname(fileURLToPath(import.meta.url)), ".."), root = join(repo, "src"); // generated pages go to src/ so Vite bundles them
 const E = JSON.parse(readFileSync(join(repo, "data/event.json"), "utf8"));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const identity = `The flagship hackathon of DATARA ’27, organised by ${E.organiser} at Christ College of Engineering, Irinjalakuda.`;
-// No RiverEdge logo asset has been supplied yet: a text mark stands in until the official file is added to /public/assets.
-const partnerMarks = `<span class="partner-text">RiverEdge Resort<small>Venue partner</small></span><img src="/assets/sky-storm.webp" width="478" height="240" loading="lazy" alt="Sky Storm Cable Car">`;
+// Destination and technical partner marks, shared by the sponsors page and every footer.
+// RiverEdge and Sandcovery use their logos when dropped into public/assets as riveredge-logo.* / sandcovery-logo.* (svg, webp or png), text marks until then.
+const riverLogo = ["svg", "webp", "png"].map((x) => `riveredge-logo.${x}`).find((f) => existsSync(join(repo, "public", "assets", f)));
+const riverMark = `<a class="pm-link" href="https://riveredgeresortsathirappilly.com/" target="_blank" rel="noopener">${riverLogo ? `<img class="rlogo" src="/assets/${riverLogo}" height="56" loading="lazy" alt="RiverEdge Resort, venue partner">` : `<span class="partner-text">RiverEdge Resort<small>Venue partner</small></span>`}</a>`;
+const partnerMarks = `${riverMark}<a class="pm-link" href="https://silverstorm.in/cable-car/" target="_blank" rel="noopener"><img src="/assets/sky-storm.webp" width="478" height="240" loading="lazy" alt="Sky Storm Cable Car"></a>`;
+const sandLogo = ["svg", "webp", "png"].map((x) => `sandcovery-logo.${x}`).find((f) => existsSync(join(repo, "public", "assets", f)));
+const sandMark = sandLogo ? `<a class="pm-link" href="https://www.sandcovery.com/" target="_blank" rel="noopener"><img class="rlogo slogo" src="/assets/${sandLogo}" height="48" loading="lazy" alt="Sandcovery"></a>` : `<a class="tech-text" href="https://www.sandcovery.com/" target="_blank" rel="noopener">Sandcovery</a>`;
+const techMarks = `<a class="tech-mark" href="https://n8n.io" target="_blank" rel="noopener"><img src="/assets/n8n-logo.svg" width="480" height="96" loading="lazy" alt="n8n"></a>${sandMark}`;
+const partnersBlock = () => `<div class="footer-partners"><span>In official collaboration with</span><div class="partner-marks" role="group" aria-label="Destination partners">${partnerMarks}</div><span class="tech-h">Technical partners</span><div class="tech-marks">${techMarks}</div></div>`;
 const venueLine = E.venues.map((v) => v.name).join(" and ");
 const F = E.format, C = E.contact;
 const tel = (p) => `tel:${p.replace(/\s/g, "")}`;
@@ -46,8 +53,8 @@ const PAGES = {
     `<div class="cards">${E.venues.map((v) => `<div class="card"><p class="kicker">${esc(v.day)} · ${esc(v.role)}</p><h3>${esc(v.name)}</h3><p>${esc(v.text)}</p></div>`).join("")}</div>
     <h2>Travel</h2><div class="card"><ul>${E.venue_notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` },
   sponsors: { title: "Sponsors", eyebrow: "Partner with HACKnSKY", lead: "Put your brand in front of the next generation of engineers, at a national-level hackathon with a cable-car final.", body: () =>
-    `<div class="card wide partners"><p class="kicker">Technical partner</p><div class="partner-marks"><a class="tech-mark" href="https://n8n.io" target="_blank" rel="noopener"><img src="/assets/n8n-logo.svg" width="480" height="96" alt="n8n"></a></div><p><b>n8n</b> is giving HACKnSKY participants free one-month n8n Cloud Pro licences.</p></div>
-    <div class="card wide partners"><p class="kicker">Destination partners</p><div class="partner-marks">${partnerMarks}</div><p><b>RiverEdge Resort, Athirapilly</b> hosts the overnight build. <b>Sky Storm, Chalakudy</b> hosts the cable-car final.</p></div>
+    `<div class="card wide partners"><p class="kicker">Technical partners</p><div class="partner-marks">${techMarks}</div><p><b>n8n</b> is giving HACKnSKY participants free one-month n8n Cloud Pro licences.</p><p><b>Sandcovery</b> is giving every team 1,500 free vCPU hours and a free month of Sandcovery Pro.</p></div>
+    <div class="card wide partners"><p class="kicker">Destination partners</p><div class="partner-marks">${partnerMarks}</div><p><b><a href="https://riveredgeresortsathirappilly.com/" target="_blank" rel="noopener">RiverEdge Resort, Athirapilly</a></b> hosts the overnight build. <b><a href="https://silverstorm.in/cable-car/" target="_blank" rel="noopener">Sky Storm, Chalakudy</a></b> hosts the cable-car final.</p></div>
     <h2>Why partner with us</h2><div class="cards">${E.sponsorBenefits.map((b) => `<div class="card"><h3>${esc(b.t)}</h3><p>${esc(b.text)}</p></div>`).join("")}</div>
     <h2>Sponsorship categories</h2>
     <div class="tiers" role="table" aria-label="Sponsorship categories"><div class="tr th" role="row"><span role="columnheader">Category</span><span role="columnheader">Benefits</span><span role="columnheader">Approach amount</span></div>${E.sponsorTiers.map((t) => `<div class="tr" role="row"><b role="cell">${esc(t.name)}</b><span role="cell">${esc(t.text)}</span><em role="cell">${esc(t.amount)}</em></div>`).join("")}</div>
@@ -68,7 +75,7 @@ const PAGES = {
   "code-of-conduct": { title: "Code of conduct", eyebrow: "Legal", lead: "Conduct and safety for everyone at the event.", body: () => `<div class="card prose"><ul><li>Be respectful. No harassment, discrimination or intimidation.</li><li>Credit other people’s work.</li><li>Leave the venues clean and stay out of restricted areas.</li><li>Follow staff instructions, especially around water, heights and the cable car.</li><li>Report concerns to any organiser. Anyone breaking the code may be asked to leave.</li></ul></div>` },
 };
 
-const footer = (depth) => `<footer class="event-footer"><div class="footer-inner"><div><img class="footer-event" src="/assets/hacknsky-lockup.webp" width="950" height="417" alt="HACKnSKY" loading="lazy"><p>${esc(identity)}</p><p class="footer-contact"><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></p></div><div><span>Part of the fest</span><a class="footer-fest-link" href="https://deltacce.vercel.app/datara" target="_blank" rel="noopener" aria-label="DATARA ’27"><img class="footer-fest" src="/assets/datara-27-lockup.webp" width="1156" height="369" alt="DATARA ’27" loading="lazy"></a><span class="footer-org-h">Organised by</span><div class="footer-org"><a href="https://cce.edu.in/" target="_blank" rel="noopener"><img src="/assets/christ-college.webp" width="600" height="160" alt="Christ College of Engineering (Autonomous)" loading="lazy"></a><a href="https://deltacce.vercel.app/" target="_blank" rel="noopener"><img src="/assets/delta.webp" width="1400" height="380" alt="DELTA, the Data Oriented Thinkers’ Association" loading="lazy"></a></div></div><div class="footer-partners"><span>In official collaboration with</span><a class="partner-marks" href="${depth}sponsors/" aria-label="Our destination partners">${partnerMarks}</a><span class="tech-h">Technical partner</span><a class="tech-mark" href="https://n8n.io" target="_blank" rel="noopener"><img src="/assets/n8n-logo.svg" width="480" height="96" loading="lazy" alt="n8n"></a></div><div class="footer-links"><a href="${depth}contact/">Contact</a><a href="${depth}privacy/">Privacy</a><a href="${depth}terms/">Terms</a><a href="${depth}code-of-conduct/">Code of conduct</a>
+const footer = (depth) => `<footer class="event-footer"><div class="footer-inner"><div><img class="footer-event" src="/assets/hacknsky-lockup.webp" width="950" height="417" alt="HACKnSKY" loading="lazy"><p>${esc(identity)}</p><p class="footer-contact"><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></p></div><div><span>Part of the fest</span><a class="footer-fest-link" href="https://deltacce.vercel.app/datara" target="_blank" rel="noopener" aria-label="DATARA ’27"><img class="footer-fest" src="/assets/datara-27-lockup.webp" width="1156" height="369" alt="DATARA ’27" loading="lazy"></a><span class="footer-org-h">Organised by</span><div class="footer-org"><a href="https://cce.edu.in/" target="_blank" rel="noopener"><img src="/assets/christ-college.webp" width="600" height="160" alt="Christ College of Engineering (Autonomous)" loading="lazy"></a><a href="https://deltacce.vercel.app/" target="_blank" rel="noopener"><img src="/assets/delta.webp" width="1400" height="380" alt="DELTA, the Data Oriented Thinkers’ Association" loading="lazy"></a></div></div>${partnersBlock(depth)}<div class="footer-links"><a href="${depth}contact/">Contact</a><a href="${depth}privacy/">Privacy</a><a href="${depth}terms/">Terms</a><a href="${depth}code-of-conduct/">Code of conduct</a>
 <p class="footer-credit">
   <span>Designed And Built By</span>
   <a href="https://www.linkedin.com/in/alvi-av/" target="_blank" rel="noopener noreferrer"><img src="/assets/credits/alvi-av.webp" width="36" height="36" loading="lazy" alt="">Alvi AV</a>
@@ -190,6 +197,12 @@ ${footer(depth)}
 <script type="module" src="${depth}js/pages.js"></script></body></html>`;
 };
 
+// The home page footer is hand-written HTML: refresh only its partners block so it matches every other page.
+{
+  const home = join(root, "index.html"), h = readFileSync(home, "utf8"), a = h.indexOf('<div class="footer-partners">'), b = h.indexOf('</div><div class="footer-links">', a);
+  if (a > 0 && b > a) writeFileSync(home, h.slice(0, a) + partnersBlock() + h.slice(b + '</div>'.length));
+  else console.warn("home footer partners block not found; left unchanged");
+}
 for (const [slug, p] of Object.entries(PAGES)) { mkdirSync(join(root, slug), { recursive: true }); writeFileSync(join(root, slug, "index.html"), shell(slug, p)); }
 const urls = ["", ...Object.keys(PAGES)].map((s) => `<url><loc>${E.siteUrl}${s ? s + "/" : ""}</loc></url>`).join("");
 writeFileSync(join(repo, "public", "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>\n`);

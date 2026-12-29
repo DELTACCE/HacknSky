@@ -28,3 +28,10 @@
 .footer-org a:hover,.footer-fest-link:hover{opacity:.82;transform:translateY(-1px)}
 .footer-org a:focus-visible,.footer-fest-link:focus-visible{outline:2px solid #153c31;outline-offset:4px}
 .footer-partners .tech-h{display:block;margin-top:1.1rem}.tech-mark{display:inline-block;padding:.8rem 0}.tech-mark img,.card.partners .partner-marks .tech-mark img{display:block;width:9rem;height:auto}
+.footer-partners .tech-marks{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1.4rem}
+.tech-text{display:inline-block;padding:.8rem 0;font:800 1.55rem/1 Outfit,system-ui,sans-serif;letter-spacing:-.02em;color:inherit;text-decoration:none;transition:opacity .2s}.tech-text:hover{opacity:.82}
+.partner-marks .pm-link{display:inline-flex;flex:none;align-items:center;color:inherit;text-decoration:none;transition:opacity .2s}.partner-marks .pm-link:hover{opacity:.82}
+.partner-marks .pm-link>img{width:auto;height:4.2rem;max-width:9rem;object-fit:contain}
+.partner-marks .pm-link .rlogo{width:auto;height:4.2rem;max-width:8.5rem;object-fit:contain}
+.tech-text:focus-visible,.pm-link:focus-visible{outline:2px solid #153c31;outline-offset:4px}
+.partner-marks .pm-link .slogo,.tech-marks .pm-link .slogo{height:2.5rem;max-width:11rem}

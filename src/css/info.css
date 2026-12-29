@@ -83,3 +83,8 @@ body.info a{color:#0b3b30}
 .tags{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 0}.tags span{padding:.2rem .65rem;border:2px solid var(--ink);border-radius:999px;background:#fff9ea;font-weight:700;font-size:.82rem}
 @media(max-width:760px){.trk-cols{grid-template-columns:1fr}.trk-head{align-items:flex-start}}
 .faq details p a{color:var(--em);font-weight:800;text-underline-offset:.2em}
+.card.partners .partner-text{display:flex;flex-direction:column;font:800 1.15rem/1.1 Outfit,system-ui,sans-serif;letter-spacing:-.01em;padding:.55rem .8rem;border:2px solid currentColor}
+.card.partners .partner-text small{font:700 .6rem/1 Outfit,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-top:.35rem;opacity:.75}
+.card.partners .pm-link,.card.partners .tech-text{color:inherit;text-decoration:none}.card.partners .pm-link{flex:none}.card.partners .pm-link>img{width:auto;height:5rem;max-width:11rem;object-fit:contain}.card.partners .pm-link .rlogo{width:auto;height:5rem;max-width:10rem;object-fit:contain}
+.card.partners .tech-text{font:800 1.7rem/1 Outfit,system-ui,sans-serif;padding:0}.card.partners p + p{margin-top:.6rem}
+.card.partners .pm-link .slogo{height:2.9rem;max-width:12.5rem}
